@@ -1,0 +1,13 @@
+# Biến môi trường chứa API key (KHÔNG commit)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs & cache tạm
+*.log
+luat_raw_downloads/_hf_metadata.parquet
+bo_luat_vn_docx.zip

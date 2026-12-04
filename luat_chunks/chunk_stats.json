@@ -1,0 +1,149 @@
+{
+  "strategy": "hybrid",
+  "max_dieu_chars": 1200,
+  "total_documents": 11,
+  "total_dieu": 2614,
+  "total_chunks": 5501,
+  "total_dieu_level_chunks": 1907,
+  "total_khoan_level_chunks": 3594,
+  "char_distribution": {
+    "min": 174,
+    "median": 648,
+    "p95": 1391,
+    "max": 8621
+  },
+  "documents": [
+    {
+      "linh_vuc": "giao_thong",
+      "file": "Luat_Duong_bo_2024.docx",
+      "so_hieu": "35/2024/QH15",
+      "dieu_count": 86,
+      "chunk_count": 320,
+      "dieu_level_chunks": 33,
+      "khoan_level_chunks": 287,
+      "min_chars": 182,
+      "median_chars": 607,
+      "max_chars": 2344
+    },
+    {
+      "linh_vuc": "giao_thong",
+      "file": "Luat_Trat_tu_ATGT_duong_bo_2024.docx",
+      "so_hieu": "36/2024/QH15",
+      "dieu_count": 89,
+      "chunk_count": 364,
+      "dieu_level_chunks": 30,
+      "khoan_level_chunks": 334,
+      "min_chars": 224,
+      "median_chars": 560,
+      "max_chars": 3390
+    },
+    {
+      "linh_vuc": "giao_thong",
+      "file": "Nghi_dinh_168_2024_xu_phat_giao_thong.docx",
+      "so_hieu": "168/2024/NĐ-CP",
+      "dieu_count": 55,
+      "chunk_count": 300,
+      "dieu_level_chunks": 20,
+      "khoan_level_chunks": 280,
+      "min_chars": 278,
+      "median_chars": 1137,
+      "max_chars": 8621
+    },
+    {
+      "linh_vuc": "hinh_su_dan_su",
+      "file": "Bo_luat_Dan_su_2015.docx",
+      "so_hieu": "91/2015/QH13",
+      "dieu_count": 689,
+      "chunk_count": 791,
+      "dieu_level_chunks": 656,
+      "khoan_level_chunks": 135,
+      "min_chars": 205,
+      "median_chars": 600,
+      "max_chars": 1498
+    },
+    {
+      "linh_vuc": "hinh_su_dan_su",
+      "file": "Bo_luat_Hinh_su_2015.docx",
+      "so_hieu": "100/2015/QH13",
+      "dieu_count": 426,
+      "chunk_count": 1019,
+      "dieu_level_chunks": 262,
+      "khoan_level_chunks": 757,
+      "min_chars": 232,
+      "median_chars": 718,
+      "max_chars": 5869
+    },
+    {
+      "linh_vuc": "hinh_su_dan_su",
+      "file": "Bo_luat_To_tung_hinh_su_2015.docx",
+      "so_hieu": "101/2015/QH13",
+      "dieu_count": 510,
+      "chunk_count": 942,
+      "dieu_level_chunks": 379,
+      "khoan_level_chunks": 563,
+      "min_chars": 250,
+      "median_chars": 710,
+      "max_chars": 3056
+    },
+    {
+      "linh_vuc": "kinh_te",
+      "file": "Luat_Dau_tu_2025.docx",
+      "so_hieu": "143/2025/QH15",
+      "dieu_count": 52,
+      "chunk_count": 223,
+      "dieu_level_chunks": 21,
+      "khoan_level_chunks": 202,
+      "min_chars": 197,
+      "median_chars": 471,
+      "max_chars": 1984
+    },
+    {
+      "linh_vuc": "kinh_te",
+      "file": "Luat_Doanh_nghiep_2020.docx",
+      "so_hieu": "59/2020/QH14",
+      "dieu_count": 218,
+      "chunk_count": 650,
+      "dieu_level_chunks": 104,
+      "khoan_level_chunks": 546,
+      "min_chars": 180,
+      "median_chars": 603,
+      "max_chars": 6956
+    },
+    {
+      "linh_vuc": "kinh_te",
+      "file": "Luat_Thuong_mai_2005.docx",
+      "so_hieu": "36/2005/QH11",
+      "dieu_count": 324,
+      "chunk_count": 409,
+      "dieu_level_chunks": 304,
+      "khoan_level_chunks": 105,
+      "min_chars": 228,
+      "median_chars": 557,
+      "max_chars": 1471
+    },
+    {
+      "linh_vuc": "y_te",
+      "file": "Luat_Kham_benh_chua_benh_2023.docx",
+      "so_hieu": "15/2023/QH15",
+      "dieu_count": 121,
+      "chunk_count": 369,
+      "dieu_level_chunks": 70,
+      "khoan_level_chunks": 299,
+      "min_chars": 221,
+      "median_chars": 516,
+      "max_chars": 1790
+    },
+    {
+      "linh_vuc": "y_te",
+      "file": "Luat_Phong_benh_2025.docx",
+      "so_hieu": "114/2025/QH15",
+      "dieu_count": 44,
+      "chunk_count": 114,
+      "dieu_level_chunks": 28,
+      "khoan_level_chunks": 86,
+      "min_chars": 174,
+      "median_chars": 527,
+      "max_chars": 4181
+    }
+  ]
+}
