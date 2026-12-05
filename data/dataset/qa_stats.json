@@ -1,0 +1,38 @@
+{
+  "raw_qa_count": 4548,
+  "clean_qa_count": 4541,
+  "pass_rate_pct": 99.85,
+  "rejected_reasons": {
+    "missing_3_part_structure": 1,
+    "prison_inquiry_without_prison_range": 4,
+    "fine_inquiry_without_fine_range": 2
+  },
+  "train_count": 4104,
+  "test_count": 437,
+  "chunk_overlap_between_train_test": 0,
+  "by_question_type": {
+    "yes_no": 1720,
+    "statute_lookup": 1648,
+    "fine_inquiry": 526,
+    "prison_inquiry": 647
+  },
+  "by_query_style": {
+    "casual_scenario": 1613,
+    "formal_lookup": 1162,
+    "short_colloquial": 1766
+  },
+  "yes_no_distribution": {
+    "Có": 1360,
+    "Không": 360
+  },
+  "question_word_length": {
+    "overall_median": 16,
+    "short_colloquial_median": 14
+  },
+  "by_domain": {
+    "giao_thong": 884,
+    "hinh_su_dan_su": 3161,
+    "kinh_te": 340,
+    "y_te": 156
+  }
+}
