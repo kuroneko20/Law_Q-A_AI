@@ -1,0 +1,159 @@
+# Vietnam Legal AI — Hệ thống Trợ lý Pháp lý Việt Nam (Hybrid RAG + RAFT QLoRA)
+
+[![Pipeline](https://img.shields.io/badge/Pipeline-ELT%20%2B%20Hybrid%20RAG%20%2B%20RAFT%20QLoRA-blue)](#2-kiến-trúc-hệ-thống-end-to-end)
+[![Legal Corpus](https://img.shields.io/badge/Corpus-11%20Văn%20bản%20%7C%202.614%20Điều%20%7C%205.501%20Chunks-brightgreen)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
+[![QA Dataset](https://img.shields.io/badge/QA%20Dataset-4.541%20Samples%20%7C%2099.1%25%20Numeric%20Grounded-orange)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
+
+> **Tóm tắt:** Dự án xây dựng một pipeline **End-to-End Legal AI** cho hệ thống văn bản quy phạm pháp luật Việt Nam — từ thu thập dữ liệu, phân đoạn phân cấp theo cấu trúc pháp lý, trích xuất tri thức có cấu trúc, sinh dữ liệu Hỏi–Đáp đa phong cách, đến truy xuất lai (**Hybrid Search: FAISS + BM25 + RRF**) và tinh chỉnh mô hình ngôn ngữ lớn (**Qwen2.5-7B-Instruct QLoRA**) theo phương pháp **RAFT**. Hệ thống được thiết kế tối ưu để tái lập (reproducible) trên máy cá nhân kết hợp Google Colab GPU T4 (15GB VRAM).
+
+---
+
+## 1. Bối cảnh & Bài toán nghiên cứu (Problem Statement)
+
+Xây dựng hệ thống hỏi đáp pháp lý (Legal Question Answering) cho tiếng Việt đối mặt với 4 thách thức kỹ thuật cốt lõi mà các pipeline RAG thông thường thường thất bại:
+
+1. **Đứt gãy cấu trúc pháp lý khi cắt cố định:** Cắt văn bản theo cửa sổ ký tự cố định làm tách rời tiêu đề `Điều`, câu dẫn và các `Khoản`/`Điểm`, dẫn đến mất ngữ cảnh chế tài.
+2. **Lệch phân phối từ vựng và truy vấn (*Lexical & Query Distribution Mismatch*):** Văn bản luật sử dụng ngôn ngữ quy phạm hàn lâm, trong khi người dân đặt câu hỏi siêu ngắn, không chủ ngữ, khẩu ngữ và thường thiếu dữ kiện (*underspecified*) như *"vượt đèn vàng có bị phạt không?"* hay *"vô ý làm thương bạn phạt sao?"*.
+3. **Ảo giác số liệu pháp lý (*Hallucination*):** Các mô hình ngôn ngữ nhỏ dễ suy diễn sai mức phạt tiền, khung án tù hoặc tự bịa số điều luật khi truy xuất chứa tài liệu nhiễu.
+4. **Rò rỉ dữ liệu đánh giá (*Data Leakage*):** Chia ngẫu nhiên tập Train/Test theo từng câu hỏi khiến các câu hỏi thuộc cùng một Điều luật xuất hiện ở cả hai tập, gây ra điểm đánh giá ảo.
+
+---
+
+## 2. Kiến trúc hệ thống End-to-End
+
+```mermaid
+flowchart LR
+    P1["GĐ 1: Crawl ELT<br/>src/data/crawl.py<br/>(ĐÃ XONG)"] --> P2["GĐ 2: Structural Chunking<br/>src/data/chunk.py<br/>(ĐÃ XONG: 5.501 chunks)"]
+    P2 --> P3["GĐ 3: LLM Structuring<br/>src/data/extract_schema.py<br/>(ĐÃ XONG: legal_kb.jsonl)"]
+    P3 --> P4["GĐ 4: Multi-Style QA Gen<br/>src/data/generate_qa.py<br/>(ĐÃ XONG: 4.541 Q&A)"]
+    P3 --> P5["GĐ 5: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(Kế tiếp)"]
+    P4 --> P6["GĐ 6: RAFT QLoRA<br/>Qwen2.5-7B-Instruct (Colab T4)<br/>(Kế tiếp)"]
+    P5 --> P6
+    P5 --> P7["GĐ 7: Evaluation & Gradio App<br/>Recall@5, Yes/No F1, Numeric<br/>(Kế tiếp)"]
+    P6 --> P7
+```
+
+### Tiến độ các giai đoạn
+
+| Giai đoạn | Module chính | Trạng thái | Kết quả / Mục tiêu |
+| :--- | :--- | :---: | :--- |
+| **GĐ 1 — Thu thập dữ liệu (ELT)** | `src/data/crawl.py` | Hoàn thành | 11 văn bản luật (2.614 Điều) trích xuất từ nguồn mở `vbpl.vn` trên Hugging Face. |
+| **GĐ 2 — Phân đoạn phân cấp** | `src/data/chunk.py` | Hoàn thành | 5.501 chunks theo cây `Phần → Chương → Mục → Điều → Khoản` kèm contextual header. |
+| **GĐ 3 — Trích xuất Schema** | `src/data/extract_schema.py` | Hoàn thành | 5.501 bản ghi `legal_kb.jsonl` (mức phạt tiền, án tù, hình phạt bổ sung, từ khóa). |
+| **GĐ 4 — Sinh dữ liệu Q&A** | `src/data/generate_qa.py` | Hoàn thành | 4.541 cặp Q&A sau hậu kiểm (`train`: 4.104, `test`: 437), 0% data leakage. |
+| **GĐ 5 — Truy xuất lai (Hybrid RAG)** | `src/retrieval/` | Đang triển khai | `BAAI/bge-m3` + `FAISS` + `BM25` + RRF, mục tiêu **Recall@5 > 85%**. |
+| **GĐ 6 — Fine-tuning RAFT QLoRA** | `notebooks/train_qwen_colab.ipynb` | Kế hoạch | `Qwen2.5-7B-Instruct` 4-bit (Unsloth, `r=16, alpha=32`) với Oracle + Hard Negatives. |
+| **GĐ 7 — Đánh giá & Demo Web** | `src/eval/`, `app.py` | Kế hoạch | Chấm đa tầng (Retrieval + Generation) & giao diện Gradio 2 cột kèm bảng metadata. |
+
+---
+
+## 3. Cơ sở học thuật & Phương pháp luận (Academic Foundations)
+
+Thiết kế dữ liệu và huấn luyện của dự án kế thừa trực tiếp từ các công trình nghiên cứu đã công bố:
+
+* **RAFT — Retrieval-Augmented Fine-Tuning** (*Zhang et al., UC Berkeley, `arXiv:2403.10131`*): Đóng gói ngữ cảnh huấn luyện gồm $P\%$ mẫu *(1 Oracle + 4 Hard-Negative Distractors)* và $(1-P)\%$ mẫu *(chỉ Distractors → từ chối trả lời)* kết hợp trích dẫn nguyên văn ngắn (*verbatim citation*) nhằm triệt tiêu ảo giác.
+* **LegalBench & LegalBench-RAG** (*Guha et al., Stanford, NeurIPS 2023, `arXiv:2308.11462`*; *Pipitone & Alami, `arXiv:2408.10343`*): Chuẩn hóa cấu trúc lập luận pháp lý theo khung **IRAC** (*Conclusion → Rule → Application*) và đánh giá tách bạch tầng Retrieval với tầng Generation.
+* **DISC-LawLLM** (*Yue et al., Fudan University, `arXiv:2309.11325`*): Áp dụng cấu trúc tam đoạn luận pháp lý (*Legal Syllogism*) trong câu trả lời mẫu.
+* **SaulLM-7B** (*Colombo et al., `arXiv:2403.03883`*) & **ALQAC / VLSP-LegalSLM**: Tách rạch ròi bài toán Legal QA tiếng Việt thành **Yes/No** và **Free-Text**; áp dụng LoRA trên toàn bộ 7 lớp linear với cấu hình `r = 16, lora_alpha = 32`.
+* **Authentic vs. Synthetic Query Distribution** (*MS MARCO, Zalo Legal Retrieval, `arXiv:2609.14579`*): Thiết kế phân bổ 3 phong cách truy vấn (`short_colloquial`, `casual_scenario`, `formal_lookup`) để thu hẹp khoảng cách giữa dữ liệu tổng hợp và câu hỏi thực tế của người dùng.
+
+---
+
+## 4. Thống kê Dữ liệu & Kiểm định Chất lượng
+
+### 4.1. Kho văn bản pháp luật (`data/structured/legal_kb.jsonl`)
+Bao gồm **11 văn bản quy phạm pháp luật** thuộc 4 lĩnh vực (**2.614 Điều** → **5.501 chunks**):
+* **Hình sự & Dân sự:** Bộ luật Dân sự 2015 (`91/2015/QH13`), Bộ luật Hình sự 2015 (`100/2015/QH13`), Bộ luật Tố tụng hình sự 2015 (`101/2015/QH13`).
+* **Giao thông:** Luật Trật tự, an toàn giao thông đường bộ 2024 (`36/2024/QH15`), Luật Đường bộ 2024 (`35/2024/QH15`), Nghị định xử phạt giao thông (`168/2024/NĐ-CP`).
+* **Kinh tế:** Luật Doanh nghiệp 2020 (`59/2020/QH14`), Luật Thương mại 2005 (`36/2005/QH11`), Luật Đầu tư 2025 (`143/2025/QH15`).
+* **Y tế:** Luật Khám bệnh, chữa bệnh 2023 (`15/2023/QH15`), Luật Phòng bệnh 2025 (`114/2025/QH15`).
+
+Phân loại chế tài trong `legal_kb.jsonl`: **670** chunks có khung án tù (`prison_range`), **536** chunks có khung phạt tiền (`fine_range`), **4.277** chunks quy định chung/thủ tục.
+
+### 4.2. Bộ dữ liệu Hỏi–Đáp (`data/dataset/`)
+Áp dụng **Stratified Sampling** (100% nhóm có chế tài + 500 bản ghi phân tầng từ nhóm quy định chung = **1.723 chunks mục tiêu**) và **Stratified Group Split 90/10 theo cấp Điều**:
+
+| Chỉ số kiểm định (Data QA Audit) | Kết quả thực tế |
+| :--- | :--- |
+| Tổng số mẫu sạch (`train` / `test`) | **4.541 mẫu** (`4.104` train / `437` test) |
+| Tỷ lệ vượt qua hậu kiểm tự động | **99.85%** (`4.541 / 4.548`) |
+| Rò rỉ dữ liệu (`chunk_id` & cấp `Điều`) | **0%** (`0` chunk trùng, `0` Điều trùng) |
+| Định dạng chuẩn 3 phần IRAC xuống dòng | **100.0%** (`4.541 / 4.541`) |
+| Độ chính xác con số phạt tiền / án tù (*Numeric Grounding*) | **99.1%** (`1.148 / 1.158` khớp nguyên bản `raw_text`) |
+| Tỷ lệ chứa trích dẫn nguyên văn `"..."` (*RAFT Citation*) | **65.0%** (`2.953 / 4.541`) |
+| Phân bổ `question_type` | `yes_no`: 1.720 · `statute_lookup`: 1.648 · `prison_inquiry`: 647 · `fine_inquiry`: 526 |
+| Phân bổ `query_style` | `short_colloquial`: 38.9% · `casual_scenario`: 35.5% · `formal_lookup`: 25.6% |
+
+---
+
+## 5. Cấu trúc thư mục dự án
+
+```text
+project/
+├── docs/
+│   ├── pipeline_design.md          # Thiết kế End-to-End Pipeline & cơ sở học thuật
+│   ├── qa_prompt_spec.md           # Đặc tả Prompt, Taxonomy & Schema Q&A (GĐ 4)
+│   └── qa_data_generation_guide.md # Quy trình sinh, hậu kiểm & chia tập Q&A (GĐ 4)
+├── src/
+│   └── data/
+│       ├── crawl.py                # GĐ 1: Thu thập & làm sạch văn bản luật (.docx)
+│       ├── chunk.py                # GĐ 2: Regex Hierarchical Chunking (Phần->Chương->Mục->Điều->Khoản)
+│       ├── extract_schema.py       # GĐ 3: Micro-batching Gemini Structured Outputs -> legal_kb.jsonl
+│       └── generate_qa.py          # GĐ 4: Stratified Sampling, Multi-Style QA Gen & Group Split 90/10
+├── luat_clean_docx/                # 11 văn bản luật .docx đã chuẩn hóa
+├── data/
+│   ├── structured/
+│   │   └── legal_kb.jsonl          # 5.501 bản ghi tri thức pháp lý có cấu trúc
+│   └── dataset/
+│       ├── train.jsonl             # 4.104 mẫu huấn luyện (90%)
+│       ├── test.jsonl              # 437 mẫu kiểm thử sạch (10%)
+│       └── qa_stats.json           # Báo cáo kiểm định tự động
+├── .env.example                    # Mẫu biến môi trường (GEMINI_API_KEY, GEMINI_MODEL)
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 6. Hướng dẫn cài đặt & Tái lập Pipeline
+
+### 6.1. Cài đặt môi trường
+Yêu cầu Python 3.10+ và cấu hình API key từ [Google AI Studio](https://aistudio.google.com/apikey):
+
+```powershell
+pip install python-docx beautifulsoup4 pandas pyarrow requests pydantic google-genai python-dotenv
+```
+
+Tạo file `.env` từ file mẫu:
+```powershell
+Copy-Item .env.example .env
+# Mở .env và điền GEMINI_API_KEY của bạn
+```
+
+### 6.2. Chạy từng giai đoạn (tất cả đều hỗ trợ Checkpoint / Resume)
+
+```powershell
+# Giai đoạn 1: Thu thập & chuẩn hóa văn bản luật -> luat_clean_docx/
+python src/data/crawl.py
+
+# Giai đoạn 2: Chia nhỏ phân cấp theo cấu trúc luật -> luat_chunks/all_chunks.jsonl
+python src/data/chunk.py --strategy hybrid --max-dieu-chars 1200
+
+# Giai đoạn 3: Trích xuất Schema có cấu trúc (micro-batch 6 chunks/request) -> data/structured/legal_kb.jsonl
+python src/data/extract_schema.py --batch-size 6
+
+# Giai đoạn 4: Sinh Q&A đa phong cách, hậu kiểm & Group Split 90/10 -> data/dataset/
+python src/data/generate_qa.py --batch-size 4 --workers 2
+```
+
+---
+
+## 7. Tài liệu kỹ thuật chi tiết
+* [Thiết kế tổng thể Pipeline (`docs/pipeline_design.md`)](./docs/pipeline_design.md)
+* [Đặc tả Prompt & Schema Q&A (`docs/qa_prompt_spec.md`)](./docs/qa_prompt_spec.md)
+* [Quy trình Tạo & Kiểm định Dữ liệu Q&A (`docs/qa_data_generation_guide.md`)](./docs/qa_data_generation_guide.md)
+
+---
+
+## 8. Tuyên bố miễn trừ trách nhiệm (Disclaimer)
+Hệ thống được xây dựng phục vụ mục đích **nghiên cứu học thuật và thử nghiệm kỹ thuật AI trong lĩnh vực pháp lý**. Các câu trả lời do mô hình tạo ra chỉ mang tính chất tham khảo, không thay thế tư vấn pháp lý chính thức của luật sư hoặc cơ quan nhà nước có thẩm quyền.
