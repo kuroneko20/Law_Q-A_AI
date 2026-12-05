@@ -2,7 +2,7 @@
 
 [![Pipeline](https://img.shields.io/badge/Pipeline-ELT%20%2B%20Hybrid%20RAG%20%2B%20RAFT%20QLoRA-blue)](#2-kiến-trúc-hệ-thống-end-to-end)
 [![Legal Corpus](https://img.shields.io/badge/Corpus-11%20Văn%20bản%20%7C%202.614%20Điều%20%7C%205.501%20Chunks-brightgreen)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
-[![QA Dataset](https://img.shields.io/badge/QA%20Dataset-4.541%20Samples%20%7C%2099.1%25%20Numeric%20Grounded-orange)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
+[![QA Dataset](https://img.shields.io/badge/QA%20Dataset-6.344%20Samples%20%7C%2096.6%25%20Article%20Coverage%20%7C%20100%25%20Numeric%20Grounded-orange)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
 
 > **Tóm tắt:** Dự án xây dựng một pipeline **End-to-End Legal AI** cho hệ thống văn bản quy phạm pháp luật Việt Nam — từ thu thập dữ liệu, phân đoạn phân cấp theo cấu trúc pháp lý, trích xuất tri thức có cấu trúc, sinh dữ liệu Hỏi–Đáp đa phong cách, đến truy xuất lai (**Hybrid Search: FAISS + BM25 + RRF**) và tinh chỉnh mô hình ngôn ngữ lớn (**Qwen2.5-7B-Instruct QLoRA**) theo phương pháp **RAFT**. Hệ thống được thiết kế tối ưu để tái lập (reproducible) trên máy cá nhân kết hợp Google Colab GPU T4 (15GB VRAM).
 
@@ -25,7 +25,7 @@ Xây dựng hệ thống hỏi đáp pháp lý (Legal Question Answering) cho ti
 flowchart LR
     P1["GĐ 1: Crawl ELT<br/>src/data/crawl.py<br/>(ĐÃ XONG)"] --> P2["GĐ 2: Structural Chunking<br/>src/data/chunk.py<br/>(ĐÃ XONG: 5.501 chunks)"]
     P2 --> P3["GĐ 3: LLM Structuring<br/>src/data/extract_schema.py<br/>(ĐÃ XONG: legal_kb.jsonl)"]
-    P3 --> P4["GĐ 4: Multi-Style QA Gen<br/>src/data/generate_qa.py<br/>(ĐÃ XONG: 4.541 Q&A)"]
+    P3 --> P4["GĐ 4 & 4.5: QA Gen + Curation<br/>generate_qa.py + curate_qa.py<br/>(ĐÃ XONG: 6.344 Q&A | 96.6% Điều)"]
     P3 --> P5["GĐ 5: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(Kế tiếp)"]
     P4 --> P6["GĐ 6: RAFT QLoRA<br/>Qwen2.5-7B-Instruct (Colab T4)<br/>(Kế tiếp)"]
     P5 --> P6
@@ -40,7 +40,8 @@ flowchart LR
 | **GĐ 1 — Thu thập dữ liệu (ELT)** | `src/data/crawl.py` | Hoàn thành | 11 văn bản luật (2.614 Điều) trích xuất từ nguồn mở `vbpl.vn` trên Hugging Face. |
 | **GĐ 2 — Phân đoạn phân cấp** | `src/data/chunk.py` | Hoàn thành | 5.501 chunks theo cây `Phần → Chương → Mục → Điều → Khoản` kèm contextual header. |
 | **GĐ 3 — Trích xuất Schema** | `src/data/extract_schema.py` | Hoàn thành | 5.501 bản ghi `legal_kb.jsonl` (mức phạt tiền, án tù, hình phạt bổ sung, từ khóa). |
-| **GĐ 4 — Sinh dữ liệu Q&A** | `src/data/generate_qa.py` | Hoàn thành | 4.541 cặp Q&A sau hậu kiểm (`train`: 4.104, `test`: 437), 0% data leakage. |
+| **GĐ 4 — Sinh dữ liệu Q&A** | `src/data/generate_qa.py` | Hoàn thành | 4.541 cặp Q&A ban đầu (Stratified Sampling, Multi-Style ALQAC/IRAC/RAFT). |
+| **GĐ 4.5 — Tinh lọc & Phủ Điều** | `src/data/curate_qa.py` | Hoàn thành | **6.344 mẫu tinh hoa** (`train`: 5.703, `test`: 641), phủ **96.6% Điều**, **100% Numeric Grounding**, **0% leakage**. |
 | **GĐ 5 — Truy xuất lai (Hybrid RAG)** | `src/retrieval/` | Đang triển khai | `BAAI/bge-m3` + `FAISS` + `BM25` + RRF, mục tiêu **Recall@5 > 85%**. |
 | **GĐ 6 — Fine-tuning RAFT QLoRA** | `notebooks/train_qwen_colab.ipynb` | Kế hoạch | `Qwen2.5-7B-Instruct` 4-bit (Unsloth, `r=16, alpha=32`) với Oracle + Hard Negatives. |
 | **GĐ 7 — Đánh giá & Demo Web** | `src/eval/`, `app.py` | Kế hoạch | Chấm đa tầng (Retrieval + Generation) & giao diện Gradio 2 cột kèm bảng metadata. |
@@ -55,7 +56,8 @@ Thiết kế dữ liệu và huấn luyện của dự án kế thừa trực ti
 * **LegalBench & LegalBench-RAG** (*Guha et al., Stanford, NeurIPS 2023, `arXiv:2308.11462`*; *Pipitone & Alami, `arXiv:2408.10343`*): Chuẩn hóa cấu trúc lập luận pháp lý theo khung **IRAC** (*Conclusion → Rule → Application*) và đánh giá tách bạch tầng Retrieval với tầng Generation.
 * **DISC-LawLLM** (*Yue et al., Fudan University, `arXiv:2309.11325`*): Áp dụng cấu trúc tam đoạn luận pháp lý (*Legal Syllogism*) trong câu trả lời mẫu.
 * **SaulLM-7B** (*Colombo et al., `arXiv:2403.03883`*) & **ALQAC / VLSP-LegalSLM**: Tách rạch ròi bài toán Legal QA tiếng Việt thành **Yes/No** và **Free-Text**; áp dụng LoRA trên toàn bộ 7 lớp linear với cấu hình `r = 16, lora_alpha = 32`.
-* **Authentic vs. Synthetic Query Distribution** (*MS MARCO, Zalo Legal Retrieval, `arXiv:2609.14579`*): Thiết kế phân bổ 3 phong cách truy vấn (`short_colloquial`, `casual_scenario`, `formal_lookup`) để thu hẹp khoảng cách giữa dữ liệu tổng hợp và câu hỏi thực tế của người dùng.
+* **LIMA** (*Zhou et al., NeurIPS 2023*), **AlpaGasus** (*Chen et al., ICLR 2024*) & **DEITA** (*Liu et al., ICLR 2024*): Lọc nhiễu, chuẩn hóa câu hỏi và cân bằng đa dạng lĩnh vực/nhãn có bảo vệ độ phủ (*Coverage-Protected Pruning*) ở Giai đoạn 4.5.
+* **Authentic vs. Synthetic Query Distribution** (*MS MARCO, Zalo Legal Retrieval, `arXiv:2609.14579`*): Thiết kế phân bổ 3 phong cách truy vấn (`short_colloquial`, `casual_scenario`, `formal_lookup`) và Query Rewriting để thu hẹp khoảng cách giữa dữ liệu tổng hợp và câu hỏi thực tế của người dùng.
 
 ---
 
@@ -70,19 +72,21 @@ Bao gồm **11 văn bản quy phạm pháp luật** thuộc 4 lĩnh vực (**2.6
 
 Phân loại chế tài trong `legal_kb.jsonl`: **670** chunks có khung án tù (`prison_range`), **536** chunks có khung phạt tiền (`fine_range`), **4.277** chunks quy định chung/thủ tục.
 
-### 4.2. Bộ dữ liệu Hỏi–Đáp (`data/dataset/`)
-Áp dụng **Stratified Sampling** (100% nhóm có chế tài + 500 bản ghi phân tầng từ nhóm quy định chung = **1.723 chunks mục tiêu**) và **Stratified Group Split 90/10 theo cấp Điều**:
+### 4.2. Bộ dữ liệu Hỏi–Đáp sau Giai đoạn 4.5 (`data/dataset/`)
+Sau quy trình sinh Q&A đa phong cách, sinh bù phủ toàn diện điều luật, Query Rewriting và cân bằng DEITA có bảo vệ độ phủ (**Stratified Group Split 90/10 theo cấp Điều**):
 
 | Chỉ số kiểm định (Data QA Audit) | Kết quả thực tế |
 | :--- | :--- |
-| Tổng số mẫu sạch (`train` / `test`) | **4.541 mẫu** (`4.104` train / `437` test) |
-| Tỷ lệ vượt qua hậu kiểm tự động | **99.85%** (`4.541 / 4.548`) |
+| Tổng số mẫu tinh hoa (`train` / `test`) | **6.344 mẫu** (`5.703` train / `641` test) |
+| Độ phủ cấp Điều trên toàn bộ 11 bộ luật | **2.525 / 2.614 Điều (`96.6%`)** *(4 luật đạt 100%)* |
 | Rò rỉ dữ liệu (`chunk_id` & cấp `Điều`) | **0%** (`0` chunk trùng, `0` Điều trùng) |
-| Định dạng chuẩn 3 phần IRAC xuống dòng | **100.0%** (`4.541 / 4.541`) |
-| Độ chính xác con số phạt tiền / án tù (*Numeric Grounding*) | **99.1%** (`1.148 / 1.158` khớp nguyên bản `raw_text`) |
-| Tỷ lệ chứa trích dẫn nguyên văn `"..."` (*RAFT Citation*) | **65.0%** (`2.953 / 4.541`) |
-| Phân bổ `question_type` | `yes_no`: 1.720 · `statute_lookup`: 1.648 · `prison_inquiry`: 647 · `fine_inquiry`: 526 |
-| Phân bổ `query_style` | `short_colloquial`: 38.9% · `casual_scenario`: 35.5% · `formal_lookup`: 25.6% |
+| Định dạng chuẩn 3 phần IRAC xuống dòng | **100.0%** (`6.344 / 6.344`) |
+| Độ chính xác con số phạt tiền / án tù (*Numeric Grounding*) | **100.0%** (`1.148 / 1.148` khớp nguyên bản `raw_text`) |
+| Tỷ lệ chứa trích dẫn nguyên văn `"..."` (*RAFT Citation*) | **78.1%** (`4.957 / 6.344`) |
+| Cân bằng nhãn `Yes/No` (`"Có"` / `"Không"`) | **62.6% / 37.4%** (`1.687` / `1.008`) |
+| Lỗi câu hỏi quá dài (> 25 từ) / tự quy chiếu / trùng lặp | **0 / 0 / 0** |
+| Phân bổ `question_type` | `yes_no`: 2.695 · `statute_lookup`: 2.486 · `prison_inquiry`: 647 · `fine_inquiry`: 516 |
+| Phân bổ `query_style` | `short_colloquial`: 46.9% · `casual_scenario`: 43.6% · `formal_lookup`: 9.5% |
 
 ---
 
@@ -93,21 +97,23 @@ project/
 ├── docs/
 │   ├── pipeline_design.md          # Thiết kế End-to-End Pipeline & cơ sở học thuật
 │   ├── qa_prompt_spec.md           # Đặc tả Prompt, Taxonomy & Schema Q&A (GĐ 4)
-│   └── qa_data_generation_guide.md # Quy trình sinh, hậu kiểm & chia tập Q&A (GĐ 4)
+│   ├── qa_data_generation_guide.md # Quy trình sinh, hậu kiểm & chia tập Q&A (GĐ 4)
+│   └── phase4_qa_evaluation_report.md # Báo cáo thực hiện & kiểm định GĐ 4 và 4.5
 ├── src/
 │   └── data/
 │       ├── crawl.py                # GĐ 1: Thu thập & làm sạch văn bản luật (.docx)
 │       ├── chunk.py                # GĐ 2: Regex Hierarchical Chunking (Phần->Chương->Mục->Điều->Khoản)
 │       ├── extract_schema.py       # GĐ 3: Micro-batching Gemini Structured Outputs -> legal_kb.jsonl
-│       └── generate_qa.py          # GĐ 4: Stratified Sampling, Multi-Style QA Gen & Group Split 90/10
+│       ├── generate_qa.py          # GĐ 4: Stratified Sampling, Multi-Style QA Gen & Group Split 90/10
+│       └── curate_qa.py            # GĐ 4.5: Chuẩn hóa, Query Rewriting & phủ 100% Điều luật (LIMA/DEITA)
 ├── luat_clean_docx/                # 11 văn bản luật .docx đã chuẩn hóa
 ├── data/
 │   ├── structured/
 │   │   └── legal_kb.jsonl          # 5.501 bản ghi tri thức pháp lý có cấu trúc
 │   └── dataset/
-│       ├── train.jsonl             # 4.104 mẫu huấn luyện (90%)
-│       ├── test.jsonl              # 437 mẫu kiểm thử sạch (10%)
-│       └── qa_stats.json           # Báo cáo kiểm định tự động
+│       ├── train.jsonl             # 5.703 mẫu huấn luyện (90%)
+│       ├── test.jsonl              # 641 mẫu kiểm thử sạch (10%)
+│       └── qa_stats.json           # Báo cáo kiểm định tự động (96.6% độ phủ Điều)
 ├── .env.example                    # Mẫu biến môi trường (GEMINI_API_KEY, GEMINI_MODEL)
 ├── .gitignore
 └── README.md
@@ -144,6 +150,9 @@ python src/data/extract_schema.py --batch-size 6
 
 # Giai đoạn 4: Sinh Q&A đa phong cách, hậu kiểm & Group Split 90/10 -> data/dataset/
 python src/data/generate_qa.py --batch-size 4 --workers 2
+
+# Giai đoạn 4.5: Tinh lọc, viết lại câu hỏi dài/lộ Điều & sinh bù phủ 100% Điều luật
+python src/data/curate_qa.py --fill-batch-size 6 --rewrite-batch-size 10 --workers 2
 ```
 
 ---
@@ -152,6 +161,7 @@ python src/data/generate_qa.py --batch-size 4 --workers 2
 * [Thiết kế tổng thể Pipeline (`docs/pipeline_design.md`)](./docs/pipeline_design.md)
 * [Đặc tả Prompt & Schema Q&A (`docs/qa_prompt_spec.md`)](./docs/qa_prompt_spec.md)
 * [Quy trình Tạo & Kiểm định Dữ liệu Q&A (`docs/qa_data_generation_guide.md`)](./docs/qa_data_generation_guide.md)
+* [Báo cáo Thực hiện & Kiểm định GĐ 4 & 4.5 (`docs/phase4_qa_evaluation_report.md`)](./docs/phase4_qa_evaluation_report.md)
 
 ---
 

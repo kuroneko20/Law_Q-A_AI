@@ -9,5 +9,17 @@ venv/
 
 # Logs & cache tạm
 *.log
-luat_raw_downloads/_hf_metadata.parquet
+luat_raw_downloads/
+luat_chunks/
+crawl_report.json
 bo_luat_vn_docx.zip
+
+# Cache trung gian bước sinh & tinh lọc Q&A
+data/dataset/all_qa_raw.jsonl
+data/dataset/all_qa.jsonl
+data/dataset/_processed_chunks.txt
+data/dataset/curation_cache/
+
+# Index & model weights lớn (lưu ở Drive / Hugging Face)
+data/index/
+models/
