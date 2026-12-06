@@ -1,0 +1,635 @@
+"""
+Giai đoạn 5: Bộ truy xuất Lai (Hybrid Retriever: FAISS Dense + BM25 Lexical + RRF k=60).
+
+Dùng chung xuyên suốt cho:
+- GĐ 5: Kiểm định cổng Recall@5 >= 85% trên `data/dataset/test.jsonl` (chuẩn LegalBench-RAG & ALQAC).
+- GĐ 6: Đào Hard-Negative Distractors cho đóng gói dữ liệu huấn luyện RAFT (`train_raft.jsonl`).
+- GĐ 7: Tầng truy xuất của hệ thống đánh giá (`src/eval/evaluate.py`) và Demo Web (`app.py`).
+
+Ví dụ sử dụng:
+  # 1. Truy vấn đơn lẻ:
+  python src/retrieval/retriever.py --query "Lái ô tô vượt đèn đỏ phạt bao nhiêu tiền?"
+
+  # 2. Đánh giá baseline BM25 trên test.jsonl (0 tốn GPU):
+  python src/retrieval/retriever.py --eval-test data/dataset/test.jsonl --modes bm25
+
+  # 3. Đánh giá đầy đủ cổng kiểm định Recall@5 >= 85% (dùng embeddings từ Colab Pro):
+  python src/retrieval/retriever.py --eval-test data/dataset/test.jsonl --query-embeddings data/index/test_query_embeddings.npy
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+import json
+import logging
+from pathlib import Path
+import pickle
+import time
+from typing import Literal, Optional
+
+import numpy as np
+
+try:
+    from src.retrieval.text_utils import (
+        compute_chunk_ids_sha256,
+        load_jsonl,
+        tokenize_vietnamese_legal,
+    )
+except ImportError:
+    from text_utils import (  # type: ignore[no-redef]
+        compute_chunk_ids_sha256,
+        load_jsonl,
+        tokenize_vietnamese_legal,
+    )
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_INDEX_DIR = BASE_DIR / "data" / "index"
+DEFAULT_EMBEDDING_MODEL = "BAAI/bge-m3"
+RECALL_GATE_THRESHOLD = 0.85
+
+SearchMode = Literal["hybrid", "dense", "bm25"]
+
+
+def setup_logging(verbose: bool = False) -> logging.Logger:
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(asctime)s | %(levelname)-7s | %(message)s",
+        datefmt="%H:%M:%S",
+    )
+    return logging.getLogger("hybrid_retriever")
+
+
+class HybridRetriever:
+    """
+    Bộ truy xuất lai kết hợp:
+    - Dense Search (`BAAI/bge-m3` + `FAISS IndexFlatIP`, fallback exact cosine qua `kb_embeddings.npy`).
+    - Lexical Search (`BM25Okapi` + tokenizer pháp lý tiếng Việt).
+    - Reciprocal Rank Fusion (`RRF`, mặc định `k = 60`, Top-10 FAISS + Top-10 BM25 -> Top-5).
+    """
+
+    def __init__(
+        self,
+        index_dir: Path | str = DEFAULT_INDEX_DIR,
+        *,
+        embedding_model: Optional[str] = None,
+        device: Optional[str] = None,
+        max_length: int = 512,
+        load_encoder: bool = False,
+    ) -> None:
+        self.index_dir = Path(index_dir)
+        self.device = device
+        self.max_length = max_length
+        self._encoder = None
+
+        docstore_path = self.index_dir / "docstore.jsonl"
+        if not docstore_path.exists():
+            raise FileNotFoundError(
+                f"Khong tim thay `docstore.jsonl` trong {self.index_dir}. "
+                "Hay chay `python src/retrieval/build_index.py` truoc."
+            )
+
+        self.docstore: list[dict] = load_jsonl(docstore_path)
+        self.num_docs: int = len(self.docstore)
+        self.chunk_id_to_idx: dict[str, int] = {
+            r["chunk_id"]: idx for idx, r in enumerate(self.docstore)
+        }
+        expected_sha = compute_chunk_ids_sha256(r["chunk_id"] for r in self.docstore)
+
+        meta_path = self.index_dir / "index_meta.json"
+        self.meta: dict = (
+            json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+        )
+        self.embedding_model_name: str = (
+            embedding_model or self.meta.get("embedding_model") or DEFAULT_EMBEDDING_MODEL
+        )
+
+        # 1. Nạp BM25
+        self.bm25 = None
+        bm25_path = self.index_dir / "bm25.pkl"
+        if bm25_path.exists():
+            with bm25_path.open("rb") as f:
+                bm25_payload = pickle.load(f)
+            if isinstance(bm25_payload, dict) and "bm25" in bm25_payload:
+                if bm25_payload.get("chunk_ids_sha256") and bm25_payload["chunk_ids_sha256"] != expected_sha:
+                    raise ValueError("`bm25.pkl` bi lech thu tu chunk_id so voi `docstore.jsonl`.")
+                self.bm25 = bm25_payload["bm25"]
+            else:
+                self.bm25 = bm25_payload
+
+        # 2. Nạp FAISS (ưu tiên) hoặc ma trận embeddings L2-normalized (fallback exact cosine)
+        self.faiss_index = None
+        self.kb_embeddings: Optional[np.ndarray] = None
+        faiss_path = self.index_dir / "faiss.index"
+        npy_path = self.index_dir / "kb_embeddings.npy"
+
+        if faiss_path.exists():
+            try:
+                import faiss
+
+                idx_obj = faiss.read_index(str(faiss_path))
+                if idx_obj.ntotal != self.num_docs:
+                    raise ValueError(
+                        f"`faiss.index` co {idx_obj.ntotal} vectors nhung docstore co {self.num_docs} ban ghi."
+                    )
+                self.faiss_index = idx_obj
+            except ImportError:
+                pass
+
+        if self.faiss_index is None and npy_path.exists():
+            mat = np.asarray(np.load(npy_path), dtype=np.float32)
+            if mat.shape[0] != self.num_docs:
+                raise ValueError(
+                    f"`kb_embeddings.npy` co {mat.shape[0]} dong nhung docstore co {self.num_docs} ban ghi."
+                )
+            norms = np.linalg.norm(mat, axis=1, keepdims=True)
+            norms = np.where(norms == 0.0, 1.0, norms)
+            self.kb_embeddings = np.ascontiguousarray(mat / norms, dtype=np.float32)
+
+        if load_encoder:
+            self._ensure_encoder()
+
+    @property
+    def has_dense(self) -> bool:
+        return self.faiss_index is not None or self.kb_embeddings is not None
+
+    @property
+    def has_bm25(self) -> bool:
+        return self.bm25 is not None
+
+    def _ensure_encoder(self):
+        if self._encoder is None:
+            try:
+                from sentence_transformers import SentenceTransformer
+            except ImportError as exc:
+                raise RuntimeError(
+                    "Chua cai dat `sentence-transformers` de encode truy van moi. "
+                    "Hay chay: pip install sentence-transformers"
+                ) from exc
+            self._encoder = SentenceTransformer(self.embedding_model_name, device=self.device)
+            self._encoder.max_seq_length = self.max_length
+        return self._encoder
+
+    def encode_queries(self, queries: list[str], batch_size: int = 32) -> np.ndarray:
+        """Encode danh sách câu hỏi và chuẩn hóa L2."""
+        encoder = self._ensure_encoder()
+        embs = encoder.encode(
+            queries,
+            batch_size=batch_size,
+            show_progress_bar=len(queries) >= 50,
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+        )
+        mat = np.asarray(embs, dtype=np.float32)
+        norms = np.linalg.norm(mat, axis=1, keepdims=True)
+        norms = np.where(norms == 0.0, 1.0, norms)
+        return np.ascontiguousarray(mat / norms, dtype=np.float32)
+
+    def _build_allowed_mask(
+        self,
+        linh_vuc: Optional[str] = None,
+        so_hieu: Optional[str] = None,
+    ) -> Optional[np.ndarray]:
+        if not linh_vuc and not so_hieu:
+            return None
+        lv_norm = linh_vuc.strip().lower() if linh_vuc else None
+        sh_norm = so_hieu.strip().upper() if so_hieu else None
+        mask = np.ones(self.num_docs, dtype=bool)
+        for i, doc in enumerate(self.docstore):
+            if lv_norm and str(doc.get("linh_vuc") or "").strip().lower() != lv_norm:
+                mask[i] = False
+                continue
+            if sh_norm and str(doc.get("so_hieu") or "").strip().upper() != sh_norm:
+                mask[i] = False
+        return mask
+
+    def _search_bm25(
+        self,
+        query: str,
+        k: int,
+        allowed_mask: Optional[np.ndarray] = None,
+    ) -> list[tuple[int, float]]:
+        if self.bm25 is None:
+            raise RuntimeError("Chi muc BM25 chua duoc nap (`bm25.pkl` khong ton tai).")
+        tokens = tokenize_vietnamese_legal(query)
+        if not tokens:
+            return []
+
+        scores = np.asarray(self.bm25.get_scores(tokens), dtype=np.float32)
+        if allowed_mask is not None:
+            scores = np.where(allowed_mask, scores, -np.inf)
+
+        valid_k = min(k, self.num_docs)
+        if valid_k <= 0:
+            return []
+
+        # Lấy top-k hiệu quả O(N) bằng argpartition thay vì sort toàn mảng
+        if valid_k < self.num_docs:
+            part_idx = np.argpartition(scores, -valid_k)[-valid_k:]
+            top_idx = part_idx[np.argsort(scores[part_idx])[::-1]]
+        else:
+            top_idx = np.argsort(scores)[::-1]
+
+        results: list[tuple[int, float]] = []
+        for idx in top_idx:
+            sc = float(scores[idx])
+            if not np.isfinite(sc) or sc <= 0.0:
+                continue
+            results.append((int(idx), sc))
+        return results
+
+    def _search_dense(
+        self,
+        query: str,
+        k: int,
+        allowed_mask: Optional[np.ndarray] = None,
+        query_embedding: Optional[np.ndarray] = None,
+    ) -> list[tuple[int, float]]:
+        if not self.has_dense:
+            raise RuntimeError(
+                "Chi muc Dense chua san sang (thieu ca `faiss.index` va `kb_embeddings.npy`)."
+            )
+
+        if query_embedding is None:
+            q_vec = self.encode_queries([query])[0]
+        else:
+            q_vec = np.asarray(query_embedding, dtype=np.float32).reshape(-1)
+            norm = float(np.linalg.norm(q_vec))
+            if norm > 0.0:
+                q_vec = q_vec / norm
+
+        valid_k = min(k, self.num_docs)
+        if valid_k <= 0:
+            return []
+
+        if self.faiss_index is not None:
+            # Nếu có filter metadata, over-fetch ứng viên rồi lọc theo mask
+            fetch_k = self.num_docs if allowed_mask is not None else valid_k
+            scores_2d, ids_2d = self.faiss_index.search(
+                np.ascontiguousarray(q_vec.reshape(1, -1), dtype=np.float32),
+                fetch_k,
+            )
+            results: list[tuple[int, float]] = []
+            for doc_idx, sc in zip(ids_2d[0], scores_2d[0]):
+                if doc_idx < 0:
+                    continue
+                if allowed_mask is not None and not allowed_mask[doc_idx]:
+                    continue
+                results.append((int(doc_idx), float(sc)))
+                if len(results) >= valid_k:
+                    break
+            return results
+
+        # Fallback exact Cosine Similarity bằng NumPy (toán học tương đương 100% IndexFlatIP)
+        assert self.kb_embeddings is not None
+        scores = self.kb_embeddings @ q_vec
+        if allowed_mask is not None:
+            scores = np.where(allowed_mask, scores, -np.inf)
+
+        if valid_k < self.num_docs:
+            part_idx = np.argpartition(scores, -valid_k)[-valid_k:]
+            top_idx = part_idx[np.argsort(scores[part_idx])[::-1]]
+        else:
+            top_idx = np.argsort(scores)[::-1]
+
+        return [
+            (int(idx), float(scores[idx]))
+            for idx in top_idx
+            if np.isfinite(scores[idx])
+        ]
+
+    def search(
+        self,
+        query: str,
+        *,
+        top_k: int = 5,
+        candidate_k: int = 10,
+        rrf_k: int = 60,
+        mode: SearchMode = "hybrid",
+        linh_vuc: Optional[str] = None,
+        so_hieu: Optional[str] = None,
+        query_embedding: Optional[np.ndarray] = None,
+    ) -> list[dict]:
+        """
+        Truy xuất Top-K đoạn luật liên quan nhất.
+        - `mode="hybrid"`: Lấy Top-`candidate_k` từ FAISS + Top-`candidate_k` từ BM25 rồi gộp hạng RRF (`k=60`).
+        - `mode="dense"`: Chỉ dùng FAISS / Dense Cosine Similarity.
+        - `mode="bm25"`: Chỉ dùng BM25Okapi.
+        """
+        if not query or not query.strip():
+            return []
+
+        allowed_mask = self._build_allowed_mask(linh_vuc=linh_vuc, so_hieu=so_hieu)
+        fetch_k = max(top_k, candidate_k)
+
+        dense_hits: list[tuple[int, float]] = []
+        bm25_hits: list[tuple[int, float]] = []
+
+        if mode in ("hybrid", "dense"):
+            dense_hits = self._search_dense(
+                query,
+                k=fetch_k if mode == "hybrid" else top_k,
+                allowed_mask=allowed_mask,
+                query_embedding=query_embedding,
+            )
+        if mode in ("hybrid", "bm25"):
+            bm25_hits = self._search_bm25(
+                query,
+                k=fetch_k if mode == "hybrid" else top_k,
+                allowed_mask=allowed_mask,
+            )
+
+        dense_rank_map: dict[int, int] = {idx: r for r, (idx, _) in enumerate(dense_hits, start=1)}
+        dense_score_map: dict[int, float] = {idx: sc for idx, sc in dense_hits}
+        bm25_rank_map: dict[int, int] = {idx: r for r, (idx, _) in enumerate(bm25_hits, start=1)}
+        bm25_score_map: dict[int, float] = {idx: sc for idx, sc in bm25_hits}
+
+        if mode == "dense":
+            ranked_indices = [idx for idx, _ in dense_hits[:top_k]]
+            rrf_map = {idx: dense_score_map[idx] for idx in ranked_indices}
+        elif mode == "bm25":
+            ranked_indices = [idx for idx, _ in bm25_hits[:top_k]]
+            rrf_map = {idx: bm25_score_map[idx] for idx in ranked_indices}
+        else:
+            # Công thức RRF chuẩn (Cormack et al., 2009): 1/(k + rank_FAISS) + 1/(k + rank_BM25)
+            candidate_ids = set(dense_rank_map.keys()) | set(bm25_rank_map.keys())
+            rrf_map = {}
+            for idx in candidate_ids:
+                score = 0.0
+                if idx in dense_rank_map:
+                    score += 1.0 / (rrf_k + dense_rank_map[idx])
+                if idx in bm25_rank_map:
+                    score += 1.0 / (rrf_k + bm25_rank_map[idx])
+                rrf_map[idx] = score
+
+            ranked_indices = sorted(
+                candidate_ids,
+                key=lambda i: (
+                    rrf_map[i],
+                    dense_score_map.get(i, -1e9),
+                    bm25_score_map.get(i, -1e9),
+                ),
+                reverse=True,
+            )[:top_k]
+
+        output: list[dict] = []
+        for rank_pos, idx in enumerate(ranked_indices, start=1):
+            doc = self.docstore[idx]
+            item = {k: v for k, v in doc.items() if k != "index_text"}
+            item.update(
+                {
+                    "rank": rank_pos,
+                    "rrf_score": round(float(rrf_map.get(idx, 0.0)), 6),
+                    "dense_score": round(float(dense_score_map[idx]), 6) if idx in dense_score_map else None,
+                    "bm25_score": round(float(bm25_score_map[idx]), 6) if idx in bm25_score_map else None,
+                    "dense_rank": dense_rank_map.get(idx),
+                    "bm25_rank": bm25_rank_map.get(idx),
+                }
+            )
+            output.append(item)
+
+        return output
+
+    def evaluate_dataset(
+        self,
+        test_rows: list[dict],
+        *,
+        query_embeddings: Optional[np.ndarray] = None,
+        modes: tuple[SearchMode, ...] = ("bm25", "dense", "hybrid"),
+        candidate_k: int = 10,
+        rrf_k: int = 60,
+        eval_top_k: int = 10,
+    ) -> dict:
+        """
+        Đánh giá tách bạch tầng Retrieval trên tập test (chuẩn LegalBench-RAG & ALQAC):
+        - Chunk-level: Recall@1, Recall@3, Recall@5, Recall@10, MRR@5 (cổng kiểm định chính >= 85%).
+        - Article-level `(so_hieu, dieu_so)`: Recall@1, Recall@5, MRR@5.
+        - Phân rã Recall@5 theo `linh_vuc`, `question_type`, `query_style`.
+        """
+        if not test_rows:
+            raise ValueError("Tap test rong, khong the danh gia.")
+
+        needs_dense = any(m in ("dense", "hybrid") for m in modes)
+        q_embs = query_embeddings
+        if needs_dense and q_embs is None:
+            q_embs = self.encode_queries([r["question"] for r in test_rows])
+        if q_embs is not None and len(q_embs) != len(test_rows):
+            raise ValueError(
+                f"So luong query_embeddings ({len(q_embs)}) khong khop so mau test ({len(test_rows)})."
+            )
+
+        report_modes: dict[str, dict] = {}
+        for mode in modes:
+            if mode in ("dense", "hybrid") and not self.has_dense:
+                continue
+            if mode in ("bm25", "hybrid") and not self.has_bm25:
+                continue
+
+            t0 = time.perf_counter()
+            n = len(test_rows)
+            chunk_hits = {1: 0, 3: 0, 5: 0, 10: 0}
+            chunk_mrr5 = 0.0
+            art_hits = {1: 0, 5: 0}
+            art_mrr5 = 0.0
+
+            by_domain: dict[str, list[int]] = defaultdict(list)
+            by_qtype: dict[str, list[int]] = defaultdict(list)
+            by_style: dict[str, list[int]] = defaultdict(list)
+            missed_samples: list[dict] = []
+
+            for i, row in enumerate(test_rows):
+                gold_cid = str(row["chunk_id"])
+                gold_art = (str(row.get("so_hieu") or ""), str(row.get("dieu_so") or ""))
+                q_vec = q_embs[i] if q_embs is not None else None
+
+                hits = self.search(
+                    row["question"],
+                    top_k=max(eval_top_k, 10),
+                    candidate_k=max(candidate_k, 10),
+                    rrf_k=rrf_k,
+                    mode=mode,
+                    query_embedding=q_vec,
+                )
+                pred_cids = [h["chunk_id"] for h in hits]
+                pred_arts = [(str(h.get("so_hieu") or ""), str(h.get("dieu_so") or "")) for h in hits]
+
+                # Chunk-level metrics
+                c_rank = (pred_cids.index(gold_cid) + 1) if gold_cid in pred_cids else None
+                for k_val in (1, 3, 5, 10):
+                    if c_rank is not None and c_rank <= k_val:
+                        chunk_hits[k_val] += 1
+                if c_rank is not None and c_rank <= 5:
+                    chunk_mrr5 += 1.0 / c_rank
+
+                hit5_flag = 1 if (c_rank is not None and c_rank <= 5) else 0
+                by_domain[str(row.get("linh_vuc") or "unknown")].append(hit5_flag)
+                by_qtype[str(row.get("question_type") or "unknown")].append(hit5_flag)
+                by_style[str(row.get("query_style") or "unknown")].append(hit5_flag)
+
+                # Article-level metrics
+                a_rank = (pred_arts.index(gold_art) + 1) if gold_art in pred_arts else None
+                if a_rank is not None and a_rank <= 1:
+                    art_hits[1] += 1
+                if a_rank is not None and a_rank <= 5:
+                    art_hits[5] += 1
+                    art_mrr5 += 1.0 / a_rank
+
+                if not hit5_flag and len(missed_samples) < 15:
+                    missed_samples.append(
+                        {
+                            "qa_id": row.get("qa_id"),
+                            "question": row.get("question"),
+                            "gold_chunk_id": gold_cid,
+                            "gold_article": f"{gold_art[0]} | Điều {gold_art[1]}",
+                            "top3_pred": [
+                                f"{h['chunk_id']} (rrf={h['rrf_score']})" for h in hits[:3]
+                            ],
+                        }
+                    )
+
+            elapsed = time.perf_counter() - t0
+            r5_chunk = chunk_hits[5] / n
+            report_modes[mode] = {
+                "num_queries": n,
+                "elapsed_seconds": round(elapsed, 2),
+                "avg_latency_ms": round(elapsed * 1000.0 / n, 2),
+                "chunk_level": {
+                    "recall_at_1": round(chunk_hits[1] / n, 4),
+                    "recall_at_3": round(chunk_hits[3] / n, 4),
+                    "recall_at_5": round(r5_chunk, 4),
+                    "recall_at_10": round(chunk_hits[10] / n, 4),
+                    "mrr_at_5": round(chunk_mrr5 / n, 4),
+                },
+                "article_level": {
+                    "recall_at_1": round(art_hits[1] / n, 4),
+                    "recall_at_5": round(art_hits[5] / n, 4),
+                    "mrr_at_5": round(art_mrr5 / n, 4),
+                },
+                "pass_recall5_gate_85pct": bool(r5_chunk >= RECALL_GATE_THRESHOLD),
+                "chunk_recall5_by_domain": {
+                    k: round(sum(v) / len(v), 4) for k, v in sorted(by_domain.items())
+                },
+                "chunk_recall5_by_question_type": {
+                    k: round(sum(v) / len(v), 4) for k, v in sorted(by_qtype.items())
+                },
+                "chunk_recall5_by_query_style": {
+                    k: round(sum(v) / len(v), 4) for k, v in sorted(by_style.items())
+                },
+                "sample_misses": missed_samples,
+            }
+
+        return {
+            "index_dir": str(self.index_dir),
+            "num_docs": self.num_docs,
+            "candidate_k": candidate_k,
+            "rrf_k": rrf_k,
+            "recall_gate_threshold": RECALL_GATE_THRESHOLD,
+            "modes": report_modes,
+        }
+
+
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Giai doan 5: Hybrid Retriever (FAISS + BM25 + RRF)")
+    p.add_argument("--index-dir", type=Path, default=DEFAULT_INDEX_DIR, help="Thu muc chua chi muc (mac dinh: data/index)")
+    p.add_argument("--query", default=None, help="Cau hoi don le de truy van thu nghiem")
+    p.add_argument("--mode", choices=("hybrid", "dense", "bm25"), default="hybrid", help="Che do truy van don le")
+    p.add_argument("--top-k", type=int, default=5, help="So ket qua tra ve (mac dinh: 5)")
+    p.add_argument("--candidate-k", type=int, default=10, help="Top-N ung vien lay tu moi nhanh cho RRF (mac dinh: 10)")
+    p.add_argument("--rrf-k", type=int, default=60, help="Hang so RRF k (mac dinh: 60)")
+    p.add_argument("--linh-vuc", default=None, help="Loc theo linh vuc (giao_thong, hinh_su_dan_su, kinh_te, y_te)")
+    p.add_argument("--so-hieu", default=None, help="Loc theo so hieu van ban (vd: 168/2024/NĐ-CP)")
+    p.add_argument("--eval-test", type=Path, default=None, help="Chay danh gia Recall@5/MRR@5 tren file JSONL (vd: data/dataset/test.jsonl)")
+    p.add_argument("--query-embeddings", type=Path, default=None, help="File .npy embeddings cua tap test (tu Colab Pro)")
+    p.add_argument(
+        "--modes",
+        nargs="+",
+        choices=("bm25", "dense", "hybrid"),
+        default=["bm25", "dense", "hybrid"],
+        help="Cac che do chay khi dung --eval-test",
+    )
+    p.add_argument(
+        "--save-report",
+        type=Path,
+        default=DEFAULT_INDEX_DIR / "retrieval_eval_report.json",
+        help="Duong dan luu bao cao danh gia JSON",
+    )
+    p.add_argument("--device", default=None, help="Thiet bi encode query (cpu | cuda)")
+    p.add_argument("--verbose", action="store_true", help="Bat debug log")
+    return p.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    logger = setup_logging(verbose=args.verbose)
+
+    index_dir = args.index_dir if args.index_dir.is_absolute() else (BASE_DIR / args.index_dir)
+    retriever = HybridRetriever(index_dir=index_dir, device=args.device, load_encoder=False)
+
+    if args.query:
+        mode = args.mode
+        if mode in ("hybrid", "dense") and not retriever.has_dense:
+            logger.warning("Chua co chi muc Dense -> tu dong chuyen sang che do `bm25` de thu nghiem.")
+            mode = "bm25"
+
+        hits = retriever.search(
+            args.query,
+            top_k=args.top_k,
+            candidate_k=args.candidate_k,
+            rrf_k=args.rrf_k,
+            mode=mode,
+            linh_vuc=args.linh_vuc,
+            so_hieu=args.so_hieu,
+        )
+        print(f"\n=== KET QUA TRUY VAN (mode={mode}, top_k={args.top_k}) ===")
+        print(f"Cau hoi: {args.query}\n")
+        for h in hits:
+            print(
+                f"[{h['rank']}] {h['chunk_id']} | rrf={h['rrf_score']} "
+                f"(dense={h['dense_score']} #{h['dense_rank']}, bm25={h['bm25_score']} #{h['bm25_rank']})"
+            )
+            print(f"    {h['law_name']} — {h['article_number']}")
+            print(f"    Tom tat: {h.get('action_summary', '')[:160]}")
+        return 0
+
+    if args.eval_test:
+        test_path = args.eval_test if args.eval_test.is_absolute() else (BASE_DIR / args.eval_test)
+        test_rows = load_jsonl(test_path)
+        q_embs = None
+        if args.query_embeddings is not None:
+            q_path = (
+                args.query_embeddings
+                if args.query_embeddings.is_absolute()
+                else (BASE_DIR / args.query_embeddings)
+            )
+            q_embs = np.load(q_path)
+
+        report = retriever.evaluate_dataset(
+            test_rows,
+            query_embeddings=q_embs,
+            modes=tuple(args.modes),  # type: ignore[arg-type]
+            candidate_k=args.candidate_k,
+            rrf_k=args.rrf_k,
+        )
+        save_path = args.save_report if args.save_report.is_absolute() else (BASE_DIR / args.save_report)
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        save_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        print(f"\n=== KET QUA DANH GIA RETRIEVAL ({len(test_rows)} mau test) ===")
+        for m, metrics in report["modes"].items():
+            cl = metrics["chunk_level"]
+            al = metrics["article_level"]
+            gate = "PASS (>=85%)" if metrics["pass_recall5_gate_85pct"] else "FAIL (<85%)"
+            print(
+                f"  - {m:<6} | Chunk R@1={cl['recall_at_1']*100:5.2f}% | R@3={cl['recall_at_3']*100:5.2f}% | "
+                f"R@5={cl['recall_at_5']*100:5.2f}% | R@10={cl['recall_at_10']*100:5.2f}% | "
+                f"MRR@5={cl['mrr_at_5']:.4f} | Article R@5={al['recall_at_5']*100:5.2f}% | Gate: {gate}"
+            )
+        logger.info("Da luu bao cao chi tiet tai: %s", save_path)
+        return 0
+
+    logger.info("Hay truyen `--query` de truy van thu hoac `--eval-test` de chay danh gia.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
