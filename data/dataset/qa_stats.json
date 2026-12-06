@@ -1,14 +1,14 @@
 {
   "phase": "4.5_curated",
-  "clean_qa_count": 6344,
-  "train_count": 5703,
-  "test_count": 641,
+  "clean_qa_count": 6519,
+  "train_count": 5847,
+  "test_count": 672,
   "chunk_overlap_between_train_test": 0,
   "article_overlap_between_train_test": 0,
   "article_coverage": {
-    "covered_dieu": 2525,
+    "covered_dieu": 2614,
     "total_dieu": 2614,
-    "coverage_pct": 96.6,
+    "coverage_pct": 100.0,
     "by_law": {
       "100/2015/QH13": {
         "covered_dieu": 426,
@@ -26,19 +26,19 @@
         "coverage_pct": 100.0
       },
       "143/2025/QH15": {
-        "covered_dieu": 51,
+        "covered_dieu": 52,
         "total_dieu": 52,
-        "coverage_pct": 98.08
+        "coverage_pct": 100.0
       },
       "15/2023/QH15": {
-        "covered_dieu": 107,
+        "covered_dieu": 121,
         "total_dieu": 121,
-        "coverage_pct": 88.43
+        "coverage_pct": 100.0
       },
       "168/2024/NĐ-CP": {
-        "covered_dieu": 52,
+        "covered_dieu": 55,
         "total_dieu": 55,
-        "coverage_pct": 94.55
+        "coverage_pct": 100.0
       },
       "35/2024/QH15": {
         "covered_dieu": 86,
@@ -46,29 +46,29 @@
         "coverage_pct": 100.0
       },
       "36/2005/QH11": {
-        "covered_dieu": 302,
+        "covered_dieu": 324,
         "total_dieu": 324,
-        "coverage_pct": 93.21
+        "coverage_pct": 100.0
       },
       "36/2024/QH15": {
-        "covered_dieu": 83,
+        "covered_dieu": 89,
         "total_dieu": 89,
-        "coverage_pct": 93.26
+        "coverage_pct": 100.0
       },
       "59/2020/QH14": {
-        "covered_dieu": 210,
+        "covered_dieu": 218,
         "total_dieu": 218,
-        "coverage_pct": 96.33
+        "coverage_pct": 100.0
       },
       "91/2015/QH13": {
-        "covered_dieu": 654,
+        "covered_dieu": 689,
         "total_dieu": 689,
-        "coverage_pct": 94.92
+        "coverage_pct": 100.0
       }
     }
   },
   "rejected_reasons": {
-    "self_referential_question": 15,
+    "self_referential_question": 20,
     "missing_3_part_structure": 146,
     "ungrounded_fine_number": 10,
     "prison_without_range": 6,
@@ -78,19 +78,19 @@
     "missing_article_citation": 49
   },
   "by_question_type": {
-    "yes_no": 2695,
-    "statute_lookup": 2486,
+    "yes_no": 2782,
+    "statute_lookup": 2574,
     "prison_inquiry": 647,
     "fine_inquiry": 516
   },
   "by_query_style": {
-    "short_colloquial": 2976,
-    "casual_scenario": 2763,
-    "formal_lookup": 605
+    "short_colloquial": 3065,
+    "casual_scenario": 2852,
+    "formal_lookup": 602
   },
   "yes_no_distribution": {
-    "Có": 1687,
-    "Không": 1008
+    "Có": 1731,
+    "Không": 1051
   },
   "question_word_length": {
     "overall_median": 15,
@@ -99,22 +99,22 @@
   },
   "unaccented_law_name_remaining": 1,
   "by_domain": {
-    "hinh_su_dan_su": 4108,
-    "y_te": 338,
-    "kinh_te": 1182,
-    "giao_thong": 716
+    "hinh_su_dan_su": 4178,
+    "y_te": 365,
+    "kinh_te": 1244,
+    "giao_thong": 732
   },
   "by_law_count": {
     "100/2015/QH13": 1749,
     "101/2015/QH13": 1043,
     "114/2025/QH15": 106,
-    "143/2025/QH15": 125,
-    "15/2023/QH15": 232,
-    "168/2024/NĐ-CP": 326,
+    "143/2025/QH15": 127,
+    "15/2023/QH15": 259,
+    "168/2024/NĐ-CP": 331,
     "35/2024/QH15": 194,
-    "36/2005/QH11": 611,
-    "36/2024/QH15": 196,
-    "59/2020/QH14": 446,
-    "91/2015/QH13": 1316
+    "36/2005/QH11": 655,
+    "36/2024/QH15": 207,
+    "59/2020/QH14": 462,
+    "91/2015/QH13": 1386
   }
 }

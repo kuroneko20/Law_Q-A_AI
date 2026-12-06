@@ -131,6 +131,7 @@ Quy tắc câu trả lời (IRAC 3 phần xuống dòng + RAFT Grounded):
   **Kết luận:** (hoặc **Kết luận trực tiếp:**) ...
   **Căn cứ pháp lý:** [article_number], [law_name].
   **Giải thích áp dụng:** (hoặc **Giải thích chi tiết:**) ...
+- TUYỆT ĐỐI dùng đúng Markdown `**...:**` và ký tự xuống dòng `\n`; KHÔNG dùng thẻ HTML (`<b>`, `<br>`), KHÔNG dùng ký tự mũi tên `↵`, và LUÔN ghi rõ `Điều X` trong phần `**Căn cứ pháp lý:**`.
 - Giữ nguyên chính xác `chunk_id` của từng bản ghi trong batch."""
 
 
@@ -261,6 +262,10 @@ def canonical_law_name(so_hieu: str, fallback: str = "") -> str:
 
 def normalize_three_part_answer(answer: str) -> str:
     ans = fix_vietnamese_law_names(answer.strip())
+    # Dọn các ký tự định dạng rác có thể phát sinh từ LLM (HTML bold/break, mũi tên xuống dòng)
+    ans = re.sub(r"</?b\s*>", "", ans, flags=re.IGNORECASE)
+    ans = re.sub(r"<br\s*/?>", "\n", ans, flags=re.IGNORECASE)
+    ans = ans.replace("↵", "\n")
     ans = re.sub(r"(?<!\*)\b(Kết luận(?:\s+trực tiếp)?)\s*:", r"**\1:**", ans)
     ans = re.sub(r"(?<!\*)\b(Căn cứ pháp lý)\s*:", r"**\1:**", ans)
     ans = re.sub(r"(?<!\*)\b(Giải thích(?:\s+(?:áp dụng|chi tiết))?)\s*:", r"**\1:**", ans)
@@ -914,6 +919,11 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--no-api", action="store_true", help="Chi chay lam sach & can bang local (0 ton API)")
     p.add_argument("--skip-fill", action="store_true", help="Bo qua Pha B (sinh bu cac Dieu con thieu)")
+    p.add_argument(
+        "--retry-uncovered",
+        action="store_true",
+        help="Cho phep sinh bu lai cac Dieu hien chua co Q&A sach du da tung ghi trong _filled_chunks.txt",
+    )
     p.add_argument("--skip-rewrite", action="store_true", help="Bo qua Pha C (viet lai cau hoi dai/lo Dieu)")
     p.add_argument("--fill-batch-size", type=int, default=6, help="So Dieu gom trong 1 request sinh bu (mac dinh: 6)")
     p.add_argument("--rewrite-batch-size", type=int, default=10, help="So cau hoi gom trong 1 request rewrite (mac dinh: 10)")
@@ -987,8 +997,8 @@ def main() -> int:
             # Pha B: Sinh bù các Điều chưa có câu hỏi (Full-Article Coverage)
             # ---------------------------------------------------------------
             if not args.skip_fill:
-                attempted_fill = set()
-                if fill_done_path.exists():
+                attempted_fill: set[str] = set()
+                if not args.retry_uncovered and fill_done_path.exists():
                     attempted_fill = {
                         l.strip() for l in fill_done_path.read_text(encoding="utf-8", errors="ignore").splitlines() if l.strip()
                     }
