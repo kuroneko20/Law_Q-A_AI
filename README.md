@@ -2,9 +2,10 @@
 
 [![Pipeline](https://img.shields.io/badge/Pipeline-ELT%20%2B%20Hybrid%20RAG%20%2B%20RAFT%20QLoRA-blue)](#2-kiến-trúc-hệ-thống-end-to-end)
 [![Legal Corpus](https://img.shields.io/badge/Corpus-11%20Văn%20bản%20%7C%202.614%20Điều%20%7C%205.501%20Chunks-brightgreen)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
-[![QA Dataset](https://img.shields.io/badge/QA%20Dataset-6.344%20Samples%20%7C%2096.6%25%20Article%20Coverage%20%7C%20100%25%20Numeric%20Grounded-orange)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
+[![QA Dataset](https://img.shields.io/badge/QA%20Dataset-6.519%20Samples%20%7C%20100%25%20Article%20Coverage%20%7C%20100%25%20Numeric%20Grounded-orange)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
+[![Hybrid Retrieval](https://img.shields.io/badge/Hybrid%20RRF-Chunk%20R%405%2096.73%25%20%7C%20Article%20R%405%2097.32%25-success)](#43-kết-quả-nghiệm-thu-giai-đoạn-5--hybrid-retrieval-672-mẫu-test)
 
-> **Tóm tắt:** Dự án xây dựng một pipeline **End-to-End Legal AI** cho hệ thống văn bản quy phạm pháp luật Việt Nam — từ thu thập dữ liệu, phân đoạn phân cấp theo cấu trúc pháp lý, trích xuất tri thức có cấu trúc, sinh dữ liệu Hỏi–Đáp đa phong cách, đến truy xuất lai (**Hybrid Search: FAISS + BM25 + RRF**) và tinh chỉnh mô hình ngôn ngữ lớn (**Qwen2.5-7B-Instruct QLoRA**) theo phương pháp **RAFT**. Hệ thống được thiết kế tối ưu để tái lập (reproducible) trên máy cá nhân kết hợp Google Colab GPU T4 (15GB VRAM).
+> **Tóm tắt:** Dự án xây dựng một pipeline **End-to-End Legal AI** cho hệ thống văn bản quy phạm pháp luật Việt Nam — từ thu thập dữ liệu, phân đoạn phân cấp theo cấu trúc pháp lý, trích xuất tri thức có cấu trúc, sinh dữ liệu Hỏi–Đáp đa phong cách, đến truy xuất lai (**Hybrid Search: FAISS + BM25 + RRF**) và tinh chỉnh mô hình ngôn ngữ lớn (**Qwen2.5-7B-Instruct QLoRA**) theo phương pháp **RAFT**. Hệ thống được thiết kế tối ưu để tái lập (reproducible) trên máy cá nhân (CPU) kết hợp Google Colab Pro (GPU T4/L4/A100).
 
 ---
 
@@ -25,9 +26,9 @@ Xây dựng hệ thống hỏi đáp pháp lý (Legal Question Answering) cho ti
 flowchart LR
     P1["GĐ 1: Crawl ELT<br/>src/data/crawl.py<br/>(ĐÃ XONG)"] --> P2["GĐ 2: Structural Chunking<br/>src/data/chunk.py<br/>(ĐÃ XONG: 5.501 chunks)"]
     P2 --> P3["GĐ 3: LLM Structuring<br/>src/data/extract_schema.py<br/>(ĐÃ XONG: legal_kb.jsonl)"]
-    P3 --> P4["GĐ 4 & 4.5: QA Gen + Curation<br/>generate_qa.py + curate_qa.py<br/>(ĐÃ XONG: 6.344 Q&A | 96.6% Điều)"]
-    P3 --> P5["GĐ 5: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(Kế tiếp)"]
-    P4 --> P6["GĐ 6: RAFT QLoRA<br/>Qwen2.5-7B-Instruct (Colab T4)<br/>(Kế tiếp)"]
+    P3 --> P4["GĐ 4 & 4.5: QA Gen + Curation<br/>generate_qa.py + curate_qa.py<br/>(ĐÃ XONG: 6.519 Q&A | 100% Điều)"]
+    P3 --> P5["GĐ 5: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 96.73%)"]
+    P4 --> P6["GĐ 6: RAFT QLoRA<br/>Qwen2.5-7B-Instruct (Colab Pro)<br/>(Kế tiếp)"]
     P5 --> P6
     P5 --> P7["GĐ 7: Evaluation & Gradio App<br/>Recall@5, Yes/No F1, Numeric<br/>(Kế tiếp)"]
     P6 --> P7
@@ -41,9 +42,9 @@ flowchart LR
 | **GĐ 2 — Phân đoạn phân cấp** | `src/data/chunk.py` | Hoàn thành | 5.501 chunks theo cây `Phần → Chương → Mục → Điều → Khoản` kèm contextual header. |
 | **GĐ 3 — Trích xuất Schema** | `src/data/extract_schema.py` | Hoàn thành | 5.501 bản ghi `legal_kb.jsonl` (mức phạt tiền, án tù, hình phạt bổ sung, từ khóa). |
 | **GĐ 4 — Sinh dữ liệu Q&A** | `src/data/generate_qa.py` | Hoàn thành | 4.541 cặp Q&A ban đầu (Stratified Sampling, Multi-Style ALQAC/IRAC/RAFT). |
-| **GĐ 4.5 — Tinh lọc & Phủ Điều** | `src/data/curate_qa.py` | Hoàn thành | **6.344 mẫu tinh hoa** (`train`: 5.703, `test`: 641), phủ **96.6% Điều**, **100% Numeric Grounding**, **0% leakage**. |
-| **GĐ 5 — Truy xuất lai (Hybrid RAG)** | `src/retrieval/` | Đang triển khai | `BAAI/bge-m3` + `FAISS` + `BM25` + RRF, mục tiêu **Recall@5 > 85%**. |
-| **GĐ 6 — Fine-tuning RAFT QLoRA** | `notebooks/train_qwen_colab.ipynb` | Kế hoạch | `Qwen2.5-7B-Instruct` 4-bit (Unsloth, `r=16, alpha=32`) với Oracle + Hard Negatives. |
+| **GĐ 4.5 — Tinh lọc & Phủ Điều** | `src/data/curate_qa.py`, `export_hf_dataset.py` | Hoàn thành | **6.519 mẫu tinh hoa** (`train`: 5.847, `test`: 672), phủ **100% Điều (`2.614/2.614`)**, **100% Numeric Grounding**, **0% leakage**. |
+| **GĐ 5 — Truy xuất lai (Hybrid RAG)** | `src/retrieval/*`, `notebooks/encode_bge_m3_colab.ipynb` | Hoàn thành | `BAAI/bge-m3` (`FAISS IndexFlatIP`) + `BM25Okapi` + `RRF (k=60)` đạt **Chunk R@5 = 96,73%**, **Article R@5 = 97,32%** (PASS ≥ 85%). |
+| **GĐ 6 — Fine-tuning RAFT QLoRA** | `notebooks/train_qwen_colab.ipynb` | Kế tiếp | `Qwen2.5-7B-Instruct` 4-bit (Unsloth, `r=16, alpha=32`) với Oracle + Hard Negatives. |
 | **GĐ 7 — Đánh giá & Demo Web** | `src/eval/`, `app.py` | Kế hoạch | Chấm đa tầng (Retrieval + Generation) & giao diện Gradio 2 cột kèm bảng metadata. |
 
 ---
@@ -77,16 +78,24 @@ Sau quy trình sinh Q&A đa phong cách, sinh bù phủ toàn diện điều lu�
 
 | Chỉ số kiểm định (Data QA Audit) | Kết quả thực tế |
 | :--- | :--- |
-| Tổng số mẫu tinh hoa (`train` / `test`) | **6.344 mẫu** (`5.703` train / `641` test) |
-| Độ phủ cấp Điều trên toàn bộ 11 bộ luật | **2.525 / 2.614 Điều (`96.6%`)** *(4 luật đạt 100%)* |
+| Tổng số mẫu tinh hoa (`train` / `test`) | **6.519 mẫu** (`5.847` train / `672` test) |
+| Độ phủ cấp Điều trên toàn bộ 11 bộ luật | **2.614 / 2.614 Điều (`100,0%`)** *(11/11 luật đạt 100%)* |
 | Rò rỉ dữ liệu (`chunk_id` & cấp `Điều`) | **0%** (`0` chunk trùng, `0` Điều trùng) |
-| Định dạng chuẩn 3 phần IRAC xuống dòng | **100.0%** (`6.344 / 6.344`) |
-| Độ chính xác con số phạt tiền / án tù (*Numeric Grounding*) | **100.0%** (`1.148 / 1.148` khớp nguyên bản `raw_text`) |
-| Tỷ lệ chứa trích dẫn nguyên văn `"..."` (*RAFT Citation*) | **78.1%** (`4.957 / 6.344`) |
-| Cân bằng nhãn `Yes/No` (`"Có"` / `"Không"`) | **62.6% / 37.4%** (`1.687` / `1.008`) |
+| Định dạng chuẩn 3 phần IRAC xuống dòng | **100,0%** (`6.519 / 6.519`) |
+| Độ chính xác con số phạt tiền / án tù (*Numeric Grounding*) | **100,0%** (`1.163 / 1.163` khớp nguyên bản `raw_text`) |
+| Tỷ lệ chứa trích dẫn nguyên văn `"..."` (*RAFT Citation*) | **78,5%** (`5.118 / 6.519`) |
+| Cân bằng nhãn `Yes/No` (`"Có"` / `"Không"`) | **62,2% / 37,8%** (`1.731` / `1.051`) |
 | Lỗi câu hỏi quá dài (> 25 từ) / tự quy chiếu / trùng lặp | **0 / 0 / 0** |
-| Phân bổ `question_type` | `yes_no`: 2.695 · `statute_lookup`: 2.486 · `prison_inquiry`: 647 · `fine_inquiry`: 516 |
-| Phân bổ `query_style` | `short_colloquial`: 46.9% · `casual_scenario`: 43.6% · `formal_lookup`: 9.5% |
+| Phân bổ `question_type` | `yes_no`: 2.782 · `statute_lookup`: 2.574 · `prison_inquiry`: 647 · `fine_inquiry`: 516 |
+| Phân bổ `query_style` | `short_colloquial`: 47,0% · `casual_scenario`: 43,7% · `formal_lookup`: 9,2% |
+
+### 4.3. Kết quả nghiệm thu Giai đoạn 5 — Hybrid Retrieval (672 mẫu `test.jsonl`)
+
+| Phương pháp | Chunk R@1 | Chunk R@3 | **Chunk R@5 (Gate ≥ 85%)** | Chunk R@10 | Chunk MRR@5 | Article R@5 | Latency (CPU) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BM25-only` (`BM25Okapi`) | 71,88% | 89,58% | **93,90%** | 96,73% | 0.8101 | 95,83% | 18,96 ms |
+| `Dense-only` (`BAAI/bge-m3` FAISS) | 73,21% | 90,62% | **94,79%** | 97,62% | 0.8230 | 95,98% | 1,54 ms |
+| **`Hybrid RRF (k=60)`** | **76,93%** | **93,15%** | **96,73%** | **98,21%** | **0.8531** | **97,32%** | 20,53 ms |
 
 ---
 
@@ -100,21 +109,28 @@ project/
 │   ├── qa_data_generation_guide.md # Quy trình sinh, hậu kiểm & chia tập Q&A (GĐ 4)
 │   └── phase4_qa_evaluation_report.md # Báo cáo thực hiện & kiểm định GĐ 4 và 4.5
 ├── src/
-│   └── data/
-│       ├── crawl.py                # GĐ 1: Thu thập & làm sạch văn bản luật (.docx)
-│       ├── chunk.py                # GĐ 2: Regex Hierarchical Chunking (Phần->Chương->Mục->Điều->Khoản)
-│       ├── extract_schema.py       # GĐ 3: Micro-batching Gemini Structured Outputs -> legal_kb.jsonl
-│       ├── generate_qa.py          # GĐ 4: Stratified Sampling, Multi-Style QA Gen & Group Split 90/10
-│       └── curate_qa.py            # GĐ 4.5: Chuẩn hóa, Query Rewriting & phủ 100% Điều luật (LIMA/DEITA)
+│   ├── data/
+│   │   ├── crawl.py                # GĐ 1: Thu thập & làm sạch văn bản luật (.docx)
+│   │   ├── chunk.py                # GĐ 2: Regex Hierarchical Chunking (Phần->Chương->Mục->Điều->Khoản)
+│   │   ├── extract_schema.py       # GĐ 3: Micro-batching Gemini Structured Outputs -> legal_kb.jsonl
+│   │   ├── generate_qa.py          # GĐ 4: Stratified Sampling, Multi-Style QA Gen & Group Split 90/10
+│   │   ├── curate_qa.py            # GĐ 4.5: Chuẩn hóa, Query Rewriting & phủ 100% Điều luật (LIMA/DEITA)
+│   │   └── export_hf_dataset.py    # Đóng gói & đăng Hugging Face Hub (qa + corpus, cc-by-nc-4.0)
+│   └── retrieval/
+│       ├── text_utils.py           # GĐ 5: Chuẩn hóa tên luật có dấu, index_text & tokenizer pháp lý
+│       ├── build_index.py          # GĐ 5: Dựng Docstore + BM25 + FAISS IndexFlatIP (--from-embeddings)
+│       └── retriever.py            # GĐ 5: Hybrid Retriever (RRF k=60) & CLI nghiệm thu Recall@5
+├── notebooks/
+│   └── encode_bge_m3_colab.ipynb   # GĐ 5: Encode BAAI/bge-m3 trên GPU Colab Pro
 ├── luat_clean_docx/                # 11 văn bản luật .docx đã chuẩn hóa
 ├── data/
 │   ├── structured/
 │   │   └── legal_kb.jsonl          # 5.501 bản ghi tri thức pháp lý có cấu trúc
 │   └── dataset/
-│       ├── train.jsonl             # 5.703 mẫu huấn luyện (90%)
-│       ├── test.jsonl              # 641 mẫu kiểm thử sạch (10%)
-│       └── qa_stats.json           # Báo cáo kiểm định tự động (96.6% độ phủ Điều)
-├── .env.example                    # Mẫu biến môi trường (GEMINI_API_KEY, GEMINI_MODEL)
+│       ├── train.jsonl             # 5.847 mẫu huấn luyện (90%)
+│       ├── test.jsonl              # 672 mẫu kiểm thử sạch (10%)
+│       └── qa_stats.json           # Báo cáo kiểm định tự động (100% độ phủ Điều)
+├── .env.example                    # Mẫu biến môi trường (GEMINI_API_KEY, GEMINI_MODEL, HF_TOKEN)
 ├── .gitignore
 └── README.md
 ```
@@ -151,8 +167,16 @@ python src/data/extract_schema.py --batch-size 6
 # Giai đoạn 4: Sinh Q&A đa phong cách, hậu kiểm & Group Split 90/10 -> data/dataset/
 python src/data/generate_qa.py --batch-size 4 --workers 2
 
-# Giai đoạn 4.5: Tinh lọc, viết lại câu hỏi dài/lộ Điều & sinh bù phủ 100% Điều luật
+# Giai đoạn 4.5: Tinh lọc, viết lại câu hỏi dài/lộ Điều & phủ 100% Điều luật
 python src/data/curate_qa.py --fill-batch-size 6 --rewrite-batch-size 10 --workers 2
+
+# Giai đoạn 5: Dựng Hybrid Search (BM25 + FAISS từ embeddings Colab Pro) & nghiệm thu Recall@5
+python src/retrieval/build_index.py --from-embeddings data/index/kb_embeddings.npy
+python src/retrieval/retriever.py --eval-test data/dataset/test.jsonl --query-embeddings data/index/test_query_embeddings.npy
+
+# Đóng gói & (tùy chọn) đăng dataset lên Hugging Face Hub (đọc HF_TOKEN từ .env)
+python src/data/export_hf_dataset.py
+python src/data/export_hf_dataset.py --push
 ```
 
 ---
