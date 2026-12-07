@@ -9,6 +9,10 @@ Tài liệu này mô tả bản thiết kế kỹ thuật đầy đủ từ dữ
 >   * **GĐ 3 (`src/data/extract_schema.py`):** Trích xuất xong **5.501/5.501 bản ghi** trong `data/structured/legal_kb.jsonl` (gồm **670** chunk có khung án tù, **536** chunk có khung phạt tiền, **4.277** chunk quy định chung).
 >   * **GĐ 4 & 4.5 (`src/data/generate_qa.py` + `src/data/curate_qa.py`):** Sinh & tinh lọc xong **6.519 mẫu Q&A tinh hoa** (`train.jsonl`: **5.847** | `test.jsonl`: **672**), đạt **100,00% độ phủ cấp Điều (`2.614/2.614 Điều`)**, **0% data leakage**, **100% IRAC 3 phần**, **100% Numeric Grounding**; kèm script đóng gói chuẩn Hugging Face Hub (`src/data/export_hf_dataset.py`).
 >   * **GĐ 5 (`src/retrieval/*` + `notebooks/encode_bge_m3_colab.ipynb`):** Đã dựng xong toàn bộ `docstore.jsonl` (100% tên luật có dấu), `bm25.pkl`, `faiss.index` (`BAAI/bge-m3`, `IndexFlatIP`, `dim=1024`) và `train_query_embeddings.npy` cho GĐ 6. Nghiệm thu trên 672 mẫu `test.jsonl`: **Hybrid RRF ($k=60$) đạt Chunk Recall@5 = 96,73%** (`MRR@5 = 0.8531`, **Article Recall@5 = 97,32%**, vượt cổng 85% tới `+11,73 điểm %`).
+> * **Đang triển khai (GĐ 4.6 — Nâng cấp Dataset Chuẩn Con người v2.0):**
+>   * Đã hoàn thành Chặng 1 (`src/data/prepare_human_kit.py`, `src/data/generate_gforms_script.py` — 7 gói đa lĩnh vực qua Google Forms 1-Link Round-Robin Router) và thu thập được **67 câu hỏi thật từ 6 cộng tác viên** (`lexical_overlap` giảm từ `76,4%` xuống **`49,8%`**).
+>   * Đã hoàn thành **Pha 2A (`src/data/upgrade_dataset.py --phase triage`)** theo chuẩn **ViLexNorm (EACL 2024)**: giữ `57` câu hợp lệ (`26` `test_benchmark`, `31` `train_seed`, `mean_overlap = 52,29%`), sửa nhẹ 3 lỗi chính tả (giữ nguyên khẩu ngữ & `question_raw`), và chuyển `10` câu `off_topic`/demoted sang kho học văn phong `style_exemplars_only` (chi tiết tại [`docs/human_centric_dataset_upgrade.md`](./human_centric_dataset_upgrade.md)).
+>   * *Kế tiếp của GĐ 4.6:* Chạy Pha 2B (Few-Shot Low-Overlap `< 55%`), Pha 2C (Multi-Hop đa điều luật) & Pha 2D (dọn 7 câu tự quy chiếu mờ, xuất Schema v2.0) trước khi xuất bản Hugging Face Hub v2.0.
 > * **Kế hoạch triển khai tiếp (GĐ 6 → GĐ 7):** Đóng gói `train_raft.jsonl` & Fine-tune QLoRA `Qwen2.5-7B-Instruct` trên Colab Pro → Đánh giá đa tầng (`src/eval/evaluate.py`) & Demo Web (`app.py`).
 
 ---
@@ -48,10 +52,12 @@ flowchart LR
 ```text
 project/
 ├── docs/
-│   ├── pipeline_design.md             # Tài liệu thiết kế tổng thể (file này)
-│   ├── qa_prompt_spec.md              # Đặc tả Prompt & Schema Q&A (ALQAC + IRAC + RAFT)
-│   ├── qa_data_generation_guide.md    # Quy trình tạo, hậu kiểm & chia tập Q&A (GĐ 4)
-│   └── phase4_qa_evaluation_report.md # Báo cáo nghiệm thu GĐ 4 & 4.5
+│   ├── pipeline_design.md               # Tài liệu thiết kế tổng thể (file này)
+│   ├── qa_prompt_spec.md                # Đặc tả Prompt & Schema Q&A (ALQAC + IRAC + RAFT)
+│   ├── qa_data_generation_guide.md      # Quy trình tạo, hậu kiểm & chia tập Q&A (GĐ 4)
+│   ├── phase4_qa_evaluation_report.md   # Báo cáo nghiệm thu GĐ 4 & 4.5
+│   ├── dataset_upgrade_roadmap.md       # Lộ trình nâng cấp Dataset v2.0 (GĐ 4.6)
+│   └── human_centric_dataset_upgrade.md # Đặc tả chuẩn hóa ngôn ngữ con người & kết quả Pha 2A
 ├── luat_raw_downloads/                # [ĐÃ XONG - gitignore] HTML gốc + metadata Parquet
 ├── luat_clean_docx/                   # [ĐÃ XONG] 11 văn bản luật .docx đã làm sạch
 ├── luat_chunks/                       # [ĐÃ XONG - gitignore] 5.501 chunks JSONL
@@ -77,6 +83,9 @@ project/
 │   │   ├── extract_schema.py          # [ĐÃ XONG] Micro-batching Gemini Structured Outputs -> legal_kb.jsonl
 │   │   ├── generate_qa.py             # [ĐÃ XONG] Stratified sampling + sinh Q&A + Data QA + Group Split
 │   │   ├── curate_qa.py               # [ĐÃ XONG] GĐ 4.5: Tinh lọc, Query Rewriting & phủ 100% Điều luật
+│   │   ├── prepare_human_kit.py       # [ĐÃ XONG] GĐ 4.6 Chặng 1: Chia 7 gói đọc đa lĩnh vực & phiếu chấm tay
+│   │   ├── generate_gforms_script.py  # [ĐÃ XONG] GĐ 4.6 Chặng 1: Sinh Apps Script 1-Link Router 7 Google Forms
+│   │   ├── upgrade_dataset.py         # [ĐANG CHẠY 2B-2D] GĐ 4.6 Chặng 2: Triage (xong 2A) + Low-Overlap + Multi-Hop
 │   │   └── export_hf_dataset.py       # [ĐÃ XONG] Đóng gói & đăng Hugging Face Hub (qa + corpus, cc-by-nc-4.0)
 │   ├── retrieval/
 │   │   ├── text_utils.py              # [ĐÃ XONG] Chuẩn hóa tên luật có dấu, index_text & tokenizer pháp lý
