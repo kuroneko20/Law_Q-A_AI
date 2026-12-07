@@ -291,6 +291,8 @@ def build_dataset_card(
     test_rows: list[dict],
     eval_report: Optional[dict],
     repo_id_example: str,
+    author_name: str,
+    author_role: str,
 ) -> str:
     """Sinh file `README.md` (Dataset Card) chuẩn YAML metadata của Hugging Face Hub."""
     all_qa = train_rows + test_rows
@@ -329,6 +331,9 @@ def build_dataset_card(
                 f"{cl['mrr_at_5']:.4f} | {al['recall_at_5']*100:.2f}% |"
             )
         retrieval_section = "\n".join(lines) + "\n\n"
+
+    author_line = f"**{author_name}** — {author_role}" if author_role else f"**{author_name}**"
+    year_str = "2026"
 
     return f"""---
 language:
@@ -407,6 +412,22 @@ corpus_ds = load_dataset("{repo_id_example}", "corpus")
 print(corpus_ds)
 ```
 
+## Tác giả & Trích dẫn (Author & Citation)
+- **Tác giả / Chủ nhiệm dự án:** {author_line}
+
+Nếu bạn sử dụng bộ dữ liệu này trong nghiên cứu hoặc thực nghiệm, vui lòng trích dẫn:
+
+```bibtex
+@dataset{{vietnam_legal_ai_qa_corpus_{year_str},
+  title     = {{Vietnam Legal AI: Vietnamese Legal QA and Structured Corpus}},
+  author    = {{{author_name}}},
+  note      = {{{author_role or 'Vietnam Legal AI Research Project'}}},
+  year      = {{{year_str}}},
+  publisher = {{Hugging Face}},
+  url       = {{https://huggingface.co/datasets/{repo_id_example}}}
+}}
+```
+
 ## Nguồn dữ liệu & Miễn trừ trách nhiệm (Disclaimer)
 - Văn bản quy phạm pháp luật gốc được thu thập từ nguồn công khai Cổng thông tin điện tử Quốc gia về văn bản pháp luật (`vbpl.vn`) thông qua kho lưu trữ mở `th1nhng0/vietnamese-legal-documents`.
 - Bộ dữ liệu được phát hành theo giấy phép **{LICENSE_ID}** chỉ phục vụ mục đích **nghiên cứu học thuật và phi thương mại** trong lĩnh vực Legal NLP / RAG. Nội dung không thay thế tư vấn pháp lý chính thức của luật sư hoặc cơ quan nhà nước có thẩm quyền.
@@ -465,6 +486,16 @@ def parse_args() -> argparse.Namespace:
         help="Repo ID tren Hugging Face (vd: username/vietnam-legal-qa-corpus; mac dinh doc HF_DATASET_REPO trong .env)",
     )
     p.add_argument(
+        "--author-name",
+        default=None,
+        help="Ten tac gia ghi tren Dataset Card (mac dinh doc HF_AUTHOR_NAME trong .env)",
+    )
+    p.add_argument(
+        "--author-role",
+        default=None,
+        help="Chuc danh / don vi cua tac gia (mac dinh doc HF_AUTHOR_ROLE trong .env)",
+    )
+    p.add_argument(
         "--push",
         action="store_true",
         help="Day truc tiep thu muc export len Hugging Face Hub bang HF_TOKEN trong .env",
@@ -492,6 +523,11 @@ def main() -> int:
     repo_id = (args.repo_id or os.environ.get("HF_DATASET_REPO") or "").strip()
     repo_id_for_card = repo_id if (repo_id and "your_hf_username" not in repo_id) else "<your_hf_username>/vietnam-legal-qa-corpus"
 
+    raw_author = (args.author_name or os.environ.get("HF_AUTHOR_NAME") or "").strip()
+    raw_role = (args.author_role or os.environ.get("HF_AUTHOR_ROLE") or "").strip()
+    author_name = raw_author if (raw_author and raw_author != "Your Full Name") else "Your Full Name"
+    author_role = raw_role if (raw_role and raw_role != "Your Title / Affiliation") else ""
+
     kb_rows = load_jsonl(KB_PATH)
     train_raw = load_jsonl(DATASET_DIR / "train.jsonl")
     test_raw = load_jsonl(DATASET_DIR / "test.jsonl")
@@ -511,7 +547,15 @@ def main() -> int:
     write_jsonl_unix(test_rows, out_dir / "qa" / "test.jsonl")
     write_jsonl_unix(corpus_rows, out_dir / "corpus" / "corpus.jsonl")
 
-    card = build_dataset_card(corpus_rows, train_rows, test_rows, eval_report, repo_id_for_card)
+    card = build_dataset_card(
+        corpus_rows,
+        train_rows,
+        test_rows,
+        eval_report,
+        repo_id_for_card,
+        author_name=author_name,
+        author_role=author_role,
+    )
     (out_dir / "README.md").write_text(card, encoding="utf-8", newline="\n")
 
     logger.info(
@@ -531,6 +575,12 @@ def main() -> int:
         if not repo_id or "your_hf_username" in repo_id:
             logger.error(
                 "Hay truyen `--repo-id <username>/<dataset-name>` hoac cau hinh `HF_DATASET_REPO` trong `.env`."
+            )
+            return 1
+        if author_name == "Your Full Name":
+            logger.error(
+                "Chua cau hinh `HF_AUTHOR_NAME` trong `.env` (hoac truyen `--author-name`). "
+                "Hay dien ten va chuc danh cua ban vao `.env` truoc khi --push."
             )
             return 1
         push_to_hub(
