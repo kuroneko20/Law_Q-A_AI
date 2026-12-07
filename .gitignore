@@ -20,6 +20,7 @@ data/dataset/all_qa.jsonl
 data/dataset/_processed_chunks.txt
 data/dataset/curation_cache/
 
-# Index & model weights lớn (lưu ở Drive / Hugging Face)
+# Index, ban export Hugging Face & model weights lon (luu o Drive / Hugging Face)
 data/index/
+data/hf_export/
 models/
