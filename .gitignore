@@ -14,9 +14,11 @@ luat_chunks/
 crawl_report.json
 bo_luat_vn_docx.zip
 
-# Cache trung gian bước sinh & tinh lọc Q&A
+# Cache trung gian bước sinh & tinh lọc Q&A + gói RAFT lớn tái sinh từ train.jsonl
 data/dataset/all_qa_raw.jsonl
 data/dataset/all_qa.jsonl
+data/dataset/train_raft.jsonl
+data/dataset/val_raft.jsonl
 data/dataset/_processed_chunks.txt
 data/dataset/curation_cache/
 data/dataset/upgrade_cache/

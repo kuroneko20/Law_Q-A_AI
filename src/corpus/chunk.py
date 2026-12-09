@@ -38,21 +38,21 @@ OUT_DIR = BASE_DIR / "luat_chunks"
 # ---------------------------------------------------------------------------
 # Bộ Regex chuẩn cho cấu trúc văn bản quy phạm pháp luật Việt Nam
 # ---------------------------------------------------------------------------
-# Phần thứ nhất / Phần thứ hai / PHẦN I ...
+# Phần thứ nhất / Phần thứ hai / PHẦN I ... (hỗ trợ cả có dấu phân cách lẫn cách + TIÊU ĐỀ IN HOA cùng dòng)
 RE_PHAN = re.compile(
-    r"^Phần\s+(?:thứ\s+[a-zA-ZÀ-ỹ]+|[IVXLCDM]+|\d+)\b(?:\s*[:.\-–]\s*(.*))?$",
+    r"^(Phần\s+(?:thứ\s+[a-zA-ZÀ-ỹ]+|[IVXLCDM]+|\d+))\b(?:\s*[:.\-–]\s*(.*)|\s+([A-ZÀ-ỸĐ][A-ZÀ-ỸĐ0-9,\s/\-–()]{2,}))?$",
     re.IGNORECASE,
 )
 
-# Chương I / Chương II / Chương 1 ...
+# Chương I / Chương II / Chương 1 ... (hỗ trợ cả "Chương XVII HỨA THƯỞNG..." không dấu chấm/hai chấm)
 RE_CHUONG = re.compile(
-    r"^Chương\s+([IVXLCDM]+|\d+)\b(?:\s*[:.\-–]\s*(.*))?$",
+    r"^Chương\s+([IVXLCDM]+|\d+)\b(?:\s*[:.\-–]\s*(.*)|\s+([A-ZÀ-ỸĐ][A-ZÀ-ỸĐ0-9,\s/\-–()]{2,}))?$",
     re.IGNORECASE,
 )
 
-# Mục 1 / Mục 2 / Mục I ...
+# Mục 1 / Mục 2 / Mục I / Tiểu mục 1 ... (hỗ trợ cả "Mục 3 QUYỀN BỀ MẶT" không dấu chấm/hai chấm)
 RE_MUC = re.compile(
-    r"^Mục\s+(\d+|[IVXLCDM]+)\b(?:\s*[:.\-–]\s*(.*))?$",
+    r"^(?:Tiểu\s+)?Mục\s+(\d+|[IVXLCDM]+)\b(?:\s*[:.\-–]\s*(.*)|\s+([A-ZÀ-ỸĐ][A-ZÀ-ỸĐ0-9,\s/\-–()]{2,}))?$",
     re.IGNORECASE,
 )
 
@@ -216,9 +216,10 @@ def chunk_docx_file(
 
         # 1. Kiểm tra Phần
         m_phan = RE_PHAN.match(line)
-        if m_phan and len(line) <= 160 and not line.endswith(";"):
-            label = line.split(":", 1)[0].split(".", 1)[0].strip()
-            current_phan, i = _normalize_heading_with_next_line(label, m_phan.group(1), paragraphs, i)
+        if m_phan and len(line) <= 280 and not line.endswith(";") and (m_phan.group(3) is None or m_phan.group(3) == m_phan.group(3).upper()):
+            label = m_phan.group(1).strip()
+            inline_title = m_phan.group(2) or m_phan.group(3)
+            current_phan, i = _normalize_heading_with_next_line(label, inline_title, paragraphs, i)
             current_chuong = None
             current_muc = None
             current_article = None
@@ -226,18 +227,21 @@ def chunk_docx_file(
 
         # 2. Kiểm tra Chương
         m_chuong = RE_CHUONG.match(line)
-        if m_chuong and len(line) <= 200 and not line.endswith(";"):
+        if m_chuong and len(line) <= 280 and not line.endswith(";") and (m_chuong.group(3) is None or m_chuong.group(3) == m_chuong.group(3).upper()):
             label = f"Chương {m_chuong.group(1)}"
-            current_chuong, i = _normalize_heading_with_next_line(label, m_chuong.group(2), paragraphs, i)
+            inline_title = m_chuong.group(2) or m_chuong.group(3)
+            current_chuong, i = _normalize_heading_with_next_line(label, inline_title, paragraphs, i)
             current_muc = None
             current_article = None
             continue
 
-        # 3. Kiểm tra Mục
+        # 3. Kiểm tra Mục / Tiểu mục
         m_muc = RE_MUC.match(line)
-        if m_muc and len(line) <= 200 and not line.endswith(";"):
-            label = f"Mục {m_muc.group(1)}"
-            current_muc, i = _normalize_heading_with_next_line(label, m_muc.group(2), paragraphs, i)
+        if m_muc and len(line) <= 280 and not line.endswith(";") and (m_muc.group(3) is None or m_muc.group(3) == m_muc.group(3).upper()):
+            prefix = "Tiểu mục" if line.lower().startswith("tiểu") else "Mục"
+            label = f"{prefix} {m_muc.group(1)}"
+            inline_title = m_muc.group(2) or m_muc.group(3)
+            current_muc, i = _normalize_heading_with_next_line(label, inline_title, paragraphs, i)
             current_article = None
             continue
 

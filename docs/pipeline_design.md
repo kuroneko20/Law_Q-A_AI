@@ -99,13 +99,15 @@ flowchart TB
 
 ---
 
-### Stage 7: Đóng gói RAFT & QLoRA Fine-tuning trên Colab Pro (`notebooks/train_qwen_colab.ipynb`) — `[KẾ TIẾP]`
+### Stage 7: Đóng gói RAFT & QLoRA Fine-tuning trên Colab Pro (`src/training/` & `notebooks/train_qwen_colab.ipynb`) — `[KẾ TIẾP]`
+
+> Bản thiết kế chi tiết & ngân sách token Stage 7 xem tại [`stage7_raft_qlora_plan.md`](./stage7_raft_qlora_plan.md).
 
 * **Môi trường:** Máy cá nhân (CPU) cho khâu đóng gói `train_raft.jsonl` (tận dụng `faiss.index` + `bm25.pkl` + `train_query_embeddings.npy`) → **Google Colab Pro (GPU T4 / L4 / A100)** cho Fine-tuning QLoRA (tự động chọn `bf16` trên L4/A100 hoặc `fp16` trên T4, lưu checkpoint định kỳ vào Google Drive, chạy smoke-test trước khi train toàn tập).
 * **Model nền:** `unsloth/Qwen2.5-7B-Instruct-bnb-4bit`.
-* **Đóng gói dữ liệu chuẩn RAFT (`data/dataset/train_raft.jsonl` từ `6.243` mẫu `train.jsonl` v2.1):**
-  * **$P = 85\text{–}90\%$ mẫu (Oracle + Hard-Negative Distractors):** Dùng `retriever.py` lấy các chunk nhiễu giống thật nhất trộn ngẫu nhiên vị trí với các chunk Oracle (`evidence_chunk_ids` — hỗ trợ cả 1 Oracle cho `single_hop` và 2 Oracle cho `multi_hop`, tổng 5 chunks ngữ cảnh).
-  * **$(1 - P) = 10\text{–}15\%$ mẫu (Distractors Only — Abstention):** Cố tình loại toàn bộ chunk Oracle ra khỏi Top-5, chỉ giữ 5 chunk nhiễu và gán câu trả lời mẫu từ chối: *"Hiện tại cơ sở dữ liệu pháp luật được cung cấp chưa có thông tin đầy đủ để kết luận chính xác câu hỏi này..."* để triệt tiêu ảo giác số phạt tiền / năm tù.
+* **Đóng gói dữ liệu chuẩn RAFT (`data/dataset/train_raft.jsonl` + `val_raft.jsonl` 95/5 Group Split từ `6.243` mẫu `train.jsonl` v2.1):**
+  * **$P = 84\%$ mẫu (Oracle + Hard-Negative Distractors):** Dùng `retriever.py` lấy các chunk nhiễu giống thật nhất trộn ngẫu nhiên vị trí với các chunk Oracle (`evidence_chunk_ids` — hỗ trợ cả 1 Oracle cho `single_hop` và 2 Oracle cho `multi_hop`, tổng 5 chunks ngữ cảnh), kết hợp **Metadata Dropout 25%** và ngưỡng cắt chung `2.500` ký tự để tránh *Spurious Evidence-Rendering Gate*.
+  * **$(1 - P) = 16\%$ mẫu (Distractors Only — Abstention):** Cố tình loại **toàn bộ chunk cùng Điều `(so_hieu, dieu_so)`** của Oracle khỏi Top-25, chọn 5 chunk nhiễu khác Điều và gán 5 biến thể câu trả lời từ chối chuẩn 3 phần IRAC để chống *Answer Bias* mà không gây *Over-Refusal*.
 * **Định dạng Prompt huấn luyện:**
 
 ```text
@@ -125,7 +127,7 @@ Bạn là trợ lý pháp lý AI Việt Nam. Chỉ sử dụng thông tin trong 
 * **Cấu hình QLoRA (theo khuyến nghị SaulLM-7B & các paper ALQAC):**
   * `max_seq_length = 4096`, `load_in_4bit = True`
   * LoRA: **`r = 16`**, **`lora_alpha = 32`** ($\alpha = 2r$), `lora_dropout = 0`, `target_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]`
-  * Training: `per_device_train_batch_size = 2`, `gradient_accumulation_steps = 4` (effective batch = 8), `learning_rate = 2e-4`, `lr_scheduler_type = "cosine"`, `warmup_ratio = 0.05`, `num_train_epochs = 2`, `bf16` (L4/A100) hoặc `fp16` (T4), `optim = "adamw_8bit"`.
+  * Training: `effective_batch_size = 16` (`L4: bs=2, accum=8`; `A100: bs=4, accum=4`; `T4: bs=1, accum=16`), `learning_rate = 1e-4`, `lr_scheduler_type = "cosine"`, `warmup_ratio = 0.05`, `num_train_epochs = 2`, **`train_on_responses_only`**, `bf16` (L4/A100) hoặc `fp16` (T4), `optim = "adamw_8bit"`, kèm đối chứng **Base Qwen2.5 (`disable_adapter()`) vs RAFT QLoRA**.
 * **Lưu trữ:** Đẩy LoRA Adapter (~100–160 MB) lên Hugging Face Hub hoặc Google Drive (`models/qwen2.5-7b-legal-lora/`).
 
 ---

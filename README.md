@@ -139,7 +139,8 @@ project/
 │   ├── qa_prompt_spec.md                # Đặc tả Prompt, Taxonomy & Schema Q&A (Stage 4)
 │   ├── qa_data_generation_guide.md      # Quy trình sinh, hậu kiểm & chia tập Q&A (Stage 4)
 │   ├── phase4_qa_evaluation_report.md   # Báo cáo kiểm định Stage 4
-│   └── stage5_human_centric_dataset_v2.md # Báo cáo tổng hợp Stage 5 (Human-in-the-Loop, Spot-Check, Answer Polishing & v2.1)
+│   ├── stage5_human_centric_dataset_v2.md # Báo cáo tổng hợp Stage 5 (Human-in-the-Loop, Spot-Check, Answer Polishing & v2.1)
+│   └── stage7_raft_qlora_plan.md        # Kế hoạch kỹ thuật Stage 7 (RAFT Packing & QLoRA Qwen2.5-7B-Instruct)
 ├── src/
 │   ├── common/                          # [SHARED] Tiện ích dùng chung (0 phụ thuộc ngược giữa 2 Pipeline)
 │   │   ├── constants.py                 # BASE_DIR, LAW_CANONICAL_NAMES (1 nguồn duy nhất), UNACCENTED_FIXES
@@ -242,6 +243,7 @@ python src/retrieval/retriever.py --eval-v2-suite
 * [Quy trình Tạo & Kiểm định Dữ liệu Q&A (`docs/qa_data_generation_guide.md`)](./docs/qa_data_generation_guide.md)
 * [Báo cáo Kiểm định Stage 4 (`docs/phase4_qa_evaluation_report.md`)](./docs/phase4_qa_evaluation_report.md)
 * [Báo cáo Tổng hợp Stage 5 — Chuẩn hóa Dataset v2.1 & Đánh giá Câu trả lời (`docs/stage5_human_centric_dataset_v2.md`)](./docs/stage5_human_centric_dataset_v2.md)
+* [Kế hoạch Kỹ thuật Stage 7 — Đóng gói RAFT & QLoRA Fine-tuning (`docs/stage7_raft_qlora_plan.md`)](./docs/stage7_raft_qlora_plan.md)
 
 ---
 

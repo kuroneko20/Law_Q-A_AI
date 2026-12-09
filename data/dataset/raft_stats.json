@@ -1,0 +1,110 @@
+{
+  "stage": "pipeline2_stage7_raft_packing",
+  "source_train_count": 6243,
+  "config": {
+    "val_ratio": 0.05,
+    "oracle_ratio": 0.84,
+    "abstention_ratio": 0.16,
+    "context_k": 5,
+    "candidate_k": 25,
+    "prefer_max_distractor_chars": 2400,
+    "max_distractor_chars": 2500,
+    "max_context_chars": 8800,
+    "metadata_dropout_train": 0.25,
+    "seed": 42
+  },
+  "integrity_checks": {
+    "train_val_article_leakage": 0,
+    "abstention_same_article_violations": 0,
+    "irac_3part_compliance_pct": 100.0,
+    "train_articles_total": 2222,
+    "train_articles_with_oracle": 2222,
+    "train_article_oracle_coverage_pct": 100.0
+  },
+  "train_raft": {
+    "num_samples": 5929,
+    "elapsed_seconds": 513.14,
+    "raft_type_counts": {
+      "abstention": 948,
+      "oracle_multihop": 230,
+      "oracle_single": 4751
+    },
+    "abstention_pct": 15.99,
+    "metadata_dropout_pct": 24.49,
+    "context_doc_count_dist": {
+      "3": 2,
+      "4": 7,
+      "5": 5920
+    },
+    "oracle_position_dist": {
+      "1": 1017,
+      "2": 1060,
+      "3": 1038,
+      "4": 1067,
+      "5": 1029
+    },
+    "truncated_docs_count": 0,
+    "truncated_docs_pct": 0.0,
+    "context_chars": {
+      "p50": 3669,
+      "p95": 5837,
+      "p99": 7286,
+      "max": 8918
+    },
+    "total_chars": {
+      "p50": 4855,
+      "p95": 7044,
+      "p99": 8549,
+      "max": 10144
+    },
+    "estimated_qwen_tokens_conservative": {
+      "p50": 1942,
+      "p95": 2818,
+      "p99": 3420,
+      "max": 4058,
+      "pct_under_4096": 100.0
+    }
+  },
+  "val_raft": {
+    "num_samples": 314,
+    "elapsed_seconds": 20.76,
+    "raft_type_counts": {
+      "abstention": 51,
+      "oracle_multihop": 11,
+      "oracle_single": 252
+    },
+    "abstention_pct": 16.24,
+    "metadata_dropout_pct": 0.0,
+    "context_doc_count_dist": {
+      "5": 314
+    },
+    "oracle_position_dist": {
+      "1": 64,
+      "2": 49,
+      "3": 53,
+      "4": 60,
+      "5": 48
+    },
+    "truncated_docs_count": 0,
+    "truncated_docs_pct": 0.0,
+    "context_chars": {
+      "p50": 3733,
+      "p95": 5643,
+      "p99": 8124,
+      "max": 8797
+    },
+    "total_chars": {
+      "p50": 4906,
+      "p95": 6790,
+      "p99": 9293,
+      "max": 9995
+    },
+    "estimated_qwen_tokens_conservative": {
+      "p50": 1963,
+      "p95": 2716,
+      "p99": 3718,
+      "max": 3998,
+      "pct_under_4096": 100.0
+    }
+  }
+}
