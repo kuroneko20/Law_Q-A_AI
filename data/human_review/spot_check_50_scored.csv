@@ -1,0 +1,373 @@
+﻿check_id,qa_id,linh_vuc,question_type,law_and_article,question,short_answer,answer,source_raw_text,human_verdict_PASS_or_FAIL,human_note
+"SC_01","Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_11__khoan_3__fine_inquiry","giao_thong","fine_inquiry","Điều 11, Khoản 3 — Nghị định 168/2024/NĐ-CP","Mức phạt tiền đối với hành vi cho xe vật nuôi kéo đi vào đường cao tốc là bao nhiêu?","1.000.000 đồng đến 2.000.000 đồng","**Kết luận trực tiếp:** Mức phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng.
+**Căn cứ pháp lý:** Điều 11, Khoản 3, Nghị định 168/2024/NĐ-CP.
+**Giải thích chi tiết:** Khoản 3 Điều 11 quy định mức phạt cụ thể đối với người điều khiển xe vật nuôi kéo đi vào đường cao tốc nhằm đảm bảo an toàn giao thông trên tuyến đường này.","Điều 11. Xử phạt người điều khiển, dẫn dắt vật nuôi, điều khiển xe vật nuôi kéo vi phạm quy tắc giao thông đường bộ
+3. Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng đối với người điều khiển, dẫn dắt vật nuôi, điều khiển xe vật nuôi kéo đi vào đường cao tốc.","PASS",""
+"SC_02","Luat_Duong_bo_2024__dieu_70__fill_statute_lookup","giao_thong","statute_lookup","Điều 70 — Luật Đường bộ 2024 (35/2024/QH15)","Đơn vị kinh doanh vận tải đưa đón học sinh phải tuân thủ quy định nào?","Phải đáp ứng quy định về hoạt động kinh doanh vận tải bằng xe ô tô.","**Kết luận:** Phải đáp ứng quy định về kinh doanh vận tải.
+**Căn cứ pháp lý:** Điều 70, Luật Đường bộ 2024 (35/2024/QH15).
+**Giải thích áp dụng:** Đơn vị kinh doanh vận tải thực hiện đưa đón học sinh ""phải đáp ứng quy định về hoạt động kinh doanh vận tải bằng xe ô tô"" và tuân thủ quy định về trật tự, an toàn giao thông.","Điều 70. Hoạt động vận tải đưa đón trẻ em mầm non, học sinh bằng xe ô tô
+1. Hoạt động vận tải đưa đón trẻ em mầm non, học sinh bằng xe ô tô là hoạt động sử dụng xe ô tô để đưa đón trẻ em mầm non, học sinh đi lại giữa nơi ở và nơi học tập hoặc tham gia các hoạt động khác.
+2. Hoạt động vận tải đưa đón trẻ em mầm non, học sinh bằng xe ô tô do cơ sở giáo dục tự tổ chức hoặc do đơn vị kinh doanh vận tải thực hiện và được quy định như sau:
+a) Trường hợp cơ sở giáo dục tự tổ chức hoạt động đưa đón trẻ em mầm non, học sinh phải đáp ứng quy định về hoạt động vận tải nội bộ bằng xe ô tô;
+b) Trường hợp đơn vị kinh doanh vận tải thực hiện đưa đón trẻ em mầm non, học sinh bằng xe ô tô phải đáp ứng quy định về hoạt động kinh doanh vận tải bằng xe ô tô.
+3. Hoạt động vận tải đưa đón trẻ em mầm non, học sinh bằng xe ô tô phải tuân thủ quy định của pháp luật về trật tự, an toàn giao thông đường bộ.","MINOR",""
+"SC_03","Luat_Trat_tu_ATGT_duong_bo_2024__dieu_62__khoan_5__statute_lookup","giao_thong","statute_lookup","Điều 62, Khoản 5 — Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15)","Các trường hợp bằng lái xe bị thu hồi gồm những gì?","Điều 62, Khoản 5, Luật Trật tự, an toàn giao thông đường bộ 2024","**Kết luận trực tiếp:** Các trường hợp bị thu hồi giấy phép lái xe quy định tại Điều 62, Khoản 5.
+**Căn cứ pháp lý:** Điều 62, Khoản 5, Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15).
+**Giải thích chi tiết:** Bằng lái bị thu hồi khi: không đủ điều kiện sức khỏe, bằng được cấp sai quy định, hoặc bằng đã quá thời hạn tạm giữ/hết thời hiệu thi hành quyết định xử phạt mà người vi phạm không đến nhận không có lý do chính đáng.","Điều 62. Cấp, đổi, cấp lại và thu hồi giấy phép lái xe
+5. Giấy phép lái xe bị thu hồi khi thuộc một trong các trường hợp sau đây:
+a) Người được cấp giấy phép lái xe không đủ điều kiện sức khỏe theo kết luận của cơ sở khám bệnh, chữa bệnh đối với từng hạng giấy phép lái xe;
+b) Giấy phép lái xe được cấp sai quy định;
+c) Giấy phép lái xe đã quá thời hạn tạm giữ hoặc hết thời hiệu thi hành quyết định xử phạt vi phạm hành chính theo quy định của pháp luật về xử lý vi phạm hành chính nếu người vi phạm không đến nhận mà không có lý do chính đáng.","MINOR","Short answer không rõ ràng, vì hỏi những gì mà short answer lại lấy điều làm đáp án ngắn, đáp án ngắn nên là các điều kiện ngắn gọn còn cái điều thì nên ở trả lời đầy đủ"
+"SC_04","Luat_Trat_tu_ATGT_duong_bo_2024__dieu_57__khoan_4__yes_no","giao_thong","yes_no","Điều 57, Khoản 4 — Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15)","Ô tô cải tạo giảm chỗ ngồi có cần bằng lái loại cũ không?","Có","**Kết luận:** Có, người điều khiển xe ô tô cải tạo giảm số chỗ ngồi phải sử dụng bằng lái có hạng phù hợp với xe số chỗ nhiều nhất.
+**Căn cứ pháp lý:** Điều 57, Khoản 4, Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15).
+**Giải thích áp dụng:** Luật quy định người lái xe ô tô có thiết kế, cải tạo với số chỗ ít hơn xe cùng loại phải sử dụng giấy phép lái xe ""có hạng phù hợp với xe ô tô cùng loại, kích thước giới hạn tương đương và có số chỗ nhiều nhất"".","Điều 57. Giấy phép lái xe
+4. Người điều khiển xe ô tô có thiết kế, cải tạo với số chỗ ít hơn xe cùng loại, kích thước giới hạn tương đương phải sử dụng giấy phép lái xe có hạng phù hợp với xe ô tô cùng loại, kích thước giới hạn tương đương và có số chỗ nhiều nhất.","PASS",""
+"SC_05","Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_18__khoan_12__yes_no","giao_thong","yes_no","Điều 18, Khoản 12 — Nghị định 168/2024/NĐ-CP","Tôi lái xe chấp hành đúng điều kiện của người điều khiển xe cơ giới thì có bị trừ 02 điểm bằng lái không?","Không","**Kết luận:** Không, người điều khiển phương tiện không vi phạm quy định thì không bị trừ điểm bằng lái xe.
+**Căn cứ pháp lý:** Điều 18, Khoản 12, Nghị định 168/2024/NĐ-CP.
+**Giải thích áp dụng:** Việc ""bị trừ điểm giấy phép lái xe được cấp mới nhất trong hệ thống thông tin quản lý giấy phép lái xe 02 điểm"" chỉ áp dụng đối với người điều khiển phương tiện thực hiện hành vi vi phạm quy định tại điểm c khoản 5, điểm d khoản 7, điểm c khoản 8 Điều 18.","Điều 18. Xử phạt, trừ điểm giấy phép lái xe các hành vi vi phạm quy định về điều kiện của người điều khiển xe cơ giới
+12. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi quy định tại điểm c khoản 5, điểm d khoản 7, điểm c khoản 8 Điều này bị trừ điểm giấy phép lái xe được cấp mới nhất trong hệ thống thông tin quản lý giấy phép lái xe 02 điểm.","PASS",""
+"SC_06","Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_18__khoan_1__yes_no","giao_thong","yes_no","Điều 18, Khoản 1 — Nghị định 168/2024/NĐ-CP","Người từ đủ 14 tuổi đến dưới 16 tuổi điều khiển xe mô tô có bị phạt tiền hay không?","Không","**Kết luận:** Không, người ở độ tuổi này không bị phạt tiền mà chỉ bị áp dụng hình thức phạt cảnh cáo.
+**Căn cứ pháp lý:** Điều 18, Khoản 1, Nghị định 168/2024/NĐ-CP.
+**Giải thích áp dụng:** Pháp luật quy định hình thức ""Phạt cảnh cáo người từ đủ 14 tuổi đến dưới 16 tuổi điều khiển xe mô tô, xe gắn máy, các loại xe tương tự xe mô tô..."" chứ không quy định phạt tiền đối với độ tuổi này.","Điều 18. Xử phạt, trừ điểm giấy phép lái xe các hành vi vi phạm quy định về điều kiện của người điều khiển xe cơ giới
+1. Phạt cảnh cáo người từ đủ 14 tuổi đến dưới 16 tuổi điều khiển xe mô tô, xe gắn máy, các loại xe tương tự xe mô tô và các loại xe tương tự xe gắn máy hoặc điều khiển xe ô tô, điều khiển xe chở người bốn bánh có gắn động cơ, xe chở hàng bốn bánh có gắn động cơ và các loại xe tương tự xe ô tô.","FAIL","không ghi tiền chớ không phải không phạt, ghi rõ phạt cảnh cáo thì có phạt nhưng không rõ số tiền thôi"
+"SC_07","Bo_luat_Hinh_su_2015__dieu_254__fine_inquiry","hinh_su_dan_su","fine_inquiry","Điều 254 — Bộ luật Hình sự 2015 (100/2015/QH13)","Mức phạt tiền tối đa cho tội sản xuất dụng cụ ma túy là bao nhiêu?","500.000.000 đồng","**Kết luận trực tiếp:** Mức phạt tiền tối đa là 500.000.000 đồng.
+**Căn cứ pháp lý:** Điều 254, Khoản 3, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Người phạm tội có thể bị phạt tiền từ 5.000.000 đồng đến 500.000.000 đồng như một hình phạt bổ sung.","Điều 254. Tội sản xuất, tàng trữ, vận chuyển hoặc mua bán phương tiện, dụng cụ dùng vào việc sản xuất hoặc sử dụng trái phép chất ma túy
+1. Người nào sản xuất, tàng trữ, vận chuyển hoặc mua bán phương tiện, dụng cụ dùng vào việc sản xuất hoặc sử dụng trái phép chất ma túy thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 01 năm đến 05 năm:
+a) Đã bị xử phạt vi phạm hành chính về một trong các hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm;
+b) Có số lượng từ 06 đơn vị đến 19 đơn vị dụng cụ, phương tiện cùng loại hoặc khác loại.
+2. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+a) Có tổ chức;
+b) Phạm tội 02 lần trở lên;
+c) Lợi dụng chức vụ, quyền hạn;
+d) Lợi dụng danh nghĩa cơ quan, tổ chức;
+đ) Vận chuyển với số lượng 20 đơn vị dụng cụ, phương tiện cùng loại hoặc khác loại trở lên;
+e) Vận chuyển qua biên giới;
+g) Sử dụng người dưới 16 tuổi vào việc phạm tội;
+h) Tái phạm nguy hiểm.
+3. Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 500.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.","PASS",""
+"SC_08","Bo_luat_Hinh_su_2015__dieu_291__khoan_2__fine_inquiry","hinh_su_dan_su","fine_inquiry","Điều 291, Khoản 2 — Bộ luật Hình sự 2015 (100/2015/QH13)","Mức phạt tiền đối với tội mua bán trái phép tài khoản ngân hàng có tổ chức là bao nhiêu?","100.000.000 đồng đến 200.000.000 đồng","**Kết luận trực tiếp:** Mức phạt tiền từ 100.000.000 đồng đến 200.000.000 đồng hoặc phạt tù từ 03 tháng đến 02 năm.
+**Căn cứ pháp lý:** Điều 291, Khoản 2, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Hành vi phạm tội có tổ chức được quy định tại điểm b khoản 2 Điều 291, thuộc trường hợp bị áp dụng khung hình phạt nêu trên.","Điều 291. Tội thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng
+2. Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 200.000.000 đồng hoặc phạt tù từ 03 tháng đến 02 năm:
+a) Thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng của người khác với số lượng từ 50 tài khoản đến dưới 200 tài khoản;
+b) Có tổ chức;
+c) Có tính chất chuyên nghiệp;
+d) Thu lợi bất chính từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+đ) Tái phạm nguy hiểm.","PASS",""
+"SC_09","Bo_luat_Hinh_su_2015__dieu_327__fine_inquiry","hinh_su_dan_su","fine_inquiry","Điều 327 — Bộ luật Hình sự 2015 (100/2015/QH13)","Mức phạt tiền đối với tội chứa mại dâm được quy định như thế nào?","10.000.000 đồng đến 100.000.000 đồng","**Kết luận trực tiếp:** Mức phạt tiền đối với tội chứa mại dâm là từ 10.000.000 đồng đến 100.000.000 đồng.
+**Căn cứ pháp lý:** Điều 327, Khoản 5, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Đây là hình phạt bổ sung được quy định tại Khoản 5 Điều 327, áp dụng cho người phạm tội bên cạnh các hình phạt chính về tù tội.","Điều 327. Tội chứa mại dâm
+1. Người nào chứa mại dâm, thì bị phạt tù từ 01 năm đến 05 năm.
+2. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+a) Có tổ chức;
+b) Cưỡng bức mại dâm;
+c) Phạm tội 02 lần trở lên;
+d) Chứa mại dâm 04 người trở lên;
+đ) Đối với người từ đủ 16 tuổi đến dưới 18 tuổi;
+e) Gây rối loạn tâm thần và hành vi của người bán dâm từ 11% đến 45%;
+g) Thu lợi bất chính từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+h) Tái phạm nguy hiểm.
+3. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 10 năm đến 15 năm:
+a) Đối với người từ đủ 13 tuổi đến dưới 16 tuổi;
+b) Thu lợi bất chính từ 200.000.000 đồng đến dưới 500.000.000 đồng;
+c) Gây rối loạn tâm thần và hành vi của người bán dâm 46% trở lên.
+4. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm hoặc tù chung thân:
+a) Đối với 02 người trở lên từ đủ 13 tuổi đến dưới 16 tuổi;
+b) Thu lợi bất chính 500.000.000 đồng trở lên;
+c) Cưỡng bức mại dâm dẫn đến người đó chết hoặc tự sát.
+5. Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 100.000.000 đồng, phạt quản chế từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.","PASS",""
+"SC_10","Bo_luat_Hinh_su_2015__dieu_188__khoan_2__prison_inquiry","hinh_su_dan_su","prison_inquiry","Điều 188, Khoản 2 — Bộ luật Hình sự 2015 (100/2015/QH13)","Tôi lợi dụng chức vụ quyền hạn để buôn lậu thì có thể bị đi tù bao nhiêu năm?","03 năm đến 07 năm","**Kết luận trực tiếp:** Khung hình phạt tù từ 03 năm đến 07 năm.
+**Căn cứ pháp lý:** Điều 188, Khoản 2, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Hành vi ""lợi dụng chức vụ, quyền hạn"" để buôn lậu là một trong các tình tiết tăng nặng quy định tại điểm e khoản 2 Điều 188, do đó người phạm tội sẽ bị áp dụng khung hình phạt này.","Điều 188. Tội buôn lậu
+2. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 300.000.000 đồng đến 1.500.000.000 đồng hoặc phạt tù từ 03 năm đến 07 năm:
+a) Có tổ chức;
+b) Có tính chất chuyên nghiệp;
+c) Vật phạm pháp trị giá từ 300.000.000 đồng đến dưới 500.000.000 đồng;
+d) Thu lợi bất chính từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+đ) Vật phạm pháp là bảo vật quốc gia;
+e) Lợi dụng chức vụ, quyền hạn;
+g) Lợi dụng danh nghĩa cơ quan, tổ chức;
+h) Phạm tội 02 lần trở lên;
+i) Tái phạm nguy hiểm.","PASS",""
+"SC_11","Bo_luat_Hinh_su_2015__dieu_277__khoan_3__prison_inquiry","hinh_su_dan_su","prison_inquiry","Điều 277, Khoản 3 — Bộ luật Hình sự 2015 (100/2015/QH13)","Vi phạm lái tàu bay gây thiệt hại trên 500 triệu phạt tù tối đa bao nhiêu?","15 năm","**Kết luận trực tiếp:** Khung hình phạt tù từ 07 năm đến 15 năm. 1
+**Căn cứ pháp lý:** Điều 277, Khoản 3, điểm d, Bộ luật Hình sự 2015 (100/2015/QH13). 1
+**Giải thích chi tiết:** Mức án này áp dụng khi hành vi vi phạm gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.","Điều 277. Tội vi phạm quy định điều khiển tàu bay
+3. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+a) Làm chết 02 người;
+b) Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người với tỷ lệ tổn thương cơ thể của mỗi người 61% trở lên;
+c) Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+d) Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.","MINOR","Giải thích chi tiết bị lệch vì phạt 15 năm có thể ở cả 4 trường hợp"
+"SC_12","Bo_luat_Hinh_su_2015__dieu_291__khoan_2__prison_inquiry","hinh_su_dan_su","prison_inquiry","Điều 291, Khoản 2 — Bộ luật Hình sự 2015 (100/2015/QH13)","Khung hình phạt tù cho tội mua bán trái phép tài khoản ngân hàng có tính chất chuyên nghiệp là gì?","03 tháng đến 02 năm","**Kết luận trực tiếp:** Khung hình phạt tù từ 03 tháng đến 02 năm.
+**Căn cứ pháp lý:** Điều 291, Khoản 2, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Hành vi phạm tội có tính chất chuyên nghiệp được quy định tại điểm c khoản 2 Điều 291, người phạm tội có thể bị phạt tiền hoặc phạt tù trong khung thời gian nêu trên.","Điều 291. Tội thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng
+2. Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 200.000.000 đồng hoặc phạt tù từ 03 tháng đến 02 năm:
+a) Thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng của người khác với số lượng từ 50 tài khoản đến dưới 200 tài khoản;
+b) Có tổ chức;
+c) Có tính chất chuyên nghiệp;
+d) Thu lợi bất chính từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+đ) Tái phạm nguy hiểm.","PASS",""
+"SC_13","Bo_luat_Hinh_su_2015__dieu_304__khoan_2__prison_inquiry","hinh_su_dan_su","prison_inquiry","Điều 304, Khoản 2 — Bộ luật Hình sự 2015 (100/2015/QH13)","Tàng trữ 5 khẩu súng ngắn bị phạt tù bao nhiêu năm?","05 năm đến 12 năm","**Kết luận trực tiếp:** Hành vi tàng trữ 5 khẩu súng ngắn thuộc trường hợp vật phạm pháp có số lượng từ 03 đến 10 khẩu, bị phạt tù từ 05 năm đến 12 năm.
+**Căn cứ pháp lý:** Điều 304, Khoản 2, điểm b, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Theo quy định, vật phạm pháp có số lượng ""từ 03 đến 10 khẩu súng ngắn"" sẽ bị áp dụng khung hình phạt tù từ 05 năm đến 12 năm.","Điều 304. Tội chế tạo, tàng trữ, vận chuyển, sử dụng, mua bán trái phép hoặc chiếm đoạt vũ khí quân dụng, phương tiện kỹ thuật quân sự
+2. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 12 năm:
+a) Có tổ chức;
+b) Vật phạm pháp có số lượng: từ 03 đến 10 khẩu súng ngắn, súng trường, súng tiểu liên; từ 01 đến 05 khẩu súng bộ binh khác như trung liên, đại liên, súng máy cao xạ 12,7 ly đến 25 ly, súng B40, B41; từ 05 đến 15 quả mìn, lựu đạn; từ 03 đến 10 quả đạn cối, đạn pháo; từ 300 đến 1.000 viên đạn bộ binh cỡ 11,43 ly trở xuống; từ 200 đến 600 viên đạn súng máy cao xạ cỡ 12,7 ly đến 25 ly; từ 10 kilôgam đến 30 kilôgam thuốc nổ các loại hoặc từ 1.000 đến 3.000 nụ xuỳ hoặc ống nổ; từ 3.000 mét đến dưới 10.000 mét dây cháy chậm, dây nổ.
+c) Vận chuyển, mua bán qua biên giới;
+d) Làm chết 01 người hoặc gây thương tích hoặc gây tổn hại cho sức khỏe của 01 người với tỷ lệ tổn thương cơ thể 61% trở lên;
+đ) Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người với tỷ lệ tổn thương cơ thể của mỗi người từ 31% đến 60%;
+e) Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+g) Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+h) Tái phạm nguy hiểm.","PASS",""
+"SC_14","Bo_luat_Hinh_su_2015__dieu_326__khoan_1__prison_inquiry","hinh_su_dan_su","prison_inquiry","Điều 326, Khoản 1 — Bộ luật Hình sự 2015 (100/2015/QH13)","Truyền bá văn hóa phẩm đồi trụy đi tù mấy năm?","06 tháng đến 03 năm","**Kết luận trực tiếp:** Khung hình phạt tù cho tội truyền bá văn hóa phẩm đồi trụy là từ 06 tháng đến 03 năm.
+**Căn cứ pháp lý:** Điều 326, Khoản 1, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Ngoài phạt tù, người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 100.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm.","Điều 326. Tội truyền bá văn hóa phẩm đồi trụy
+1. Người nào làm ra, sao chép, lưu hành, vận chuyển, mua bán, tàng trữ nhằm phổ biến sách, báo, tranh, ảnh, phim, nhạc hoặc những vật phẩm khác có nội dung khiêu dâm, đồi trụy hoặc hành vi khác truyền bá vật phẩm đồi trụy thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 10.000.000 đồng đến 100.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+a) Dữ liệu được số hóa có dung lượng từ 01 gigabyte (GB) đến dưới 05 gigabyte (GB);
+b) Sách in, báo in có số lượng từ 50 đơn vị đến 100 đơn vị;
+c) Ảnh bản giấy có số lượng từ 100 ảnh đến 200 ảnh;
+d) Phổ biến cho 10 người đến 20 người;
+đ) Đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm.","MINOR","Giải thích chi tiết có thể nói rõ tiền phạt + phạt tù + phạt cải tạo hoặc nói mỗi đi tù thôi chớ sao lại thiếu giải thích phần phạt tù"
+"SC_15","Bo_luat_Hinh_su_2015__dieu_366__prison_inquiry","hinh_su_dan_su","prison_inquiry","Điều 366 — Bộ luật Hình sự 2015 (100/2015/QH13)","Tội lợi dụng ảnh hưởng để trục lợi bị phạt tù bao nhiêu năm?","06 tháng đến 10 năm","**Kết luận trực tiếp:** Khung hình phạt tù cho tội này dao động từ 06 tháng đến 10 năm tùy theo tính chất và mức độ vi phạm.
+**Căn cứ pháp lý:** Điều 366, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Khung hình phạt được chia theo giá trị lợi ích hoặc số lần phạm tội: từ 06 tháng đến 03 năm (khoản 1), từ 02 năm đến 07 năm (khoản 2) và từ 05 năm đến 10 năm (khoản 3).","Điều 366. Tội lợi dụng ảnh hưởng đối với người có chức vụ quyền hạn để trục lợi
+1. Người nào trực tiếp hoặc qua trung gian nhận bất kỳ lợi ích nào dưới mọi hình thức thuộc một trong các trường hợp sau đây hoặc đã bị xử lý kỷ luật về hành vi này mà còn vi phạm, để dùng ảnh hưởng của mình thúc đẩy người có chức vụ, quyền hạn làm hoặc không làm một việc thuộc trách nhiệm của họ hoặc làm một việc không được phép làm, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+a) Tiền, tài sản hoặc lợi ích vật chất khác trị giá từ 2.000.000 đồng đến dưới 100.000.000 đồng;
+b) Lợi ích phi vật chất.
+2. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:
+a) Phạm tội 02 lần trở lên;
+b) Tiền, tài sản hoặc lợi ích vật chất khác trị giá từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+c) Tái phạm nguy hiểm.
+3. Phạm tội trong trường hợp tiền, tài sản hoặc lợi ích vật chất khác trị giá 500.000.000 đồng trở lên, thì bị phạt tù từ 05 năm đến 10 năm.
+4. Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng.","PASS",""
+"SC_16","Bo_luat_Dan_su_2015__dieu_154__fill_statute_lookup","hinh_su_dan_su","statute_lookup","Điều 154 — Bộ luật Dân sự 2015 (91/2015/QH13)","Thời hiệu yêu cầu giải quyết việc dân sự bắt đầu từ khi nào?","Từ ngày phát sinh quyền yêu cầu","**Kết luận:** Thời hiệu yêu cầu giải quyết việc dân sự tính từ ngày phát sinh quyền yêu cầu.
+**Căn cứ pháp lý:** Điều 154, Bộ luật Dân sự 2015 (91/2015/QH13).
+**Giải thích áp dụng:** Theo khoản 2, thời hiệu được tính từ ""ngày phát sinh quyền yêu cầu"", trừ trường hợp pháp luật có quy định khác.","Điều 154. Bắt đầu thời hiệu khởi kiện vụ án dân sự, thời hiệu yêu cầu giải quyết việc dân sự
+1. Thời hiệu khởi kiện vụ án dân sự được tính từ ngày người có quyền yêu cầu biết hoặc phải biết quyền, lợi ích hợp pháp của mình bị xâm phạm, trừ trường hợp pháp luật có quy định khác.
+2. Thời hiệu yêu cầu giải quyết việc dân sự được tính từ ngày phát sinh quyền yêu cầu, trừ trường hợp pháp luật có quy định khác.","PASS",""
+"SC_17","Bo_luat_Dan_su_2015__dieu_27__fill_statute_lookup","hinh_su_dan_su","statute_lookup","Điều 27 — Bộ luật Dân sự 2015 (91/2015/QH13)","Thay đổi họ có làm mất quyền lợi cũ không?","Không làm thay đổi hoặc chấm dứt quyền, nghĩa vụ dân sự cũ.","**Kết luận:** Việc thay đổi họ không làm thay đổi hay chấm dứt các quyền, nghĩa vụ dân sự đã xác lập theo họ cũ.
+**Căn cứ pháp lý:** Điều 27, Bộ luật Dân sự 2015 (91/2015/QH13).
+**Giải thích áp dụng:** Khoản 3 Điều 27 nêu rõ việc thay đổi họ ""không làm thay đổi, chấm dứt quyền, nghĩa vụ dân sự được xác lập theo họ cũ"".","Điều 27. Quyền thay đổi họ
+1. Cá nhân có quyền yêu cầu cơ quan nhà nước có thẩm quyền công nhận việc thay đổi họ trong trường hợp sau đây:
+a) Thay đổi họ cho con đẻ từ họ của cha đẻ sang họ của mẹ đẻ hoặc ngược lại;
+b) Thay đổi họ cho con nuôi từ họ của cha đẻ hoặc mẹ đẻ sang họ của cha nuôi hoặc họ của mẹ nuôi theo yêu cầu của cha nuôi, mẹ nuôi;
+c) Khi người con nuôi thôi làm con nuôi và người này hoặc cha đẻ, mẹ đẻ yêu cầu lấy lại họ cho người đó theo họ của cha đẻ hoặc mẹ đẻ;
+d) Thay đổi họ cho con theo yêu cầu của cha đẻ, mẹ đẻ hoặc của con khi xác định cha, mẹ cho con;
+đ) Thay đổi họ của người bị lưu lạc đã tìm ra nguồn gốc huyết thống của mình;
+e) Thay đổi họ theo họ của vợ, họ của chồng trong quan hệ hôn nhân và gia đình có yếu tố nước ngoài để phù hợp với pháp luật của nước mà vợ, chồng người nước ngoài là công dân hoặc lấy lại họ trước khi thay đổi;
+g) Thay đổi họ của con khi cha, mẹ thay đổi họ;
+h) Trường hợp khác do pháp luật về hộ tịch quy định.
+2. Việc thay đổi họ cho người từ đủ chín tuổi trở lên phải có sự đồng ý của người đó.
+3. Việc thay đổi họ của cá nhân không làm thay đổi, chấm dứt quyền, nghĩa vụ dân sự được xác lập theo họ cũ.","PASS",""
+"SC_18","Bo_luat_Dan_su_2015__dieu_359__statute_lookup","hinh_su_dan_su","statute_lookup","Điều 359 — Bộ luật Dân sự 2015 (91/2015/QH13)","Luật quy định thế nào về trách nhiệm khi chậm tiếp nhận nghĩa vụ?","Điều 359, Bộ luật Dân sự 2015 (91/2015/QH13)","**Kết luận trực tiếp:** Trách nhiệm do chậm tiếp nhận việc thực hiện nghĩa vụ được quy định tại Điều 359, Bộ luật Dân sự 2015 (91/2015/QH13).
+**Căn cứ pháp lý:** Điều 359, Bộ luật Dân sự 2015 (91/2015/QH13).
+**Giải thích chi tiết:** Điều luật này xác định trách nhiệm dân sự của bên có quyền khi họ chậm tiếp nhận nghĩa vụ, bao gồm việc bồi thường thiệt hại và chịu các chi phí, rủi ro phát sinh, trừ trường hợp luật có quy định khác.","Điều 359. Trách nhiệm do chậm tiếp nhận việc thực hiện nghĩa vụ
+Bên có quyền chậm tiếp nhận việc thực hiện nghĩa vụ làm phát sinh thiệt hại cho bên có nghĩa vụ thì phải bồi thường thiệt hại cho bên đó và phải chịu mọi rủi ro, chi phí phát sinh kể từ thời điểm chậm tiếp nhận, trừ trường hợp luật có quy định khác.","PASS",""
+"SC_19","Bo_luat_Dan_su_2015__dieu_38__fill_statute_lookup","hinh_su_dan_su","statute_lookup","Điều 38 — Bộ luật Dân sự 2015 (91/2015/QH13)","Đối tác có được tiết lộ bí mật cá nhân của tôi trong hợp đồng không?","Không được tiết lộ.","**Kết luận trực tiếp:** Không được tiết lộ.
+**Căn cứ pháp lý:** Điều 38, Bộ luật Dân sự 2015.
+**Giải thích chi tiết:** Các bên trong hợp đồng không được tiết lộ thông tin về đời sống riêng tư, bí mật cá nhân của nhau mà mình đã biết được trong quá trình xác lập, thực hiện hợp đồng, ""trừ trường hợp có thỏa thuận khác"".","Điều 38. Quyền về đời sống riêng tư, bí mật cá nhân, bí mật gia đình
+1. Đời sống riêng tư, bí mật cá nhân, bí mật gia đình là bất khả xâm phạm và được pháp luật bảo vệ.
+2. Việc thu thập, lưu giữ, sử dụng, công khai thông tin liên quan đến đời sống riêng tư, bí mật cá nhân phải được người đó đồng ý, việc thu thập, lưu giữ, sử dụng, công khai thông tin liên quan đến bí mật gia đình phải được các thành viên gia đình đồng ý, trừ trường hợp luật có quy định khác.
+3. Thư tín, điện thoại, điện tín, cơ sở dữ liệu điện tử và các hình thức trao đổi thông tin riêng tư khác của cá nhân được bảo đảm an toàn và bí mật.
+Việc bóc mở, kiểm soát, thu giữ thư tín, điện thoại, điện tín, cơ sở dữ liệu điện tử và các hình thức trao đổi thông tin riêng tư khác của người khác chỉ được thực hiện trong trường hợp luật quy định.
+4. Các bên trong hợp đồng không được tiết lộ thông tin về đời sống riêng tư, bí mật cá nhân, bí mật gia đình của nhau mà mình đã biết được trong quá trình xác lập, thực hiện hợp đồng, trừ trường hợp có thỏa thuận khác.","PASS",""
+"SC_20","Bo_luat_Dan_su_2015__dieu_411__fill_statute_lookup","hinh_su_dan_su","statute_lookup","Điều 411 — Bộ luật Dân sự 2015 (91/2015/QH13)","Khi nào bên thực hiện nghĩa vụ sau được quyền hoãn?","Khi bên thực hiện trước chưa thực hiện nghĩa vụ","**Kết luận trực tiếp:** Bên thực hiện sau có quyền hoãn nếu bên thực hiện trước chưa thực hiện nghĩa vụ khi đến hạn.
+**Căn cứ pháp lý:** Điều 411, Bộ luật Dân sự 2015.
+**Giải thích chi tiết:** Đây là quyền hợp pháp của bên thực hiện sau trong hợp đồng song vụ khi bên kia vi phạm thời hạn thực hiện nghĩa vụ của mình.","Điều 411. Quyền hoãn thực hiện nghĩa vụ trong hợp đồng song vụ
+1. Bên phải thực hiện nghĩa vụ trước có quyền hoãn thực hiện nghĩa vụ, nếu khả năng thực hiện nghĩa vụ của bên kia đã bị giảm sút nghiêm trọng đến mức không thể thực hiện được nghĩa vụ như đã cam kết cho đến khi bên kia có khả năng thực hiện được nghĩa vụ hoặc có biện pháp bảo đảm thực hiện nghĩa vụ.
+2. Bên phải thực hiện nghĩa vụ sau có quyền hoãn thực hiện nghĩa vụ đến hạn nếu bên thực hiện nghĩa vụ trước chưa thực hiện nghĩa vụ của mình khi đến hạn.","PASS",""
+"SC_21","Bo_luat_Dan_su_2015__dieu_662__fill_statute_lookup","hinh_su_dan_su","statute_lookup","Điều 662 — Bộ luật Dân sự 2015 (91/2015/QH13)","Người bị bác bỏ quyền thừa kế phải xử lý di sản đã nhận thế nào?","Trả lại di sản hoặc thanh toán tiền tương đương","**Kết luận:** Người đó phải trả lại di sản hoặc thanh toán khoản tiền tương đương giá trị di sản.
+**Căn cứ pháp lý:** Điều 662, Bộ luật Dân sự 2015.
+**Giải thích áp dụng:** Khi có người bị bác bỏ quyền thừa kế, họ ""phải trả lại di sản hoặc thanh toán một khoản tiền tương đương với giá trị di sản"" được hưởng tại thời điểm chia.","Điều 662. Phân chia di sản trong trường hợp có người thừa kế mới hoặc có người thừa kế bị bác bỏ quyền thừa kế
+1. Trường hợp đã phân chia di sản mà xuất hiện người thừa kế mới thì không thực hiện việc phân chia lại di sản bằng hiện vật, nhưng những người thừa kế đã nhận di sản phải thanh toán cho người thừa kế mới một khoản tiền tương ứng với phần di sản của người đó tại thời điểm chia thừa kế theo tỷ lệ tương ứng với phần di sản đã nhận, trừ trường hợp có thoả thuận khác.
+2. Trường hợp đã phân chia di sản mà có người thừa kế bị bác bỏ quyền thừa kế thì người đó phải trả lại di sản hoặc thanh toán một khoản tiền tương đương với giá trị di sản được hưởng tại thời điểm chia thừa kế cho những người thừa kế, trừ trường hợp có thoả thuận khác.
+Phần thứ năm PHÁP LUẬT ÁP DỤNG ĐỐI VỚI QUAN HỆ DÂN SỰ CÓ YẾU TỐ NƯỚC NGOÀI
+Chương XXV QUY ĐỊNH CHUNG","PASS",""
+"SC_22","Bo_luat_Hinh_su_2015__dieu_367__statute_lookup","hinh_su_dan_su","statute_lookup","Điều 367 — Bộ luật Hình sự 2015 (100/2015/QH13)","Điều luật nào định nghĩa về các tội xâm phạm hoạt động tư pháp?","Điều 367, Bộ luật Hình sự 2015","**Kết luận trực tiếp:** Khái niệm này được quy định tại Điều 367, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Căn cứ pháp lý:** Điều 367, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Điều luật xác định bản chất của nhóm tội này là các hành vi gây ảnh hưởng tiêu cực đến ""sự đúng đắn của hoạt động tố tụng và thi hành án"".","Điều 367. Khái niệm tội xâm phạm hoạt động tư pháp
+Các tội xâm phạm hoạt động tư pháp là những hành vi xâm phạm sự đúng đắn của hoạt động tố tụng và thi hành án.","PASS",""
+"SC_23","Bo_luat_Hinh_su_2015__dieu_389__khoan_2__statute_lookup","hinh_su_dan_su","statute_lookup","Điều 389, Khoản 2 — Bộ luật Hình sự 2015 (100/2015/QH13)","Quy định về tội che giấu tội phạm khi lợi dụng chức vụ nằm ở điều luật nào?","Điều 389, Khoản 2, Bộ luật Hình sự 2015","**Kết luận trực tiếp:** Quy định tại Điều 389, Khoản 2, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Căn cứ pháp lý:** Điều 389, Khoản 2, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích chi tiết:** Điều luật này quy định về ""Tội che giấu tội phạm"", trong đó khoản 2 áp dụng cho hành vi lợi dụng chức vụ, quyền hạn để cản trở việc phát hiện tội phạm hoặc bao che người phạm tội.","Điều 389. Tội che giấu tội phạm
+2. Phạm tội trong trường hợp lợi dụng chức vụ, quyền hạn cản trở việc phát hiện tội phạm hoặc có những hành vi khác bao che người phạm tội, thì bị phạt tù từ 02 năm đến 07 năm.","PASS",""
+"SC_24","Bo_luat_Hinh_su_2015__dieu_64__fill_statute_lookup","hinh_su_dan_su","statute_lookup","Điều 64 — Bộ luật Hình sự 2015 (100/2015/QH13)","Trường hợp nào được giảm thời hạn chấp hành hình phạt sớm hơn?","","**Kết luận:**
+Người bị kết án có lý do đáng được khoan hồng thêm thì được Tòa án xem xét giảm thời hạn chấp hành hình phạt sớm hơn.
+**Căn cứ pháp lý:**
+Điều 64, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích áp dụng:**
+Các trường hợp cụ thể bao gồm ""như đã lập công, đã quá già yếu hoặc mắc bệnh hiểm nghèo"", khi đó Tòa án có thể xét giảm vào thời gian sớm hơn hoặc với mức cao hơn so với quy định chung.","Điều 64. Giảm thời hạn chấp hành hình phạt trong trường hợp đặc biệt
+Người bị kết án có lý do đáng được khoan hồng thêm như đã lập công, đã quá già yếu hoặc mắc bệnh hiểm nghèo, thì Tòa án có thể xét giảm vào thời gian sớm hơn hoặc với mức cao hơn so với thời gian và mức quy định tại Điều 63 của Bộ luật này.","MINOR","Cái đáp án ngắn có thể trả lời thành lập công, đã quá già yếu hoặc mắc bệnh hiểm nghèo"
+"SC_25","Bo_luat_To_tung_hinh_su_2015__dieu_22__fill_statute_lookup","hinh_su_dan_su","statute_lookup","Điều 22 — Bộ luật Tố tụng hình sự 2015 (101/2015/QH13)","Trường hợp nào xét xử sơ thẩm không cần hội thẩm tham gia?","Trừ thủ tục rút gọn","**Kết luận trực tiếp:** Trường hợp xét xử theo thủ tục rút gọn thì không bắt buộc phải có Hội thẩm tham gia.
+**Căn cứ pháp lý:** Điều 22, Bộ luật Tố tụng hình sự 2015 (101/2015/QH13).
+**Giải thích chi tiết:** Luật quy định ""Việc xét xử sơ thẩm của Tòa án có Hội thẩm tham gia, trừ trường hợp xét xử theo thủ tục rút gọn do Bộ luật này quy định"".","Điều 22. Thực hiện chế độ xét xử có Hội thẩm tham gia
+Việc xét xử sơ thẩm của Tòa án có Hội thẩm tham gia, trừ trường hợp xét xử theo thủ tục rút gọn do Bộ luật này quy định.","PASS",""
+"SC_26","Bo_luat_To_tung_hinh_su_2015__dieu_305__statute_lookup","hinh_su_dan_su","statute_lookup","Điều 305 — Bộ luật Tố tụng hình sự 2015 (101/2015/QH13)","Quy định giải quyết yêu cầu hoãn phiên tòa khi có người vắng mặt ở đâu?","Điều 305 Bộ luật Tố tụng hình sự 2015","**Kết luận trực tiếp:** Quy định về việc giải quyết yêu cầu xem xét chứng cứ và hoãn phiên tòa khi có người vắng mặt nằm tại Điều 305 của Bộ luật Tố tụng hình sự 2015.
+**Căn cứ pháp lý:** Điều 305, Bộ luật Tố tụng hình sự 2015 (101/2015/QH13).
+**Giải thích chi tiết:** Điều luật quy định chủ tọa phải hỏi về việc triệu tập thêm người làm chứng, vật chứng hoặc hỏi về yêu cầu hoãn phiên tòa khi có người vắng mặt hoặc lý do sức khỏe để Hội đồng xét xử xem xét, quyết định.","Điều 305. Giải quyết yêu cầu về xem xét chứng cứ và hoãn phiên tòa khi có người vắng mặt
+Chủ tọa phiên tòa phải hỏi Kiểm sát viên và những người tham gia tố tụng có mặt tại phiên tòa xem có ai yêu cầu triệu tập thêm người làm chứng hoặc yêu cầu đưa thêm vật chứng, tài liệu ra xem xét hay không. Nếu có người tham gia tố tụng vắng mặt hoặc tuy có mặt tại phiên tòa nhưng vì lý do sức khỏe không thể tham gia tố tụng thì chủ tọa phiên tòa phải hỏi xem có ai yêu cầu hoãn phiên tòa hay không; nếu có người yêu cầu thì Hội đồng xét xử xem xét, quyết định.
+Mục V THỦ TỤC TRANH TỤNG TẠI PHIÊN TÒA","PASS",""
+"SC_27","Bo_luat_To_tung_hinh_su_2015__dieu_336__fill_statute_lookup","hinh_su_dan_su","statute_lookup","Điều 336 — Bộ luật Tố tụng hình sự 2015 (101/2015/QH13)","Quyết định kháng nghị của Viện kiểm sát gồm những nội dung chính nào?","Ngày tháng năm, tên VKS, phạm vi kháng nghị, lý do căn cứ và họ tên người ký","**Kết luận trực tiếp:** Quyết định kháng nghị của Viện kiểm sát bao gồm 5 nội dung chính theo quy định pháp luật.
+**Căn cứ pháp lý:** Điều 336, Bộ luật Tố tụng hình sự 2015 (101/2015/QH13).
+**Giải thích chi tiết:** Khoản 2 quy định các nội dung gồm: ""a) Ngày, tháng, năm ra quyết định kháng nghị và số của quyết định kháng nghị; b) Tên của Viện kiểm sát ra quyết định kháng nghị; c) Kháng nghị đối với toàn bộ hay một phần bản án, quyết định sơ thẩm; d) Lý do, căn cứ kháng nghị và yêu cầu của Viện kiểm sát; đ) Họ tên, chức vụ của người ký quyết định kháng nghị"".","Điều 336. Kháng nghị của Viện kiểm sát
+1. Viện kiểm sát cùng cấp, Viện kiểm sát cấp trên trực tiếp có quyền kháng nghị bản án hoặc quyết định sơ thẩm.
+2. Quyết định kháng nghị của Viện kiểm sát có các nội dung chính:
+a) Ngày, tháng, năm ra quyết định kháng nghị và số của quyết định kháng nghị;
+b) Tên của Viện kiểm sát ra quyết định kháng nghị;
+c) Kháng nghị đối với toàn bộ hay một phần bản án, quyết định sơ thẩm;
+d) Lý do, căn cứ kháng nghị và yêu cầu của Viện kiểm sát;
+đ) Họ tên, chức vụ của người ký quyết định kháng nghị.","PASS",""
+"SC_28","Bo_luat_Dan_su_2015__dieu_280__fill_yes_no","hinh_su_dan_su","yes_no","Điều 280 — Bộ luật Dân sự 2015 (91/2015/QH13)","Nghĩa vụ trả tiền có bao gồm cả tiền lãi không?","Có","**Kết luận:** Có, nghĩa vụ trả tiền bao gồm cả tiền lãi.
+**Căn cứ pháp lý:** Điều 280, Bộ luật Dân sự 2015 (91/2015/QH13).
+**Giải thích áp dụng:** Nghĩa vụ trả tiền ""bao gồm cả tiền lãi trên nợ gốc"", trừ trường hợp có thỏa thuận khác.","Điều 280. Thực hiện nghĩa vụ trả tiền
+1. Nghĩa vụ trả tiền phải được thực hiện đầy đủ, đúng thời hạn, đúng địa điểm và phương thức đã thoả thuận.
+2. Nghĩa vụ trả tiền bao gồm cả tiền lãi trên nợ gốc, trừ trường hợp có thoả thuận khác.","PASS",""
+"SC_29","Bo_luat_Dan_su_2015__dieu_341__fill_yes_no","hinh_su_dan_su","yes_no","Điều 341 — Bộ luật Dân sự 2015 (91/2015/QH13)","Một người bảo lãnh liên đới được miễn thì người khác có được miễn không?","Không","**Kết luận:** Không.
+**Căn cứ pháp lý:** Điều 341, Bộ luật Dân sự 2015 (91/2015/QH13).
+**Giải thích áp dụng:** Trường hợp chỉ một trong số nhiều người cùng bảo lãnh liên đới được miễn thì ""những người khác vẫn phải thực hiện nghĩa vụ bảo lãnh của họ"".","Điều 341. Miễn việc thực hiện nghĩa vụ bảo lãnh
+1. Trường hợp bên bảo lãnh phải thực hiện nghĩa vụ bảo lãnh mà bên nhận bảo lãnh miễn việc thực hiện nghĩa vụ cho bên bảo lãnh thì bên được bảo lãnh không phải thực hiện nghĩa vụ đối với bên nhận bảo lãnh, trừ trường hợp có thoả thuận hoặc pháp luật có quy định khác.
+2. Trường hợp chỉ một trong số nhiều người cùng bảo lãnh liên đới được miễn việc thực hiện phần nghĩa vụ bảo lãnh của mình thì những người khác vẫn phải thực hiện nghĩa vụ bảo lãnh của họ.
+3. Trường hợp một trong số những người nhận bảo lãnh liên đới miễn cho bên bảo lãnh không phải thực hiện phần nghĩa vụ đối với mình thì bên bảo lãnh vẫn phải thực hiện phần nghĩa vụ còn lại đối với những người nhận bảo lãnh liên đới còn lại.","PASS",""
+"SC_30","Bo_luat_Dan_su_2015__dieu_673__fill_yes_no","hinh_su_dan_su","yes_no","Điều 673 — Bộ luật Dân sự 2015 (91/2015/QH13)","Người nước ngoài tại Việt Nam có năng lực pháp luật dân sự như người Việt không?","Có","**Kết luận:** Có.
+**Căn cứ pháp lý:** Điều 673, Bộ luật Dân sự 2015.
+**Giải thích áp dụng:** Người nước ngoài tại Việt Nam có năng lực pháp luật dân sự ""như công dân Việt Nam"", trừ trường hợp pháp luật Việt Nam có quy định khác.","Điều 673. Năng lực pháp luật dân sự của cá nhân
+1. Năng lực pháp luật dân sự của cá nhân được xác định theo pháp luật của nước mà người đó có quốc tịch.
+2. Người nước ngoài tại Việt Nam có năng lực pháp luật dân sự như công dân Việt Nam, trừ trường hợp pháp luật Việt Nam có quy định khác.","PASS",""
+"SC_31","Bo_luat_Hinh_su_2015__dieu_160__yes_no","hinh_su_dan_su","yes_no","Điều 160 — Bộ luật Hình sự 2015 (100/2015/QH13)","Tôi mua chuộc phiếu bầu của người khác thì có bị đi tù không?","Có","**Kết luận:** Có, hành vi mua chuộc hoặc cản trở quyền bầu cử có thể bị phạt tù.
+**Căn cứ pháp lý:** Điều 160, Khoản 1, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích áp dụng:** Người nào ""lừa gạt, mua chuộc, cưỡng ép hoặc dùng thủ đoạn khác cản trở công dân thực hiện quyền bầu cử"" thì tùy tính chất có thể ""bị phạt cảnh cáo, phạt cải tạo không giam giữ đến 01 năm hoặc phạt tù từ 03 tháng đến 01 năm"".","Điều 160. Tội xâm phạm quyền của công dân về bầu cử, ứng cử hoặc biểu quyết khi Nhà nước trưng cầu ý dân
+1. Người nào lừa gạt, mua chuộc, cưỡng ép hoặc dùng thủ đoạn khác cản trở công dân thực hiện quyền bầu cử, quyền ứng cử hoặc quyền biểu quyết khi Nhà nước trưng cầu ý dân, thì bị phạt cảnh cáo, phạt cải tạo không giam giữ đến 01 năm hoặc phạt tù từ 03 tháng đến 01 năm.
+2. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 01 năm đến 02 năm:
+a) Có tổ chức;
+b) Lợi dụng chức vụ, quyền hạn;
+c) Dẫn đến hoãn ngày bầu cử, bầu cử lại hoặc hoãn việc trưng cầu ý dân.
+3. Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ nhất định từ 01 năm đến 05 năm.","PASS",""
+"SC_32","Bo_luat_Hinh_su_2015__dieu_181__yes_no","hinh_su_dan_su","yes_no","Điều 181 — Bộ luật Hình sự 2015 (100/2015/QH13)","Cưỡng ép người khác kết hôn có bị đi tù không?","Có","**Kết luận:** Có, hành vi cưỡng ép kết hôn có thể bị phạt tù.
+**Căn cứ pháp lý:** Điều 181, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích áp dụng:** Người nào cưỡng ép kết hôn ""đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm"" thì có thể bị phạt tù từ 03 tháng đến 03 năm.","Điều 181. Tội cưỡng ép kết hôn, ly hôn hoặc cản trở hôn nhân tự nguyện, tiến bộ, cản trở ly hôn tự nguyện
+Người nào cưỡng ép người khác kết hôn trái với sự tự nguyện của họ, cản trở người khác kết hôn hoặc duy trì quan hệ hôn nhân tự nguyện, tiến bộ hoặc cưỡng ép hoặc cản trở người khác ly hôn bằng cách hành hạ, ngược đãi, uy hiếp tinh thần, yêu sách của cải hoặc bằng thủ đoạn khác, đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm, thì bị phạt cảnh cáo, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 03 tháng đến 03 năm.","PASS",""
+"SC_33","Bo_luat_Hinh_su_2015__dieu_291__khoan_3__yes_no","hinh_su_dan_su","yes_no","Điều 291, Khoản 3 — Bộ luật Hình sự 2015 (100/2015/QH13)","Mua bán 150 tài khoản ngân hàng có bị phạt tù từ 02 năm đến 07 năm không?","Không","**Kết luận:** Không, hành vi mua bán 150 tài khoản ngân hàng không thuộc khung hình phạt này.
+**Căn cứ pháp lý:** Điều 291, Khoản 3, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích áp dụng:** Khung hình phạt từ 02 năm đến 07 năm chỉ áp dụng khi ""thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng của người khác với số lượng 200 tài khoản trở lên"".","Điều 291. Tội thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng
+3. Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tiền từ 200.000.000 đồng đến 500.000.000 đồng hoặc phạt tù từ 02 năm đến 07 năm:
+a) Thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng của người khác với số lượng 200 tài khoản trở lên;
+b) Thu lợi bất chính 200.000.000 đồng trở lên.","PASS",""
+"SC_34","Bo_luat_Hinh_su_2015__dieu_309__khoan_4__yes_no","hinh_su_dan_su","yes_no","Điều 309, Khoản 4 — Bộ luật Hình sự 2015 (100/2015/QH13)","Phát tán chất phóng xạ làm chết 2 người có bị tù chung thân không?","Không","**Kết luận:** Không, hành vi làm chết 2 người chưa thuộc trường hợp bị phạt tù từ 15 năm đến 20 năm hoặc tù chung thân theo khoản này.
+**Căn cứ pháp lý:** Điều 309, Khoản 4, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích áp dụng:** Theo quy định, mức phạt này chỉ áp dụng khi ""Làm chết 03 người trở lên"". Do đó, trường hợp làm chết 2 người không thuộc khung hình phạt nêu tại điểm a khoản 4.","Điều 309. Tội sản xuất, tàng trữ, vận chuyển, sử dụng, phát tán, mua bán trái phép hoặc chiếm đoạt chất phóng xạ, vật liệu hạt nhân
+4. Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm hoặc tù chung thân:
+a) Làm chết 03 người trở lên;
+b) Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người với tỷ lệ tổn thương cơ thể của mỗi người 61% trở lên;
+c) Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+d) Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.","PASS",""
+"SC_35","Bo_luat_Hinh_su_2015__dieu_379__khoan_1__yes_no","hinh_su_dan_su","yes_no","Điều 379, Khoản 1 — Bộ luật Hình sự 2015 (100/2015/QH13)","Tôi là cán bộ thi hành án nhưng quên không ra quyết định thi hành án do sơ suất, tôi có bị đi tù không?","Không","**Kết luận:** Không, hành vi quên do sơ suất không cấu thành tội phạm này vì luật quy định phải là ""cố ý không ra quyết định thi hành án"".
+**Căn cứ pháp lý:** Điều 379, Khoản 1, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích áp dụng:** Tội không thi hành án chỉ áp dụng đối với người có thẩm quyền mà ""cố ý không ra quyết định thi hành án hoặc không thi hành quyết định thi hành bản án, quyết định của Tòa án"" dẫn đến các hậu quả cụ thể như bỏ trốn, hết thời hiệu hoặc tẩu tán tài sản.","Điều 379. Tội không thi hành án
+1. Người nào có thẩm quyền mà cố ý không ra quyết định thi hành án hoặc không thi hành quyết định thi hành bản án, quyết định của Tòa án thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+a) Đã bị xử lý kỷ luật về hành vi này mà còn vi phạm;
+b) Dẫn đến người bị kết án, người phải chấp hành án bỏ trốn;
+c) Dẫn đến hết thời hiệu thi hành án;
+d) Dẫn đến người bị kết án, người phải chấp hành án, người có nghĩa vụ thi hành án tẩu tán tài sản và không thi hành được nghĩa vụ thi hành án với số tiền từ 50.000.000 đồng đến dưới 200.000.000 đồng.","PASS",""
+"SC_36","Bo_luat_Hinh_su_2015__dieu_379__khoan_2__yes_no","hinh_su_dan_su","yes_no","Điều 379, Khoản 2 — Bộ luật Hình sự 2015 (100/2015/QH13)","Phạm tội không thi hành án lần đầu có bị phạt tù từ 2 đến 7 năm không?","Không","**Kết luận:** Không, mức phạt tù từ 02 năm đến 07 năm chỉ áp dụng khi phạm tội thuộc các trường hợp quy định tại Khoản 2, không phải cho lần đầu tiên.
+**Căn cứ pháp lý:** Điều 379, Khoản 2, Bộ luật Hình sự 2015 (100/2015/QH13).
+**Giải thích áp dụng:** Khung hình phạt này áp dụng khi ""Phạm tội 02 lần trở lên"" hoặc dẫn đến hậu quả nghiêm trọng hơn như người phải thi hành án tiếp tục phạm tội hoặc tẩu tán tài sản từ 200 triệu đến dưới 1 tỷ đồng.","Điều 379. Tội không thi hành án
+2. Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:
+a) Phạm tội 02 lần trở lên;
+b) Dẫn đến người bị kết án, người phải chấp hành án tiếp tục thực hiện tội phạm ít nghiêm trọng hoặc tội phạm nghiêm trọng;
+c) Dẫn đến người bị kết án, người phải thi hành án, người có nghĩa vụ thi hành án tẩu tán tài sản và không thi hành được nghĩa vụ thi hành án với số tiền từ 200.000.000 đồng đến dưới 1.000.000.000 đồng.","PASS",""
+"SC_37","Bo_luat_Hinh_su_2015__dieu_414__yes_no","hinh_su_dan_su","yes_no","Điều 414 — Bộ luật Hình sự 2015 (100/2015/QH13)","Quản lý làm hư hỏng vũ khí quân dụng gây hậu quả nghiêm trọng có bị đi tù?","Có","**Kết luận:** Có, người được giao quản lý vũ khí quân dụng mà vô ý làm hư hỏng gây hậu quả nghiêm trọng sẽ bị xử lý hình sự.
+**Căn cứ pháp lý:** Điều 414, Bộ luật Hình sự 2015.
+**Giải thích áp dụng:** Theo quy định, ""Người nào được giao quản lý, được trang bị vũ khí quân dụng, phương tiện kỹ thuật quân sự mà làm mất hoặc vô ý làm hư hỏng gây hậu quả nghiêm trọng, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 05 năm"".","Điều 414. Tội làm mất hoặc vô ý làm hư hỏng vũ khí quân dụng, phương tiện kỹ thuật quân sự
+1. Người nào được giao quản lý, được trang bị vũ khí quân dụng, phương tiện kỹ thuật quân sự mà làm mất hoặc vô ý làm hư hỏng gây hậu quả nghiêm trọng, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 05 năm.
+2. Phạm tội gây hậu quả rất nghiêm trọng hoặc đặc biệt nghiêm trọng, thì bị phạt tù từ 03 năm đến 07 năm.","PASS",""
+"SC_38","Bo_luat_To_tung_hinh_su_2015__dieu_189__khoan_3__fill_yes_no","hinh_su_dan_su","yes_no","Điều 189, Khoản 3 — Bộ luật Tố tụng hình sự 2015 (101/2015/QH13)","Có được nhắc lại lời khai cũ trước khi người đối chất khai xong không?","Không","**Kết luận trực tiếp:**
+Không được nhắc lại những lời khai trước đó khi những người tham gia đối chất chưa khai xong.
+**Căn cứ pháp lý:**
+Khoản 3 Điều 189, Bộ luật Tố tụng hình sự 2015.
+**Giải thích chi tiết:**
+Luật quy định rõ ràng rằng ""Chỉ sau khi những người tham gia đối chất đã khai xong mới được nhắc lại những lời khai trước đó của họ"" nhằm đảm bảo tính khách quan và tự nguyện của lời khai.","Điều 189. Đối chất
+3. Khi bắt đầu đối chất, Điều tra viên hỏi về mối quan hệ giữa những người tham gia đối chất, sau đó hỏi họ về những tình tiết cần làm sáng tỏ. Sau khi nghe đối chất, Điều tra viên có thể hỏi thêm từng người. Trong quá trình đối chất, Điều tra viên có thể đưa ra chứng cứ, tài liệu, đồ vật có liên quan; có thể để cho những người tham gia đối chất hỏi lẫn nhau; câu hỏi và trả lời của những người này phải ghi vào biên bản. Chỉ sau khi những người tham gia đối chất đã khai xong mới được nhắc lại những lời khai trước đó của họ.","PASS",""
+"SC_39","Bo_luat_To_tung_hinh_su_2015__dieu_191__khoan_3__yes_no","hinh_su_dan_su","yes_no","Điều 191, Khoản 3 — Bộ luật Tố tụng hình sự 2015 (101/2015/QH13)","Tôi được triệu tập nhận biết giọng nói thì công an có phải giải thích trách nhiệm khai báo không?","Có","**Kết luận:** Có, Điều tra viên phải giải thích trách nhiệm trước khi tiến hành.
+**Căn cứ pháp lý:** Điều 191, Khoản 3, Bộ luật Tố tụng hình sự 2015 (101/2015/QH13).
+**Giải thích áp dụng:** Theo quy định, ""nếu người làm chứng, bị hại được yêu cầu nhận biết giọng nói thì trước khi tiến hành, Điều tra viên phải giải thích cho họ biết trách nhiệm về việc từ chối, trốn tránh khai báo hoặc cố ý khai báo gian dối"".","Điều 191. Nhận biết giọng nói
+3. Nếu người làm chứng, bị hại được yêu cầu nhận biết giọng nói thì trước khi tiến hành, Điều tra viên phải giải thích cho họ biết trách nhiệm về việc từ chối, trốn tránh khai báo hoặc cố ý khai báo gian dối. Việc này phải ghi vào biên bản.","PASS",""
+"SC_40","Bo_luat_To_tung_hinh_su_2015__dieu_302__fill_yes_no","hinh_su_dan_su","yes_no","Điều 302 — Bộ luật Tố tụng hình sự 2015 (101/2015/QH13)","Chủ tọa phiên tòa có phải hỏi về việc đề nghị thay đổi thẩm phán hay không?","Có","**Kết luận:**
+Có, chủ tọa phiên tòa phải hỏi về việc đề nghị thay đổi thẩm phán.
+**Căn cứ pháp lý:**
+Điều 302, Bộ luật Tố tụng hình sự 2015 (101/2015/QH13).
+**Giải thích áp dụng:**
+Chủ toạ phiên tòa phải hỏi Kiểm sát viên và những người tham gia tố tụng có mặt tại phiên tòa xem họ có ""đề nghị thay đổi Thẩm phán, Hội thẩm, Kiểm sát viên, Thư ký Tòa án, người giám định, người định giá tài sản, người phiên dịch, người dịch thuật hay không"".","Điều 302. Giải quyết việc đề nghị thay đổi Thẩm phán, Hội thẩm, Kiểm sát viên, Thư ký Tòa án, người giám định, người định giá tài sản, người phiên dịch, người dịch thuật
+Chủ toạ phiên tòa phải hỏi Kiểm sát viên và những người tham gia tố tụng có mặt tại phiên tòa xem họ có đề nghị thay đổi Thẩm phán, Hội thẩm, Kiểm sát viên, Thư ký Tòa án, người giám định, người định giá tài sản, người phiên dịch, người dịch thuật hay không, lý do của việc đề nghị thay đổi. Nếu có người đề nghị thì Hội đồng xét xử xem xét, quyết định.","PASS",""
+"SC_41","Luat_Doanh_nghiep_2020__dieu_109__khoan_4__statute_lookup","kinh_te","statute_lookup","Điều 109, Khoản 4 — Luật Doanh nghiệp 2020 (59/2020/QH14)","Ai chịu trách nhiệm công bố thông tin định kỳ của doanh nghiệp?","Điều 109, Khoản 4, Luật Doanh nghiệp 2020","**Kết luận trực tiếp:** Việc công bố thông tin do người đại diện theo pháp luật hoặc người được ủy quyền thực hiện, và người đại diện theo pháp luật phải chịu trách nhiệm.
+**Căn cứ pháp lý:** Điều 109, Khoản 4, Luật Doanh nghiệp 2020 (59/2020/QH14).
+**Giải thích chi tiết:** Văn bản quy định ""Người đại diện theo pháp luật hoặc người được ủy quyền công bố thông tin thực hiện công bố thông tin. Người đại diện theo pháp luật phải chịu trách nhiệm về tính đầy đủ, kịp thời, trung thực và chính xác của thông tin được công bố"".","Điều 109. Công bố thông tin định kỳ
+4. Người đại diện theo pháp luật hoặc người được ủy quyền công bố thông tin thực hiện công bố thông tin. Người đại diện theo pháp luật phải chịu trách nhiệm về tính đầy đủ, kịp thời, trung thực và chính xác của thông tin được công bố.","FAIL","Đáp án ngắn phải là con người: người đại diện theo pháp luật hoặc người được ủy quyền chớ đây không hỏi điều mà hỏi về con người."
+"SC_42","Luat_Doanh_nghiep_2020__dieu_171__fill_statute_lookup","kinh_te","statute_lookup","Điều 171 — Luật Doanh nghiệp 2020 (59/2020/QH14)","Giám đốc công ty có nghĩa vụ cung cấp tài liệu cho Ban kiểm soát không?","Có","**Kết luận trực tiếp:** Có.
+**Căn cứ pháp lý:** Điều 171, Luật Doanh nghiệp 2020 (59/2020/QH14).
+**Giải thích chi tiết:** Giám đốc hoặc Tổng giám đốc ""phải cung cấp đầy đủ, chính xác, kịp thời thông tin, tài liệu"" về hoạt động kinh doanh của công ty theo yêu cầu của Ban kiểm soát.","Điều 171. Quyền được cung cấp thông tin của Ban kiểm soát
+1. Tài liệu và thông tin phải được gửi đến Kiểm soát viên cùng thời điểm và theo phương thức như đối với thành viên Hội đồng quản trị, bao gồm:
+a) Thông báo mời họp, phiếu lấy ý kiến thành viên Hội đồng quản trị và tài liệu kèm theo;
+b) Nghị quyết, quyết định và biên bản họp của Đại hội đồng cổ đông, Hội đồng quản trị;
+c) Báo cáo của Giám đốc hoặc Tổng giám đốc trình Hội đồng quản trị hoặc tài liệu khác do công ty phát hành.
+2. Kiểm soát viên có quyền tiếp cận hồ sơ, tài liệu của công ty lưu giữ tại trụ sở chính, chi nhánh và địa điểm khác; có quyền đến địa điểm làm việc của người quản lý và nhân viên của công ty trong giờ làm việc.
+3. Hội đồng quản trị, thành viên Hội đồng quản trị, Giám đốc hoặc Tổng giám đốc, người quản lý khác phải cung cấp đầy đủ, chính xác, kịp thời thông tin, tài liệu về công tác quản lý, điều hành và hoạt động kinh doanh của công ty theo yêu cầu của Kiểm soát viên hoặc Ban kiểm soát.","PASS",""
+"SC_43","Luat_Doanh_nghiep_2020__dieu_202__khoan_2__statute_lookup","kinh_te","statute_lookup","Điều 202, Khoản 2 — Luật Doanh nghiệp 2020 (59/2020/QH14)","Các phương thức chuyển đổi công ty TNHH thành công ty cổ phần quy định ở đâu?","Điều 202, Khoản 2, Luật Doanh nghiệp 2020 (59/2020/QH14)","**Kết luận trực tiếp:** Quy định tại Điều 202, Khoản 2, Luật Doanh nghiệp 2020 (59/2020/QH14).
+**Căn cứ pháp lý:** Điều 202, Khoản 2, Luật Doanh nghiệp 2020 (59/2020/QH14).
+**Giải thích chi tiết:** Khoản này nêu rõ công ty TNHH có thể chuyển đổi thành công ty cổ phần bằng cách ""không huy động thêm tổ chức, cá nhân khác cùng góp vốn"", huy động thêm người góp vốn, bán phần vốn góp, hoặc kết hợp các phương thức nêu trên.","Điều 202. Chuyển đổi công ty trách nhiệm hữu hạn thành công ty cổ phần
+2. Công ty trách nhiệm hữu hạn có thể chuyển đổi thành công ty cổ phần theo phương thức sau đây:
+a) Chuyển đổi thành công ty cổ phần mà không huy động thêm tổ chức, cá nhân khác cùng góp vốn, không bán phần vốn góp cho tổ chức, cá nhân khác;
+b) Chuyển đổi thành công ty cổ phần bằng cách huy động thêm tổ chức, cá nhân khác góp vốn;
+c) Chuyển đổi thành công ty cổ phần bằng cách bán toàn bộ hoặc một phần phần vốn góp cho một hoặc một số tổ chức, cá nhân khác;
+d) Kết hợp phương thức quy định tại các điểm a, b và c khoản này và các phương thức khác.","PASS",""
+"SC_44","Luat_Doanh_nghiep_2020__dieu_215__fill_statute_lookup","kinh_te","statute_lookup","Điều 215 — Luật Doanh nghiệp 2020 (59/2020/QH14)","Thông tin nào về doanh nghiệp được các cơ quan chia sẻ?","Giấy phép, tình hình hoạt động và báo cáo thuế.","**Kết luận:** Các thông tin về giấy phép, tình hình hoạt động và báo cáo thuế được chia sẻ.
+**Căn cứ pháp lý:** Điều 215, Luật Doanh nghiệp 2020 (59/2020/QH14).
+**Giải thích áp dụng:** Bao gồm thông tin về giấy phép kinh doanh, chứng chỉ hành nghề, quyết định xử phạt vi phạm hành chính, tình hình hoạt động và nộp thuế từ báo cáo thuế, báo cáo tài chính.","Điều 215. Trách nhiệm các cơ quan quản lý nhà nước
+1. Chính phủ thống nhất quản lý nhà nước đối với doanh nghiệp.
+2. Bộ, cơ quan ngang Bộ chịu trách nhiệm trước Chính phủ về việc thực hiện nhiệm vụ được phân công trong quản lý nhà nước đối với doanh nghiệp.
+3. Ủy ban nhân dân cấp tỉnh thực hiện quản lý nhà nước đối với doanh nghiệp trong phạm vi địa phương.
+4. Bộ, cơ quan ngang Bộ và cơ quan có liên quan, Ủy ban nhân dân cấp tỉnh, trong phạm vi nhiệm vụ, quyền hạn được phân công, chịu trách nhiệm thiết lập kết nối, liên thông và chia sẻ thông tin với Cơ sở dữ liệu quốc gia về đăng ký doanh nghiệp các thông tin sau đây:
+a) Thông tin về giấy phép kinh doanh, giấy chứng nhận đủ điều kiện kinh doanh, chứng chỉ hành nghề, giấy chứng nhận hoặc văn bản chấp thuận về điều kiện kinh doanh đã cấp cho doanh nghiệp và quyết định xử phạt đối với hành vi vi phạm hành chính của doanh nghiệp;
+b) Thông tin về tình hình hoạt động và nộp thuế của doanh nghiệp từ báo cáo thuế; báo cáo tài chính của doanh nghiệp;
+c) Phối hợp, chia sẻ thông tin về tình hình hoạt động doanh nghiệp để nâng cao hiệu lực quản lý nhà nước.
+5. Chính phủ quy định chi tiết Điều này.","MINOR",""
+"SC_45","Luat_Doanh_nghiep_2020__dieu_108__fill_yes_no","kinh_te","yes_no","Điều 108 — Luật Doanh nghiệp 2020 (59/2020/QH14)","Kiểm soát viên có bị cách chức nếu không làm việc trong 3 tháng liên tục không?","Có","**Kết luận trực tiếp:** Có.
+**Căn cứ pháp lý:** Điều 108, Khoản 2, Luật Doanh nghiệp 2020 (59/2020/QH14).
+**Giải thích chi tiết:** Kiểm soát viên bị cách chức nếu ""không thực hiện nghĩa vụ, nhiệm vụ, công việc được phân công trong 03 tháng liên tục, trừ trường hợp bất khả kháng"".","Điều 108. Miễn nhiệm, cách chức Trưởng Ban kiểm soát, Kiểm soát viên
+1. Trưởng Ban kiểm soát, Kiểm soát viên bị miễn nhiệm trong trường hợp sau đây:
+a) Không còn đủ tiêu chuẩn và điều kiện theo quy định tại Điều 103 của Luật này;
+b) Có đơn xin từ chức và được cơ quan đại diện chủ sở hữu chấp thuận;
+c) Được cơ quan đại diện chủ sở hữu hoặc cơ quan có thẩm quyền khác điều động, phân công thực hiện nhiệm vụ khác;
+d) Trường hợp khác theo quy định tại Điều lệ công ty.
+2. Trưởng Ban kiểm soát, Kiểm soát viên bị cách chức trong trường hợp sau đây:
+a) Không thực hiện nghĩa vụ, nhiệm vụ, công việc được phân công trong 03 tháng liên tục, trừ trường hợp bất khả kháng;
+b) Không hoàn thành nghĩa vụ, nhiệm vụ, công việc được phân công trong 01 năm;
+c) Vi phạm nhiều lần, vi phạm nghiêm trọng quyền, nghĩa vụ và trách nhiệm của Trưởng Ban kiểm soát, Kiểm soát viên quy định tại Luật này và Điều lệ công ty;
+d) Trường hợp khác theo quy định tại Điều lệ công ty.","PASS",""
+"SC_46","Luat_Doanh_nghiep_2020__dieu_217__khoan_3__fill_yes_no","kinh_te","yes_no","Điều 217, Khoản 3 — Luật Doanh nghiệp 2020 (59/2020/QH14)","Cụm từ doanh nghiệp nhà nước trong Luật Phòng, chống tham nhũng có bị thay đổi không?","Có","**Kết luận trực tiếp:** Có.
+**Căn cứ pháp lý:** Điều 217, Luật Doanh nghiệp 2020.
+**Giải thích chi tiết:** Luật Doanh nghiệp 2020 quy định thay thế cụm từ “doanh nghiệp nhà nước” bằng cụm từ “doanh nghiệp do Nhà nước nắm giữ 100% vốn điều lệ” tại các điều 3, 20, 30, 34, 39 và 61 của Luật Phòng, chống tham nhũng.","Điều 217. Điều khoản thi hành
+3. Thay thế cụm từ “doanh nghiệp nhà nước” bằng cụm từ “doanh nghiệp do Nhà nước nắm giữ 100% vốn điều lệ” quy định tại điểm m khoản 1 Điều 35 và điểm k khoản 1 Điều 37 của Luật Ngân sách nhà nước số 83/2015/QH13; điểm a khoản 3 Điều 23 của Luật Thủy lợi số 08/2017/QH14 đã được sửa đổi, bổ sung một số điều theo Luật số 35/2018/QH14; điểm b khoản 2 Điều 74 của Bộ luật Tố tụng dân sự số 92/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 45/2019/QH14; điểm a khoản 2 Điều 43 của Luật Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ số 14/2017/QH14 đã được sửa đổi, bổ sung một số điều theo Luật số 50/2019/QH14; Điều 19 của Luật Tố cáo số 25/2018/QH14; các điều 3, 20, 30, 34, 39 và 61 của Luật Phòng, chống tham nhũng số 36/2018/QH14.","PASS",""
+"SC_47","Luat_Thuong_mai_2005__dieu_141__fill_yes_no","kinh_te","yes_no","Điều 141 — Luật Thương mại 2005 (36/2005/QH11)","Thương nhân cử nhân viên làm đại diện thì áp dụng Luật Thương mại đúng không?","Không","**Kết luận:** Không, trường hợp cử người của mình làm đại diện thì áp dụng Bộ luật Dân sự.
+**Căn cứ pháp lý:** Điều 141, Luật Thương mại 2005 (36/2005/QH11).
+**Giải thích áp dụng:** Luật định rõ ""Trong trường hợp thương nhân cử người của mình để làm đại diện cho mình thì áp dụng quy định của Bộ luật Dân sự"".","Điều 141. Đại diện cho thương nhân
+1. Đại diện cho thương nhân là việc một thương nhân nhận uỷ nhiệm (gọi là bên đại diện) của thương nhân khác (gọi là bên giao đại diện) để thực hiện các hoạt động thương mại với danh nghĩa, theo sự chỉ dẫn của thương nhân đó và được hưởng thù lao về việc đại diện.
+2. Trong trường hợp thương nhân cử người của mình để làm đại diện cho mình thì áp dụng quy định của Bộ luật Dân sự.","PASS",""
+"SC_48","Luat_Thuong_mai_2005__dieu_231__fill_yes_no","kinh_te","yes_no","Điều 231 — Luật Thương mại 2005 (36/2005/QH11)","Bên mời thầu có được yêu cầu đặt cọc 15% giá trị hợp đồng không?","Không","**Kết luận trực tiếp:** Không được phép.
+**Căn cứ pháp lý:** Điều 231, Luật Thương mại 2005 (36/2005/QH11).
+**Giải thích chi tiết:** Số tiền đặt cọc, ký quỹ do bên mời thầu quy định nhưng pháp luật giới hạn ""không quá 10% giá trị hợp đồng"".","Điều 231. Bảo đảm thực hiện hợp đồng
+1. Các bên có thể thỏa thuận bên trúng thầu phải đặt cọc, ký quỹ hoặc được bảo lãnh để bảo đảm thực hiện hợp đồng. Số tiền đặt cọc, ký quỹ do bên mời thầu quy định, nhưng không quá 10% giá trị hợp đồng.
+2. Biện pháp bảo đảm thực hiện hợp đồng có hiệu lực cho đến thời điểm bên trúng thầu hoàn thành nghĩa vụ hợp đồng.
+3. Trừ trường hợp có thoả thuận khác, bên trúng thầu được nhận lại tiền đặt cọc, ký quỹ bảo đảm thực hiện hợp đồng khi thanh lý hợp đồng. Bên trúng thầu không được nhận lại tiền đặt cọc, ký quỹ bảo đảm thực hiện hợp đồng nếu từ chối thực hiện hợp đồng sau khi hợp đồng được giao kết.
+4. Sau khi nộp tiền đặt cọc, ký quỹ bảo đảm thực hiện hợp đồng, bên trúng thầu được hoàn trả tiền đặt cọc, ký quỹ dự thầu.","PASS",""
+"SC_49","Luat_Kham_benh_chua_benh_2023__dieu_39__statute_lookup","y_te","statute_lookup","Điều 39 — Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15)","Quyền hạn của người hành nghề khám chữa bệnh gồm những gì?","Điều 39, Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15)","**Kết luận trực tiếp:** Quyền hành nghề khám chữa bệnh được quy định cụ thể tại Điều 39 của Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15).
+**Căn cứ pháp lý:** Điều 39, Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15).
+**Giải thích chi tiết:** Người hành nghề có quyền hành nghề theo đúng phạm vi, được quyết định chẩn đoán và phương pháp chữa bệnh, được làm việc tại nhiều cơ sở khác nhau nhưng phải tuân thủ quy định đăng ký, và được tham gia các tổ chức xã hội - nghề nghiệp.","Điều 39. Quyền hành nghề
+1. Được hành nghề khám bệnh, chữa bệnh theo đúng phạm vi hành nghề cho phép.
+2. Được quyết định về việc chẩn đoán, phương pháp chữa bệnh trong phạm vi hành nghề cho phép.
+3. Được hành nghề khám bệnh, chữa bệnh tại các cơ sở khám bệnh, chữa bệnh khác nhau nhưng phải tuân thủ quy định về đăng ký hành nghề của Luật này.
+4. Được tham gia các tổ chức xã hội - nghề nghiệp về khám bệnh, chữa bệnh.","FAIL","Đáp án ngắn hỏi về quyền hạn chớ không hỏi điều nào, chỉ trả lời điều khi trả lời đầy đủ, trả lời ngắn phải trả lời các điều đã miêu tả ở luật"
+"SC_50","Luat_Kham_benh_chua_benh_2023__dieu_71__fill_yes_no","y_te","yes_no","Điều 71 — Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15)","Chỉ bác sĩ mới có trách nhiệm phòng ngừa sự cố y khoa đúng không?","Không","**Kết luận trực tiếp:** Không.
+**Căn cứ pháp lý:** Điều 71, Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15).
+**Giải thích chi tiết:** Việc phòng ngừa sự cố y khoa là trách nhiệm của ""người đứng đầu cơ sở và người làm việc tại cơ sở khám bệnh, chữa bệnh"".","Điều 71. Phòng ngừa sự cố y khoa tại cơ sở khám bệnh, chữa bệnh
+1. Việc phòng ngừa sự cố y khoa được thực hiện trên cơ sở nhận diện, báo cáo, phân tích tìm nguyên nhân, đưa ra các khuyến cáo, giải pháp phòng ngừa, tránh tái diễn sự cố y khoa để nâng cao chất lượng dịch vụ khám bệnh, chữa bệnh, an toàn cho người bệnh. Các khuyến cáo, giải pháp phòng ngừa sự cố y khoa được công bố công khai trên Hệ thống thông tin về quản lý hoạt động khám bệnh, chữa bệnh.
+2. Việc phòng ngừa sự cố y khoa tại cơ sở khám bệnh, chữa bệnh là trách nhiệm của người đứng đầu cơ sở và người làm việc tại cơ sở khám bệnh, chữa bệnh.","PASS",""

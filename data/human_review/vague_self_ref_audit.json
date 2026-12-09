@@ -1,0 +1,58 @@
+[
+  {
+    "split": "train",
+    "qa_id": "Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_20__khoan_4__yes_no",
+    "chunk_id": "Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_20__khoan_4",
+    "matched_phrase": "quy định này",
+    "question": "Xe khách chạy tuyến 100km chở quá người có bị phạt theo quy định này không?",
+    "short_answer": "Không"
+  },
+  {
+    "split": "train",
+    "qa_id": "Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_21__khoan_2__yes_no",
+    "chunk_id": "Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_21__khoan_2",
+    "matched_phrase": "quy định này",
+    "question": "Xe xi téc chở quá tải 15% có bị phạt theo quy định này không?",
+    "short_answer": "Không"
+  },
+  {
+    "split": "train",
+    "qa_id": "Bo_luat_Hinh_su_2015__dieu_292__khoan_4__fine_inquiry",
+    "chunk_id": "Bo_luat_Hinh_su_2015__dieu_292__khoan_4",
+    "matched_phrase": "tội này",
+    "question": "Hình phạt tiền bổ sung cho tội này là bao nhiêu?",
+    "short_answer": "20.000.000 đồng đến 100.000.000 đồng"
+  },
+  {
+    "split": "train",
+    "qa_id": "Bo_luat_Hinh_su_2015__dieu_133__prison_inquiry",
+    "chunk_id": "Bo_luat_Hinh_su_2015__dieu_133",
+    "matched_phrase": "hành vi này",
+    "question": "Bạn tôi dọa giết người khác, hành vi này có thể bị đi tù bao nhiêu năm?",
+    "short_answer": "06 tháng đến 07 năm"
+  },
+  {
+    "split": "train",
+    "qa_id": "Bo_luat_Hinh_su_2015__dieu_165__yes_no",
+    "chunk_id": "Bo_luat_Hinh_su_2015__dieu_165",
+    "matched_phrase": "hành vi này",
+    "question": "Tôi bị công ty cản trở thăng tiến vì là nữ, hành vi này có bị xử lý hình sự không?",
+    "short_answer": "Có"
+  },
+  {
+    "split": "train",
+    "qa_id": "Luat_Doanh_nghiep_2020__dieu_218__yes_no",
+    "chunk_id": "Luat_Doanh_nghiep_2020__dieu_218",
+    "matched_phrase": "quy định này",
+    "question": "Công ty không có vốn nhà nước có phải tuân thủ quy định này?",
+    "short_answer": "Không"
+  },
+  {
+    "split": "test",
+    "qa_id": "Bo_luat_Hinh_su_2015__dieu_285__khoan_4__fine_inquiry",
+    "chunk_id": "Bo_luat_Hinh_su_2015__dieu_285__khoan_4",
+    "matched_phrase": "tội này",
+    "question": "Mức phạt tiền bổ sung cho tội này là bao nhiêu?",
+    "short_answer": "5.000.000 đồng đến 100.000.000 đồng"
+  }
+]

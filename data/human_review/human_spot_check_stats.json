@@ -1,0 +1,84 @@
+{
+  "total_samples": 50,
+  "scored_samples": 50,
+  "counts": {
+    "PASS": 41,
+    "MINOR": 6,
+    "FAIL": 3,
+    "UNSCORED": 0
+  },
+  "strict_pass_rate_pct": 82,
+  "acceptable_pass_plus_minor_pct": 94,
+  "by_domain": {
+    "giao_thong": {
+      "PASS": 3,
+      "MINOR": 2,
+      "FAIL": 1,
+      "UNSCORED": 0
+    },
+    "hinh_su_dan_su": {
+      "PASS": 31,
+      "MINOR": 3,
+      "FAIL": 0,
+      "UNSCORED": 0
+    },
+    "kinh_te": {
+      "PASS": 6,
+      "MINOR": 1,
+      "FAIL": 1,
+      "UNSCORED": 0
+    },
+    "y_te": {
+      "PASS": 1,
+      "MINOR": 0,
+      "FAIL": 1,
+      "UNSCORED": 0
+    }
+  },
+  "by_question_type": {
+    "fine_inquiry": {
+      "PASS": 4,
+      "MINOR": 0,
+      "FAIL": 0,
+      "UNSCORED": 0
+    },
+    "statute_lookup": {
+      "PASS": 13,
+      "MINOR": 4,
+      "FAIL": 2,
+      "UNSCORED": 0
+    },
+    "yes_no": {
+      "PASS": 20,
+      "MINOR": 0,
+      "FAIL": 1,
+      "UNSCORED": 0
+    },
+    "prison_inquiry": {
+      "PASS": 4,
+      "MINOR": 2,
+      "FAIL": 0,
+      "UNSCORED": 0
+    }
+  },
+  "failed_items": [
+    {
+      "check_id": "SC_06",
+      "qa_id": "Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_18__khoan_1__yes_no",
+      "question": "Người từ đủ 14 tuổi đến dưới 16 tuổi điều khiển xe mô tô có bị phạt tiền hay không?",
+      "note": "không ghi tiền chớ không phải không phạt, ghi rõ phạt cảnh cáo thì có phạt nhưng không rõ số tiền thôi"
+    },
+    {
+      "check_id": "SC_41",
+      "qa_id": "Luat_Doanh_nghiep_2020__dieu_109__khoan_4__statute_lookup",
+      "question": "Ai chịu trách nhiệm công bố thông tin định kỳ của doanh nghiệp?",
+      "note": "Đáp án ngắn phải là con người: người đại diện theo pháp luật hoặc người được ủy quyền chớ đây không hỏi điều mà hỏi về con người."
+    },
+    {
+      "check_id": "SC_49",
+      "qa_id": "Luat_Kham_benh_chua_benh_2023__dieu_39__statute_lookup",
+      "question": "Quyền hạn của người hành nghề khám chữa bệnh gồm những gì?",
+      "note": "Đáp án ngắn hỏi về quyền hạn chớ không hỏi điều nào, chỉ trả lời điều khi trả lời đầy đủ, trả lời ngắn phải trả lời các điều đã miêu tả ở luật"
+    }
+  ]
+}

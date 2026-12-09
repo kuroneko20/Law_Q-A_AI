@@ -478,10 +478,13 @@ def call_gemini_structured(
                         QUOTA_COOLDOWN_SECONDS,
                     )
                     break
-                if any(tok in err_str for tok in ("503", "500", "timeout", "unavailable")):
+                if any(
+                    tok in err_str
+                    for tok in ("504", "503", "502", "500", "deadline_exceeded", "timeout", "unavailable", "connection")
+                ):
                     if attempt < max_retries:
                         wait_s = 2 * (attempt + 1)
-                        logger.warning("[%s] Qua tai tam thoi (%s) -> thu lai sau %ds", current_model, label, wait_s)
+                        logger.warning("[%s] Loi mang/server tam thoi (%s) -> thu lai sau %ds", current_model, label, wait_s)
                         time.sleep(wait_s)
                         continue
                     with cooldown_lock:
@@ -629,19 +632,25 @@ def run_phase_2a_triage(
                 f"Hãy thẩm định, chuẩn hóa chính tả nhẹ (giữ nguyên khẩu ngữ) và sinh đáp án cho {len(batch)} mục dưới đây:\n\n"
                 + "\n\n".join(_format_triage_block(s, kb_by_id) for s in batch)
             )
-            parsed, used_m = call_gemini_structured(
-                client,
-                model_name,
-                TRIAGE_SYSTEM_PROMPT,
-                prompt,
-                TriageBatchResponse,
-                label=f"triage_batch_{b_idx}",
-                temperature=0.15,
-                cooldown_until=cooldown_until,
-                cooldown_lock=cooldown_lock,
-                max_retries=retries,
-                logger=logger,
-            )
+            try:
+                parsed, used_m = call_gemini_structured(
+                    client,
+                    model_name,
+                    TRIAGE_SYSTEM_PROMPT,
+                    prompt,
+                    TriageBatchResponse,
+                    label=f"triage_batch_{b_idx}",
+                    temperature=0.15,
+                    cooldown_until=cooldown_until,
+                    cooldown_lock=cooldown_lock,
+                    max_retries=retries,
+                    logger=logger,
+                )
+            except Exception as exc:
+                if any(tok in str(exc).lower() for tok in ("api_key_invalid", "401", "permission_denied")):
+                    raise
+                logger.error("[Triage %d/%d] [ERR] Bo qua batch do loi API (chay lai de tu bu): %s", b_idx, len(batches), str(exc).splitlines()[0][:120])
+                return 0
             mapped = {it.item_id.strip(): it for it in parsed.items if it.item_id.strip()}
             saved = 0
             with write_lock, cache_path.open("a", encoding="utf-8", newline="\n") as out_f:
@@ -976,19 +985,25 @@ def run_phase_2b_low_overlap_expansion(
                 f"Hãy đặt 1 cặp Q&A đời thường (từ vựng khác hẳn `raw_text`, overlap < 50%) cho mỗi bản ghi trong {len(batch)} đoạn luật sau:\n\n"
                 + "\n\n".join(blocks)
             )
-            parsed, used_m = call_gemini_structured(
-                client,
-                model_name,
-                LOW_OVERLAP_SYSTEM_PROMPT,
-                prompt,
-                ExpandedBatchResponse,
-                label=f"expand_batch_{b_idx}",
-                temperature=0.35,
-                cooldown_until=cooldown_until,
-                cooldown_lock=cooldown_lock,
-                max_retries=retries,
-                logger=logger,
-            )
+            try:
+                parsed, used_m = call_gemini_structured(
+                    client,
+                    model_name,
+                    LOW_OVERLAP_SYSTEM_PROMPT,
+                    prompt,
+                    ExpandedBatchResponse,
+                    label=f"expand_batch_{b_idx}",
+                    temperature=0.35,
+                    cooldown_until=cooldown_until,
+                    cooldown_lock=cooldown_lock,
+                    max_retries=retries,
+                    logger=logger,
+                )
+            except Exception as exc:
+                if any(tok in str(exc).lower() for tok in ("api_key_invalid", "401", "permission_denied")):
+                    raise
+                logger.error("[Expand %d/%d] [ERR] Bo qua batch do loi API (chay lai de tu bu): %s", b_idx, len(batches), str(exc).splitlines()[0][:120])
+                return 0
             saved = 0
             with write_lock, raw_cache.open("a", encoding="utf-8", newline="\n") as out_f:
                 for it in parsed.items:
@@ -1252,19 +1267,25 @@ def run_phase_2c_multihop(
                 f"Hãy sinh đúng 2 cặp Q&A Đa điều luật (trích dẫn đủ cả Đoạn 1 và Đoạn 2) cho mỗi cặp trong {len(batch)} cặp sau:\n\n"
                 + "\n\n".join(blocks)
             )
-            parsed, used_m = call_gemini_structured(
-                client,
-                model_name,
-                MULTIHOP_SYSTEM_PROMPT,
-                prompt,
-                MultiHopBatchResponse,
-                label=f"multihop_batch_{b_idx}",
-                temperature=0.3,
-                cooldown_until=cooldown_until,
-                cooldown_lock=cooldown_lock,
-                max_retries=retries,
-                logger=logger,
-            )
+            try:
+                parsed, used_m = call_gemini_structured(
+                    client,
+                    model_name,
+                    MULTIHOP_SYSTEM_PROMPT,
+                    prompt,
+                    MultiHopBatchResponse,
+                    label=f"multihop_batch_{b_idx}",
+                    temperature=0.3,
+                    cooldown_until=cooldown_until,
+                    cooldown_lock=cooldown_lock,
+                    max_retries=retries,
+                    logger=logger,
+                )
+            except Exception as exc:
+                if any(tok in str(exc).lower() for tok in ("api_key_invalid", "401", "permission_denied")):
+                    raise
+                logger.error("[MultiHop %d/%d] [ERR] Bo qua batch do loi API (chay lai de tu bu): %s", b_idx, len(batches), str(exc).splitlines()[0][:120])
+                return 0
             saved = 0
             with write_lock, raw_cache.open("a", encoding="utf-8", newline="\n") as out_f:
                 for pr in parsed.pairs:
