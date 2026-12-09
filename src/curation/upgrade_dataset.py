@@ -23,10 +23,10 @@ Cơ sở học thuật tham chiếu:
 
 Ví dụ sử dụng:
     # Bước 1: Chạy kiểm định 67 câu hỏi con người trước để xem báo cáo triage:
-    python src/data/upgrade_dataset.py --phase triage
+    python src/curation/upgrade_dataset.py --phase triage
 
     # Bước 2: Chạy toàn bộ quá trình nâng cấp (tự động dùng lại cache triage đã chạy):
-    python src/data/upgrade_dataset.py --phase all --workers 2
+    python src/curation/upgrade_dataset.py --phase all --workers 2
 """
 
 from __future__ import annotations
@@ -50,12 +50,12 @@ import numpy as np
 from pydantic import BaseModel, Field
 
 try:
-    from src.retrieval.text_utils import canonical_law_name, load_jsonl
+    from src.common import canonical_law_name, load_jsonl
 except ImportError:
     import sys
 
-    sys.path.append(str(Path(__file__).resolve().parents[2]))
-    from src.retrieval.text_utils import canonical_law_name, load_jsonl
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from src.common import canonical_law_name, load_jsonl  # type: ignore[no-redef]
 
 # ---------------------------------------------------------------------------
 # Đường dẫn & Cấu hình mặc định

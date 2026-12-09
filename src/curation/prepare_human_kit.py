@@ -12,7 +12,7 @@ Chạy 100% trên CPU máy cá nhân (0 tốn API), sinh bộ file làm việc t
   5. `vague_self_ref_audit.json`     : Danh sách các mẫu còn dính từ tự quy chiếu mờ (`tội này`, `quy định này`...) để dọn ở Chặng 2.
 
 Cách chạy:
-    python src/data/prepare_human_kit.py
+    python src/curation/prepare_human_kit.py
 """
 
 from __future__ import annotations
@@ -30,12 +30,12 @@ from typing import Optional
 import numpy as np
 
 try:
-    from src.retrieval.text_utils import canonical_law_name, load_jsonl
+    from src.common import canonical_law_name, load_jsonl
 except ImportError:
     import sys
 
-    sys.path.append(str(Path(__file__).resolve().parents[2]))
-    from src.retrieval.text_utils import canonical_law_name, load_jsonl
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from src.common import canonical_law_name, load_jsonl  # type: ignore[no-redef]
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 KB_PATH = BASE_DIR / "data" / "structured" / "legal_kb.jsonl"

@@ -12,7 +12,7 @@ Phase 4.6c: Vá dứt điểm 4 lỗi hệ thống phần trả lời phát hi�
        theo chuẩn Direct Answer Alignment (ALQAC / Natural Questions / LegalBench IRAC).
 
 Cách chạy:
-    python src/data/polish_answers.py --workers 2
+    python src/curation/polish_answers.py --workers 2
 """
 
 from __future__ import annotations
@@ -31,12 +31,12 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 try:
-    from src.retrieval.text_utils import load_jsonl
+    from src.common import load_jsonl
 except ImportError:
     import sys
 
-    sys.path.append(str(Path(__file__).resolve().parents[2]))
-    from src.retrieval.text_utils import load_jsonl
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from src.common import load_jsonl  # type: ignore[no-redef]
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 ENV_FILE = BASE_DIR / ".env"

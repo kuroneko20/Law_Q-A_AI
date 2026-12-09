@@ -11,7 +11,7 @@ Tính năng Data Engineering:
 - Retry exponential backoff khi gặp rate-limit (HTTP 429 / 503).
 
 Ví dụ chạy Pilot 20 chunks:
-    python src/data/extract_schema.py --input luat_chunks/per_doc/giao_thong/Nghi_dinh_168_2024_xu_phat_giao_thong.jsonl --limit 20
+    python src/corpus/extract_schema.py --input luat_chunks/per_doc/giao_thong/Nghi_dinh_168_2024_xu_phat_giao_thong.jsonl --limit 20
 """
 
 from __future__ import annotations

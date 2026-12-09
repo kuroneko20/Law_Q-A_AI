@@ -18,13 +18,13 @@ Cơ sở học thuật tham chiếu:
 
 Ví dụ sử dụng:
   # 1. Smoke-test 15 câu single + 10 câu multi-hop (chế độ --dry-run không ghi đè dataset chính thức):
-  python src/data/humanize_dataset.py --limit-single 15 --limit-multihop 10 --dry-run
+  python src/curation/humanize_dataset.py --limit-single 15 --limit-multihop 10 --dry-run
 
   # 2. Chạy toàn tập (có checkpoint/resume tức thì trong `data/dataset/upgrade_cache/`):
-  python src/data/humanize_dataset.py --workers 2
+  python src/curation/humanize_dataset.py --workers 2
 
   # 3. Chỉ áp dụng lại từ cache đã chạy + ViLexNorm noise (0 tốn API):
-  python src/data/humanize_dataset.py --no-api
+  python src/curation/humanize_dataset.py --no-api
 """
 
 from __future__ import annotations
@@ -46,12 +46,12 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 try:
-    from src.retrieval.text_utils import load_jsonl
+    from src.common import load_jsonl
 except ImportError:
     import sys
 
-    sys.path.append(str(Path(__file__).resolve().parents[2]))
-    from src.retrieval.text_utils import load_jsonl
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from src.common import load_jsonl  # type: ignore[no-redef]
 
 # ---------------------------------------------------------------------------
 # Đường dẫn & cấu hình

@@ -19,10 +19,10 @@ Khả năng xử lý nhiều bản ghi cùng lúc (2 tầng):
   - `data/dataset/qa_stats.json`     (thống kê phân bố nhãn, độ dài câu hỏi, rò rỉ)
 
 Ví dụ chạy thử 8 bản ghi (gom 4 bản ghi / 1 lần gọi LLM):
-    python src/data/generate_qa.py --limit 8 --batch-size 4
+    python src/qa/generate_qa.py --limit 8 --batch-size 4
 
 Chạy song song 2 luồng x 4 bản ghi (= 8 bản ghi cùng lúc):
-    python src/data/generate_qa.py --batch-size 4 --workers 2
+    python src/qa/generate_qa.py --batch-size 4 --workers 2
 """
 
 from __future__ import annotations

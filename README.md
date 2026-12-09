@@ -51,11 +51,11 @@ flowchart TB
 #### Pipeline I — Xây dựng & Chuẩn hóa Bộ dữ liệu (`Dataset v2.1`)
 | Giai đoạn | Module chính | Trạng thái | Kết quả thực tế |
 | :--- | :--- | :---: | :--- |
-| **Stage 1 — Thu thập dữ liệu (ELT)** | `src/data/crawl.py` | Hoàn thành | 11 văn bản luật (2.614 Điều) sạch sang `.docx` từ nguồn mở `vbpl.vn`. |
-| **Stage 2 — Phân đoạn phân cấp** | `src/data/chunk.py` | Hoàn thành | 5.501 chunks theo cây `Phần → Chương → Mục → Điều → Khoản` kèm contextual header. |
-| **Stage 3 — Trích xuất Schema** | `src/data/extract_schema.py` | Hoàn thành | 5.501 bản ghi `legal_kb.jsonl` (mức phạt tiền, án tù, hình phạt bổ sung, từ khóa). |
-| **Stage 4 — Sinh Q&A & Phủ 100% Điều** | `generate_qa.py`, `curate_qa.py` | Hoàn thành | 6.519 mẫu cơ sở phủ **100% (`2.614/2.614`) Điều**, 0% leakage, 100% IRAC & Numeric Grounding. |
-| **Stage 5 — Chuẩn hóa Ngôn ngữ Con người & Kiểm định** | `prepare_human_kit.py`, `generate_gforms_script.py`, `upgrade_dataset.py`, `humanize_dataset.py`, `build_spot_check_ui.py`, `polish_answers.py`, `export_hf_dataset.py` | Hoàn thành | **Dataset v2.1 (6.997 mẫu)**: thu **67 câu thật từ 6 người** (Google Forms 1-Link Router), mở rộng Low-Overlap + **326 câu Multi-Hop**, **27,45% human-style** + **12% nhiễu ViLexNorm** (Per-Article Guard), chấm tay 50 mẫu (**94% Pass+Minor**) & vá 4 lỗi hệ thống phần trả lời. |
+| **Stage 1 — Thu thập dữ liệu (ELT)** | `src/corpus/crawl.py` | Hoàn thành | 11 văn bản luật (2.614 Điều) sạch sang `.docx` từ nguồn mở `vbpl.vn`. |
+| **Stage 2 — Phân đoạn phân cấp** | `src/corpus/chunk.py` | Hoàn thành | 5.501 chunks theo cây `Phần → Chương → Mục → Điều → Khoản` kèm contextual header. |
+| **Stage 3 — Trích xuất Schema** | `src/corpus/extract_schema.py` | Hoàn thành | 5.501 bản ghi `legal_kb.jsonl` (mức phạt tiền, án tù, hình phạt bổ sung, từ khóa). |
+| **Stage 4 — Sinh Q&A & Phủ 100% Điều** | `src/qa/generate_qa.py`, `src/qa/curate_qa.py` | Hoàn thành | 6.519 mẫu cơ sở phủ **100% (`2.614/2.614`) Điều**, 0% leakage, 100% IRAC & Numeric Grounding. |
+| **Stage 5 — Chuẩn hóa Ngôn ngữ Con người & Kiểm định** | `src/curation/*` (`prepare_human_kit`, `generate_gforms_script`, `upgrade_dataset`, `humanize_dataset`, `build_spot_check_ui`, `polish_answers`, `export_hf_dataset`) | Hoàn thành | **Dataset v2.1 (6.997 mẫu)**: thu **67 câu thật từ 6 người** (Google Forms 1-Link Router), mở rộng Low-Overlap + **326 câu Multi-Hop**, **27,45% human-style** + **12% nhiễu ViLexNorm** (Per-Article Guard), chấm tay 50 mẫu (**94% Pass+Minor**) & vá 4 lỗi hệ thống phần trả lời. |
 
 #### Pipeline II — Hybrid Retrieval, Huấn luyện RAFT QLoRA & Đánh giá
 | Giai đoạn | Module chính | Trạng thái | Kết quả / Mục tiêu |
@@ -142,23 +142,31 @@ project/
 │   ├── dataset_upgrade_roadmap.md       # Lộ trình nâng cấp Dataset v2.1 (Stage 5)
 │   └── human_centric_dataset_upgrade.md # Đặc tả chuẩn hóa ngôn ngữ con người (ViLexNorm) & kết quả Pha 2A
 ├── src/
-│   ├── data/                            # [PIPELINE I — DATA ENGINEERING: STAGE 1 -> 5]
+│   ├── common/                          # [SHARED] Tiện ích dùng chung (0 phụ thuộc ngược giữa 2 Pipeline)
+│   │   ├── constants.py                 # BASE_DIR, LAW_CANONICAL_NAMES (1 nguồn duy nhất), UNACCENTED_FIXES
+│   │   ├── io_utils.py                  # load_jsonl, write_jsonl (LF), load_env_file, setup_logging
+│   │   └── text_utils.py                # canonical_law_name, fix_law_names_in_text, tokenize_vietnamese_legal
+│   ├── corpus/                          # [PIPELINE I — STAGE 1 -> 3: CORPUS & KB]
 │   │   ├── crawl.py                     # Stage 1: Thu thập & làm sạch văn bản luật (.docx)
 │   │   ├── chunk.py                     # Stage 2: Regex Hierarchical Chunking (Phần->Chương->Mục->Điều->Khoản)
-│   │   ├── extract_schema.py            # Stage 3: Micro-batching Gemini Structured Outputs -> legal_kb.jsonl
+│   │   └── extract_schema.py            # Stage 3: Micro-batching Gemini Structured Outputs -> legal_kb.jsonl
+│   ├── qa/                              # [PIPELINE I — STAGE 4: BASE QA & 100% COVERAGE]
 │   │   ├── generate_qa.py               # Stage 4: Stratified Sampling, Multi-Style QA Gen & Group Split 90/10
-│   │   ├── curate_qa.py                 # Stage 4: Chuẩn hóa, Query Rewriting & phủ 100% Điều luật
+│   │   └── curate_qa.py                 # Stage 4: Chuẩn hóa, Query Rewriting & phủ 100% Điều luật
+│   ├── curation/                        # [PIPELINE I — STAGE 5: HUMAN-CENTRIC v2.1 & HF EXPORT]
 │   │   ├── prepare_human_kit.py         # Stage 5: Chia 7 gói tình huống đa lĩnh vực (ẩn raw_text) & phiếu chấm tay
 │   │   ├── generate_gforms_script.py    # Stage 5: Sinh Apps Script 1-Link Round-Robin Router (7 Google Forms)
 │   │   ├── upgrade_dataset.py           # Stage 5: ViLexNorm Triage, Low-Overlap (<55%) & Multi-Hop QA
 │   │   ├── humanize_dataset.py          # Stage 5: Paraphrase (Per-Article Guard) + ViLexNorm Noise (12% train)
 │   │   ├── build_spot_check_ui.py       # Stage 5: Sinh giao diện HTML offline chấm tay 50 mẫu
 │   │   ├── polish_answers.py            # Stage 5: Vá 4 lỗi hệ thống phần trả lời (Direct Answer Alignment)
-│   │   └── export_hf_dataset.py         # Stage 5: Đóng gói & xuất bản Hugging Face Hub (cc-by-nc-4.0)
-│   └── retrieval/                       # [PIPELINE II — HYBRID RAG & TRAINING: STAGE 6 -> 8]
-│       ├── text_utils.py                # Stage 6: Chuẩn hóa tên luật có dấu, index_text & tokenizer pháp lý
-│       ├── build_index.py               # Stage 6: Dựng Docstore + BM25 + FAISS IndexFlatIP (--from-embeddings)
-│       └── retriever.py                 # Stage 6: Hybrid Retriever (RRF k=60) & CLI nghiệm thu Recall@5
+│   │   └── export_hf_dataset.py         # Stage 5: Đóng gói v2.1 (4 splits + corpus) & đẩy Hugging Face Hub
+│   ├── retrieval/                       # [PIPELINE II — STAGE 6: HYBRID RAG]
+│   │   ├── text_utils.py                # Stage 6: build_index_text, SHA-256 checksum (re-export từ src.common)
+│   │   ├── build_index.py               # Stage 6: Dựng Docstore + BM25 + FAISS IndexFlatIP (--from-embeddings)
+│   │   └── retriever.py                 # Stage 6: Hybrid Retriever (RRF k=60) & --eval-v2-suite 4 lát cắt
+│   ├── training/                        # [PIPELINE II — STAGE 7: RAFT PACKING & QLORA] (kế tiếp)
+│   └── eval/                            # [PIPELINE II — STAGE 8: MULTI-TIER EVALUATION] (kế hoạch)
 ├── notebooks/
 │   └── encode_bge_m3_colab.ipynb        # Stage 6: Batch encode BAAI/bge-m3 trên GPU Colab Pro
 ├── luat_clean_docx/                     # 11 văn bản luật .docx đã chuẩn hóa
@@ -198,25 +206,25 @@ Copy-Item .env.example .env
 
 ```powershell
 # Stage 1–3: Thu thập -> Chunking phân cấp -> Trích xuất Schema
-python src/data/crawl.py
-python src/data/chunk.py --strategy hybrid --max-dieu-chars 1200
-python src/data/extract_schema.py --batch-size 6
+python src/corpus/crawl.py
+python src/corpus/chunk.py --strategy hybrid --max-dieu-chars 1200
+python src/corpus/extract_schema.py --batch-size 6
 
 # Stage 4: Sinh Q&A đa phong cách & phủ 100% Điều luật (2.614/2.614 Điều)
-python src/data/generate_qa.py --batch-size 4 --workers 2
-python src/data/curate_qa.py --fill-batch-size 6 --rewrite-batch-size 10 --workers 2
+python src/qa/generate_qa.py --batch-size 4 --workers 2
+python src/qa/curate_qa.py --fill-batch-size 6 --rewrite-batch-size 10 --workers 2
 
 # Stage 5: Human-in-the-Loop (7 gói Google Forms), Low-Overlap, Multi-Hop, ViLexNorm & Answer Polishing
-python src/data/prepare_human_kit.py --split-by mixed --num-packs 7
-python src/data/generate_gforms_script.py
-python src/data/upgrade_dataset.py --phase all --workers 2
-python src/data/humanize_dataset.py --workers 2
-python src/data/build_spot_check_ui.py
-python src/data/polish_answers.py --workers 2
+python src/curation/prepare_human_kit.py --split-by mixed --num-packs 7
+python src/curation/generate_gforms_script.py
+python src/curation/upgrade_dataset.py --phase all --workers 2
+python src/curation/humanize_dataset.py --workers 2
+python src/curation/build_spot_check_ui.py
+python src/curation/polish_answers.py --workers 2
 
-# Đóng gói & (tùy chọn) xuất bản lên Hugging Face Hub
-python src/data/export_hf_dataset.py
-python src/data/export_hf_dataset.py --push
+# Đóng gói chuẩn v2.1 & (tùy chọn) xuất bản lên Hugging Face Hub
+python src/curation/export_hf_dataset.py
+python src/curation/export_hf_dataset.py --push
 ```
 
 ### 6.3. Chạy Pipeline II — Hybrid Retrieval & Huấn luyện (Stage 6 → 8)

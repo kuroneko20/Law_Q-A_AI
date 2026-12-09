@@ -20,27 +20,55 @@
 
 Cách dùng:
   # 1. Chỉ đóng gói và kiểm định cục bộ tại `data/hf_export/` (mặc định, không upload):
-  python src/data/export_hf_dataset.py
+  python src/curation/export_hf_dataset.py
 
   # 2. Đẩy lên Hugging Face Hub (đọc `HF_TOKEN`, `HF_DATASET_REPO`, `HF_AUTHOR_NAME`, `HF_AUTHOR_ROLE` từ `.env`):
-  python src/data/export_hf_dataset.py --push
+  python src/curation/export_hf_dataset.py --push
 """
 
 from __future__ import annotations
 
 import argparse
 from collections import Counter
-import json
 import logging
 import os
 from pathlib import Path
 import re
+import sys
 from typing import Optional
 
-BASE_DIR = Path(__file__).resolve().parents[2]
-ENV_FILE = BASE_DIR / ".env"
-KB_PATH = BASE_DIR / "data" / "structured" / "legal_kb.jsonl"
-DATASET_DIR = BASE_DIR / "data" / "dataset"
+try:
+    from src.common import (
+        BASE_DIR,
+        DATASET_DIR,
+        ENV_FILE,
+        KB_PATH,
+        canonical_law_name,
+        fix_law_names_in_text,
+        load_env_file,
+        load_json_optional,
+        load_jsonl,
+        setup_logging as _common_setup_logging,
+        write_jsonl as write_jsonl_unix,
+    )
+except ImportError:
+    _ROOT = str(Path(__file__).resolve().parents[2])
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
+    from src.common import (  # type: ignore[no-redef]
+        BASE_DIR,
+        DATASET_DIR,
+        ENV_FILE,
+        KB_PATH,
+        canonical_law_name,
+        fix_law_names_in_text,
+        load_env_file,
+        load_json_optional,
+        load_jsonl,
+        setup_logging as _common_setup_logging,
+        write_jsonl as write_jsonl_unix,
+    )
+
 SPOT_CHECK_STATS_PATH = BASE_DIR / "data" / "human_review" / "human_spot_check_stats.json"
 EVAL_REPORT_V2_PATH = BASE_DIR / "data" / "index" / "retrieval_eval_report_v2.json"
 EVAL_REPORT_V1_PATH = BASE_DIR / "data" / "index" / "retrieval_eval_report.json"
@@ -48,37 +76,6 @@ DEFAULT_OUT_DIR = BASE_DIR / "data" / "hf_export"
 
 LICENSE_ID = "cc-by-nc-4.0"
 DATASET_VERSION = "v2.1"
-
-# Bảng chuẩn hóa tên tiếng Việt có dấu cho 11 văn bản quy phạm pháp luật
-LAW_CANONICAL_NAMES: dict[str, str] = {
-    "91/2015/QH13": "Bộ luật Dân sự 2015 (91/2015/QH13)",
-    "100/2015/QH13": "Bộ luật Hình sự 2015 (100/2015/QH13)",
-    "101/2015/QH13": "Bộ luật Tố tụng hình sự 2015 (101/2015/QH13)",
-    "36/2024/QH15": "Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15)",
-    "35/2024/QH15": "Luật Đường bộ 2024 (35/2024/QH15)",
-    "168/2024/NĐ-CP": "Nghị định 168/2024/NĐ-CP",
-    "59/2020/QH14": "Luật Doanh nghiệp 2020 (59/2020/QH14)",
-    "36/2005/QH11": "Luật Thương mại 2005 (36/2005/QH11)",
-    "143/2025/QH15": "Luật Đầu tư 2025 (143/2025/QH15)",
-    "15/2023/QH15": "Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15)",
-    "114/2025/QH15": "Luật Phòng bệnh 2025 (114/2025/QH15)",
-}
-
-UNACCENTED_FIXES: tuple[tuple[str, str], ...] = (
-    ("Luat Trat tu ATDialog...", "Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15)."),
-    ("Nghi dinh 168 2024 xu phat giao thong (168/2024/NĐ-CP)", "Nghị định 168/2024/NĐ-CP"),
-    ("Nghi dinh 168 2024 xu phat giao thong", "Nghị định 168/2024/NĐ-CP"),
-    ("Bo luat To tung hinh su 2015", "Bộ luật Tố tụng hình sự 2015"),
-    ("Bo luat Hinh su 2015", "Bộ luật Hình sự 2015"),
-    ("Bo luat Dan su 2015", "Bộ luật Dân sự 2015"),
-    ("Luat Trat tu ATGT duong bo 2024", "Luật Trật tự, an toàn giao thông đường bộ 2024"),
-    ("Luat Kham benh chua benh 2023", "Luật Khám bệnh, chữa bệnh 2023"),
-    ("Luat Doanh nghiep 2020", "Luật Doanh nghiệp 2020"),
-    ("Luat Thuong mai 2005", "Luật Thương mại 2005"),
-    ("Luat Duong bo 2024", "Luật Đường bộ 2024"),
-    ("Luat Dau tu 2025", "Luật Đầu tư 2025"),
-    ("Luat Phong benh 2025", "Luật Phòng bệnh 2025"),
-)
 
 CORPUS_COLUMNS: tuple[str, ...] = (
     "chunk_id",
@@ -135,76 +132,7 @@ QA_SPLIT_FILES: tuple[tuple[str, str], ...] = (
 
 
 def setup_logging(verbose: bool = False) -> logging.Logger:
-    logging.basicConfig(
-        level=logging.DEBUG if verbose else logging.INFO,
-        format="%(asctime)s | %(levelname)-7s | %(message)s",
-        datefmt="%H:%M:%S",
-    )
-    return logging.getLogger("export_hf_dataset")
-
-
-def load_env_file(env_path: Path) -> None:
-    if not env_path.exists():
-        return
-    try:
-        from dotenv import load_dotenv
-
-        load_dotenv(env_path)
-        return
-    except ImportError:
-        pass
-
-    for line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, val = line.split("=", 1)
-        key, val = key.strip(), val.strip().strip('"').strip("'")
-        if key and key not in os.environ:
-            os.environ[key] = val
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    if not path.exists():
-        raise FileNotFoundError(f"Khong tim thay file: {path}")
-    rows: list[dict] = []
-    with path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                rows.append(json.loads(line))
-    return rows
-
-
-def load_json_optional(path: Path) -> Optional[dict]:
-    if not path.exists():
-        return None
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def write_jsonl_unix(rows: list[dict], path: Path) -> None:
-    """Ghi JSONL chuẩn UTF-8 với LF (`\n`) tương thích tuyệt đối với Hugging Face Hub / Linux."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-
-
-def fix_law_names_in_text(text: Optional[str]) -> Optional[str]:
-    if text is None:
-        return None
-    out = text
-    for bad, good in UNACCENTED_FIXES:
-        out = out.replace(bad, good)
-    out = out.replace("Nghị định 168/2024/NĐ-CP (168/2024/NĐ-CP)", "Nghị định 168/2024/NĐ-CP")
-    return out
-
-
-def canonical_law_name(so_hieu: str, fallback: str = "") -> str:
-    sh = (so_hieu or "").strip()
-    if sh in LAW_CANONICAL_NAMES:
-        return LAW_CANONICAL_NAMES[sh]
-    return fix_law_names_in_text(fallback) or ""
+    return _common_setup_logging("export_hf_dataset", verbose=verbose)
 
 
 def _opt_str(val) -> Optional[str]:
@@ -839,7 +767,7 @@ def main() -> int:
     else:
         logger.info(
             "De dang len Hugging Face Hub: dien `HF_TOKEN`, `HF_DATASET_REPO`, `HF_AUTHOR_NAME` vao `.env` roi chay:\n"
-            "  python src/data/export_hf_dataset.py --push"
+            "  python src/curation/export_hf_dataset.py --push"
         )
 
     return 0

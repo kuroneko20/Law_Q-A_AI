@@ -20,13 +20,13 @@ Cơ sở học thuật:
 
 Ví dụ sử dụng:
     # Chạy đầy đủ (vừa phủ 100% Điều còn thiếu, vừa viết lại câu dài, hỗ trợ chạy nhiều đợt có checkpoint)
-    python src/data/curate_qa.py --workers 2
+    python src/qa/curate_qa.py --workers 2
 
     # Ưu tiên phủ 100% các Điều còn thiếu trước (bỏ qua bước rewrite để tiết kiệm API)
-    python src/data/curate_qa.py --skip-rewrite --fill-batch-size 6 --workers 2
+    python src/qa/curate_qa.py --skip-rewrite --fill-batch-size 6 --workers 2
 
     # Chỉ chạy làm sạch & cân bằng từ dữ liệu hiện có (0 tốn API)
-    python src/data/curate_qa.py --no-api
+    python src/qa/curate_qa.py --no-api
 """
 
 from __future__ import annotations
@@ -48,6 +48,14 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
+try:
+    from src.common import LAW_CANONICAL_NAMES
+except ImportError:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from src.common import LAW_CANONICAL_NAMES  # type: ignore[no-redef]
+
 # ---------------------------------------------------------------------------
 # Đường dẫn & cấu hình
 # ---------------------------------------------------------------------------
@@ -64,21 +72,6 @@ FALLBACK_MODELS = (
     "gemini-3.5-flash-lite",
 )
 QUOTA_COOLDOWN_SECONDS = 300
-
-# Bảng chuẩn hóa tên tiếng Việt có dấu chính thức cho 11 văn bản trong dự án
-LAW_CANONICAL_NAMES: dict[str, str] = {
-    "91/2015/QH13": "Bộ luật Dân sự 2015 (91/2015/QH13)",
-    "100/2015/QH13": "Bộ luật Hình sự 2015 (100/2015/QH13)",
-    "101/2015/QH13": "Bộ luật Tố tụng hình sự 2015 (101/2015/QH13)",
-    "36/2024/QH15": "Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15)",
-    "35/2024/QH15": "Luật Đường bộ 2024 (35/2024/QH15)",
-    "168/2024/NĐ-CP": "Nghị định 168/2024/NĐ-CP",
-    "59/2020/QH14": "Luật Doanh nghiệp 2020 (59/2020/QH14)",
-    "36/2005/QH11": "Luật Thương mại 2005 (36/2005/QH11)",
-    "143/2025/QH15": "Luật Đầu tư 2025 (143/2025/QH15)",
-    "15/2023/QH15": "Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15)",
-    "114/2025/QH15": "Luật Phòng bệnh 2025 (114/2025/QH15)",
-}
 
 # Các cụm không dấu cần thay thế sạch trong answer / short_answer / question
 UNACCENTED_REPLACEMENTS: tuple[tuple[str, str], ...] = (

@@ -9,7 +9,7 @@ Khi dán `create_google_forms.gs` vào https://script.new và chạy hàm `creat
 - Kèm sẵn hàm `exportAllResponsesToCsv()` để xuất toàn bộ câu trả lời về 1 file CSV chuẩn cho Chặng 2.
 
 Cách chạy:
-    python src/data/generate_gforms_script.py
+    python src/curation/generate_gforms_script.py
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ def load_packs(packs_dir: Path) -> list[dict]:
     if not csv_files:
         raise FileNotFoundError(
             f"Khong tim thay file `pack_*.csv` trong {packs_dir}. "
-            "Hay chay `python src/data/prepare_human_kit.py` truoc."
+            "Hay chay `python src/curation/prepare_human_kit.py` truoc."
         )
 
     packs: list[dict] = []

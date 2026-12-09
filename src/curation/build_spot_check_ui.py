@@ -8,7 +8,7 @@ Mở trực tiếp `data/human_review/spot_check_50_viewer.html` bằng Chrome /
 - 1 nút xuất `spot_check_50_scored.csv` (UTF-8 BOM) và `human_spot_check_stats.json`.
 
 Cách chạy:
-    python src/data/build_spot_check_ui.py
+    python src/curation/build_spot_check_ui.py
 """
 
 from __future__ import annotations
