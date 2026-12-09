@@ -1,7 +1,7 @@
 """
 Chặng 1 (Phase 4.6): Chuẩn bị Gói Dữ liệu Đọc & Chấm tay cho Tác giả (Human-in-the-Loop Kit).
 
-Tham chiếu thiết kế: `docs/dataset_upgrade_roadmap.md`
+Tham chiếu thiết kế: `docs/stage5_human_centric_dataset_v2.md`
 Chạy 100% trên CPU máy cá nhân (0 tốn API), sinh bộ file làm việc tại `data/human_review/`:
   1. `reading_guide_for_queries.md`  : Tài liệu đọc tóm tắt 60 tình huống (40 đơn + 20 cặp đa điều luật),
                                        CỐ TÌNH ẨN `raw_text` hàn lâm để tác giả đặt câu hỏi tự nhiên (low lexical overlap).

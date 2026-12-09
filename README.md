@@ -139,8 +139,7 @@ project/
 │   ├── qa_prompt_spec.md                # Đặc tả Prompt, Taxonomy & Schema Q&A (Stage 4)
 │   ├── qa_data_generation_guide.md      # Quy trình sinh, hậu kiểm & chia tập Q&A (Stage 4)
 │   ├── phase4_qa_evaluation_report.md   # Báo cáo kiểm định Stage 4
-│   ├── dataset_upgrade_roadmap.md       # Lộ trình nâng cấp Dataset v2.1 (Stage 5)
-│   └── human_centric_dataset_upgrade.md # Đặc tả chuẩn hóa ngôn ngữ con người (ViLexNorm) & kết quả Pha 2A
+│   └── stage5_human_centric_dataset_v2.md # Báo cáo tổng hợp Stage 5 (Human-in-the-Loop, Spot-Check, Answer Polishing & v2.1)
 ├── src/
 │   ├── common/                          # [SHARED] Tiện ích dùng chung (0 phụ thuộc ngược giữa 2 Pipeline)
 │   │   ├── constants.py                 # BASE_DIR, LAW_CANONICAL_NAMES (1 nguồn duy nhất), UNACCENTED_FIXES
@@ -242,8 +241,7 @@ python src/retrieval/retriever.py --eval-v2-suite
 * [Đặc tả Prompt & Schema Q&A (`docs/qa_prompt_spec.md`)](./docs/qa_prompt_spec.md)
 * [Quy trình Tạo & Kiểm định Dữ liệu Q&A (`docs/qa_data_generation_guide.md`)](./docs/qa_data_generation_guide.md)
 * [Báo cáo Kiểm định Stage 4 (`docs/phase4_qa_evaluation_report.md`)](./docs/phase4_qa_evaluation_report.md)
-* [Lộ trình Nâng cấp Dataset v2.1 (`docs/dataset_upgrade_roadmap.md`)](./docs/dataset_upgrade_roadmap.md)
-* [Chuẩn hóa Dataset theo Ngôn ngữ Con người — Stage 5 (`docs/human_centric_dataset_upgrade.md`)](./docs/human_centric_dataset_upgrade.md)
+* [Báo cáo Tổng hợp Stage 5 — Chuẩn hóa Dataset v2.1 & Đánh giá Câu trả lời (`docs/stage5_human_centric_dataset_v2.md`)](./docs/stage5_human_centric_dataset_v2.md)
 
 ---
 
