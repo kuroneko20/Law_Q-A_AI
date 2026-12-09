@@ -3,7 +3,7 @@
 [![Architecture](https://img.shields.io/badge/Architecture-2%20Pipelines%20%7C%20Data%20Engineering%20%2B%20RAG%20%26%20RAFT%20QLoRA-blue)](#2-kiến-trúc-2-pipeline-end-to-end)
 [![Legal Corpus](https://img.shields.io/badge/Corpus-11%20Văn%20bản%20%7C%202.614%20Điều%20%7C%205.501%20Chunks-brightgreen)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
 [![QA Dataset v2.1](https://img.shields.io/badge/Dataset%20v2.1-6.997%20Samples%20%7C%20100%25%20Điều%20%7C%20Human--in--the--Loop-orange)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
-[![Hybrid Retrieval](https://img.shields.io/badge/Hybrid%20RRF-Chunk%20R%405%2096.73%25%20%7C%20Article%20R%405%2097.32%25-success)](#43-kết-quả-nghiệm-thu-stage-6--hybrid-retrieval)
+[![Hybrid Retrieval](https://img.shields.io/badge/Hybrid%20RRF%20v2.1-Chunk%20R%405%2095.92%25%20%7C%20Real%2084.62%25%20%7C%20Art%20R%405%2096.65%25-success)](#43-kết-quả-nghiệm-thu-stage-6--hybrid-retrieval-dataset-v21)
 
 > **Tóm tắt:** Dự án xây dựng hoàn chỉnh **2 Pipeline độc lập, tái lập 100%** cho hệ thống **Trợ lý Pháp lý AI Việt Nam** trên **máy cá nhân (CPU)** kết hợp **Google Colab Pro (GPU T4 / L4 / A100)**:
 > - **Pipeline I — Data Engineering & Human-Centric Dataset Creation (Stage 1 → 5):** Thu thập, phân đoạn cấu trúc pháp lý, trích xuất schema, sinh Q&A phủ 100% Điều luật, và chuẩn hóa theo ngôn ngữ con người (Human-in-the-Loop, Low-Overlap, Multi-Hop, ViLexNorm, Human Spot-Check & Answer Polishing).
@@ -36,7 +36,7 @@ flowchart TB
 
     subgraph P2["PIPELINE II: HYBRID RAG, RAFT QLORA TRAINING & EVALUATION"]
         direction LR
-        S6["Stage 6: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 96.73%)"] --> S7["Stage 7: RAFT Packing & QLoRA<br/>Qwen2.5-7B-Instruct (Colab Pro)<br/>(Kế tiếp)"]
+        S6["Stage 6: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 95.92% v2.1)"] --> S7["Stage 7: RAFT Packing & QLoRA<br/>Qwen2.5-7B-Instruct (Colab Pro)<br/>(Kế tiếp)"]
         S7 --> S8["Stage 8: Multi-Tier Eval & App<br/>evaluate.py + Gradio Web App<br/>(Kế hoạch)"]
         S6 --> S8
     end
@@ -60,7 +60,7 @@ flowchart TB
 #### Pipeline II — Hybrid Retrieval, Huấn luyện RAFT QLoRA & Đánh giá
 | Giai đoạn | Module chính | Trạng thái | Kết quả / Mục tiêu |
 | :--- | :--- | :---: | :--- |
-| **Stage 6 — Truy xuất lai (Hybrid RAG)** | `src/retrieval/*`, `notebooks/encode_bge_m3_colab.ipynb` | Hoàn thành | `BAAI/bge-m3` (`FAISS IndexFlatIP`) + `BM25Okapi` + `RRF (k=60)` đạt **Chunk R@5 = 96,73%**, **Article R@5 = 97,32%** (PASS cổng ≥ 85%). |
+| **Stage 6 — Truy xuất lai (Hybrid RAG)** | `src/retrieval/*`, `notebooks/encode_bge_m3_colab.ipynb` | Hoàn thành | `BAAI/bge-m3` (`FAISS IndexFlatIP`) + `BM25Okapi` + `RRF (k=60)` trên v2.1 đạt **`test` Chunk R@5 = 95,92% / Art R@5 = 96,65%** (PASS ≥ 85%), **`test_real_queries` Any@5 = 84,62% / Art@5 = 88,46%**, **`test_multihop` Dense Full-Ev@5 = 46,34%**. |
 | **Stage 7 — Đóng gói RAFT & Fine-tuning QLoRA** | `src/training/`, `notebooks/train_qwen_colab.ipynb` | Kế tiếp | Đóng gói `train_raft.jsonl` (Oracle + 4 Hard Negatives + 10–15% Abstention) & train `Qwen2.5-7B-Instruct` 4-bit (`r=16, alpha=32`, Colab Pro). |
 | **Stage 8 — Đánh giá Đa tầng & Demo Web** | `src/eval/evaluate.py`, `app.py` | Kế hoạch | Chấm tách bạch Retrieval + Generation trên 3 tập test + Abstention & chạy giao diện Gradio 2 cột kèm bảng Metadata. |
 
@@ -104,19 +104,29 @@ Phân loại chế tài trong `legal_kb.jsonl`: **670** chunks có khung án tù
 | **Per-Article Balanced Guard (`train` 2.354 Điều)** | **100%** (`2.354/2.354`) Điều đều giữ song song $\ge 1$ câu sạch chuẩn thuật ngữ luật |
 | **Thẩm định tay độc lập (`spot_check_50_scored.csv`)** | **94,0% Pass+Minor** (`41 PASS`, `6 MINOR`, `3 FAIL` → đã vá 4 lỗi hệ thống trên toàn bộ 6.997 mẫu) |
 
-### 4.3. Kết quả nghiệm thu Stage 6 — Hybrid Retrieval
+### 4.3. Kết quả nghiệm thu Stage 6 — Hybrid Retrieval (Dataset v2.1)
 
-#### (a) So sánh 3 kiến trúc trên 672 mẫu benchmark sạch (`test.jsonl` v1.0 — Gate ≥ 85%)
-| Phương pháp | Chunk R@1 | Chunk R@3 | **Chunk R@5 (Gate ≥ 85%)** | Chunk R@10 | Chunk MRR@5 | Article R@5 | Latency (CPU) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `BM25-only` (`BM25Okapi`) | 71,88% | 89,58% | **93,90%** | 96,73% | 0.8101 | 95,83% | 18,96 ms |
-| `Dense-only` (`BAAI/bge-m3` FAISS) | 73,21% | 90,62% | **94,79%** | 97,62% | 0.8230 | 95,98% | 1,54 ms |
-| **`Hybrid RRF (k=60)`** | **76,93%** | **93,15%** | **96,73%** | **98,21%** | **0.8531** | **97,32%** | 20,53 ms |
+Đánh giá đầy đủ cả 3 phương pháp (`BM25Okapi`, `Dense BAAI/bge-m3`, `Hybrid RRF k=60`) trên toàn bộ **4 lát cắt kiểm thử của Dataset v2.1** (`data/index/retrieval_eval_report_v2.json`):
 
-#### (b) Kiểm chứng độ khó thực tế của 3 tập test v2.1 (Baseline `BM25-only`)
-* `test.jsonl` (v2.1, `n=687`): `Any-Hit@5 = 91,56%`
-* `test_real_queries.jsonl` (câu hỏi thật từ 6 cộng tác viên, `n=26`, `mean_overlap = 52,55%`): **`Any-Hit@5 = 69,23%`** · **`Full-Evidence@5 = 61,54%`** *(khớp phân phối độ khó ngoài đời thực của Zalo Legal Retrieval ~65–75%)*
-* `test_multihop.jsonl` (câu hỏi đa điều luật, `n=41`): `Any-Hit@5 = 80,49%` · **`Full-Evidence@5 = 21,95%`** *(thử thách thực chất cho truy xuất đa bằng chứng)*
+| Lát cắt đánh giá (Dataset v2.1) | Phương pháp | Chunk R@1 | Any-Hit@5 | Full-Ev@5 | Ev-Recall@5 | Full-Ev@10 | MRR@5 | Article R@5 | Latency (CPU) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`test`** *(n=687, Gate ≥ 85%)* | `BM25-only` | 67,83% | 91,56% | 91,56% | 91,56% | 95,20% | 0.7750 | 93,60% | 16,45 ms |
+| | `Dense` (`BAAI/bge-m3`) | 71,47% | 94,03% | 94,03% | 94,03% | 97,09% | 0.8096 | 95,20% | 1,39 ms |
+| | **`Hybrid RRF (k=60)`** | **74,38%** | **95,92%** | **95,92%** | **95,92%** | **98,11%** | **0.8337** | **96,65%** | 17,11 ms |
+| **`test_real_queries`** *(n=26, bản sạch)* | `BM25-only` | 26,92% | 69,23% | 61,54% | 65,38% | 76,92% | 0.4404 | 76,92% | 18,40 ms |
+| | `Dense` (`BAAI/bge-m3`) | **53,85%** | 80,77% | **76,92%** | 78,85% | 84,62% | **0.6603** | **88,46%** | 1,40 ms |
+| | **`Hybrid RRF (k=60)`** | 50,00% | **84,62%** | **76,92%** | **80,77%** | **88,46%** | 0.6218 | **88,46%** | 21,84 ms |
+| **`test_real_queries`** *(n=26, `question_raw` có typo)* | `BM25-only` | 26,92% | 69,23% | 61,54% | 65,38% | 76,92% | 0.4404 | 76,92% | 18,66 ms |
+| | `Dense` (`BAAI/bge-m3`) | **57,69%** | 80,77% | **76,92%** | 78,85% | 84,62% | **0.6795** | **88,46%** | 1,40 ms |
+| | **`Hybrid RRF (k=60)`** | 53,85% | **84,62%** | **76,92%** | **80,77%** | **88,46%** | 0.6410 | **88,46%** | 21,60 ms |
+| **`test_multihop`** *(n=41, đa điều luật)* | `BM25-only` | 56,10% | 80,49% | 21,95% | 51,22% | 36,59% | 0.6606 | **87,80%** | 22,81 ms |
+| | **`Dense` (`BAAI/bge-m3`)** | **63,41%** | **82,93%** | **46,34%** | **64,63%** | **63,41%** | **0.7069** | 85,37% | 1,49 ms |
+| | `Hybrid RRF (k=60)` | 58,54% | **82,93%** | 36,59% | 59,76% | 58,54% | 0.6870 | **87,80%** | 30,25 ms |
+
+> **Phân tích chuyên sâu:**
+> - Trên `test` (687 mẫu), **Hybrid RRF (k=60)** vượt trội hoàn toàn cả BM25 (`+4,36%` R@5) lẫn Dense (`+1,89%` R@5), đạt **95,92%** (PASS cổng ≥ 85%; `fine_inquiry` & `formal_lookup` đạt `100%`).
+> - Trên `test_real_queries` (26 câu thật từ 6 cộng tác viên), `BAAI/bge-m3` + Hybrid RRF kéo vọt `Any-Hit@5` từ `69,23%` (BM25) lên **`84,62%` (+15,39%)** và `Article R@5 = 88,46%`, đồng thời giữ vững hiệu năng ngay cả trên bản thô có typo (`question_raw`).
+> - Trên `test_multihop` (41 câu đa điều luật), truy xuất 1 lượt bằng BM25 chỉ đạt `Full-Ev@5 = 21,95%`, trong khi Dense (`bge-m3`) đạt **`46,34%`** (`Full-Ev@10 = 63,41%`) — mở ra dư địa rõ rệt cho **Weighted RRF / Cross-Encoder Reranker / Query Decomposition** ở các cải tiến tiếp theo.
 
 ---
 
@@ -212,9 +222,9 @@ python src/data/export_hf_dataset.py --push
 ### 6.3. Chạy Pipeline II — Hybrid Retrieval & Huấn luyện (Stage 6 → 8)
 
 ```powershell
-# Stage 6: Dựng chỉ mục Hybrid Search (sau khi chạy notebooks/encode_bge_m3_colab.ipynb trên Colab Pro)
+# Stage 6: Dựng chỉ mục Hybrid Search & đánh giá trọn bộ 4 lát cắt v2.1 (sau khi chạy notebooks/encode_bge_m3_colab.ipynb trên Colab Pro)
 python src/retrieval/build_index.py --from-embeddings data/index/kb_embeddings.npy
-python src/retrieval/retriever.py --eval-test data/dataset/test.jsonl --query-embeddings data/index/test_query_embeddings.npy
+python src/retrieval/retriever.py --eval-v2-suite
 ```
 
 ---

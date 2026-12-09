@@ -35,7 +35,7 @@ flowchart TB
 
     subgraph P2["PIPELINE II: HYBRID RAG, RAFT QLORA TRAINING & EVALUATION"]
         direction LR
-        S6["Stage 6: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 96.73%)"] --> S7["Stage 7: RAFT Packing & QLoRA<br/>Qwen2.5-7B-Instruct (Colab Pro)<br/>(Kế tiếp)"]
+        S6["Stage 6: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 95.92% v2.1)"] --> S7["Stage 7: RAFT Packing & QLoRA<br/>Qwen2.5-7B-Instruct (Colab Pro)<br/>(Kế tiếp)"]
         S7 --> S8["Stage 8: Multi-Tier Eval & App<br/>evaluate.py + Gradio Web App<br/>(Kế hoạch)"]
         S6 --> S8
     end
@@ -74,19 +74,28 @@ flowchart TB
     ```text
     {law_name} | {article_number} | {action_summary} | Từ khóa: {keywords} | {raw_text}
     ```
-  * **Phân bổ hạ tầng:** Batch encode `BAAI/bge-m3` chạy trên **Colab Pro** (`notebooks/encode_bge_m3_colab.ipynb`, ~2–3 phút → xuất `kb_embeddings.npy`, `test_query_embeddings.npy`, `train_query_embeddings.npy`), sau đó dựng `faiss.index` (`--from-embeddings`), `bm25.pkl` và chạy RRF trên **máy cá nhân (CPU)**.
+  * **Phân bổ hạ tầng:** Batch encode `BAAI/bge-m3` chạy trên **Colab Pro** (`notebooks/encode_bge_m3_colab.ipynb` — chỉ mất ~30 giây khi `ENCODE_KB = False` để encode toàn bộ 5 mảng query v2.1: `train` 6.243, `test` 687, `test_real` clean & raw 26, `test_multihop` 41), sau đó dựng `faiss.index` (`--from-embeddings`), `bm25.pkl` và chạy `--eval-v2-suite` trên **máy cá nhân (CPU)**.
 * **Gộp hạng Reciprocal Rank Fusion (RRF, $k = 60$):**
   $$\text{RRF}(d) = \frac{1}{60 + \text{rank}_{\text{FAISS}}(d)} + \frac{1}{60 + \text{rank}_{\text{BM25}}(d)}$$
   Lấy Top-10 từ FAISS + Top-10 từ BM25, hợp nhất khử trùng và trả về **Top-5 điều luật liên quan nhất**.
-* **Kết quả nghiệm thu cổng kiểm định (`Chunk Recall@5 >= 85%`) — `[PASS]`:**
+* **Kết quả nghiệm thu cổng kiểm định (`Chunk Recall@5 >= 85%`) trên trọn bộ 4 lát cắt Dataset v2.1 (`retrieval_eval_report_v2.json`) — `[PASS]`:**
 
-  | Phương pháp (`test.jsonl` v1.0, `n=672`) | Chunk R@1 | Chunk R@3 | **Chunk R@5** | Chunk R@10 | Chunk MRR@5 | Article R@5 | Latency (CPU) |
-  | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-  | `BM25-only` (`BM25Okapi`) | 71,88% | 89,58% | **93,90%** | 96,73% | 0.8101 | 95,83% | 18,96 ms |
-  | `Dense-only` (`BAAI/bge-m3` FAISS) | 73,21% | 90,62% | **94,79%** | 97,62% | 0.8230 | 95,98% | 1,54 ms |
-  | **`Hybrid RRF (k=60)`** | **76,93%** | **93,15%** | **96,73%** | **98,21%** | **0.8531** | **97,32%** | 20,53 ms |
+  | Lát cắt đánh giá (v2.1) | Phương pháp | R@1 | Any-Hit@5 | Full-Ev@5 | Ev-Recall@5 | Full-Ev@10 | MRR@5 | Article R@5 | Latency |
+  | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+  | **`test`** *(n=687, Gate ≥ 85%)* | `BM25-only` | 67,83% | 91,56% | 91,56% | 91,56% | 95,20% | 0.7750 | 93,60% | 16,45 ms |
+  | | `Dense` (`bge-m3`) | 71,47% | 94,03% | 94,03% | 94,03% | 97,09% | 0.8096 | 95,20% | 1,39 ms |
+  | | **`Hybrid RRF (k=60)`** | **74,38%** | **95,92%** | **95,92%** | **95,92%** | **98,11%** | **0.8337** | **96,65%** | 17,11 ms |
+  | **`test_real_queries_clean`** *(n=26)* | `BM25-only` | 26,92% | 69,23% | 61,54% | 65,38% | 76,92% | 0.4404 | 76,92% | 18,40 ms |
+  | | `Dense` (`bge-m3`) | **53,85%** | 80,77% | **76,92%** | 78,85% | 84,62% | **0.6603** | **88,46%** | 1,40 ms |
+  | | **`Hybrid RRF (k=60)`** | 50,00% | **84,62%** | **76,92%** | **80,77%** | **88,46%** | 0.6218 | **88,46%** | 21,84 ms |
+  | **`test_real_queries_raw`** *(n=26, typo)* | `BM25-only` | 26,92% | 69,23% | 61,54% | 65,38% | 76,92% | 0.4404 | 76,92% | 18,66 ms |
+  | | `Dense` (`bge-m3`) | **57,69%** | 80,77% | **76,92%** | 78,85% | 84,62% | **0.6795** | **88,46%** | 1,40 ms |
+  | | **`Hybrid RRF (k=60)`** | 53,85% | **84,62%** | **76,92%** | **80,77%** | **88,46%** | 0.6410 | **88,46%** | 21,60 ms |
+  | **`test_multihop`** *(n=41, đa điều luật)* | `BM25-only` | 56,10% | 80,49% | 21,95% | 51,22% | 36,59% | 0.6606 | **87,80%** | 22,81 ms |
+  | | **`Dense` (`bge-m3`)** | **63,41%** | **82,93%** | **46,34%** | **64,63%** | **63,41%** | **0.7069** | 85,37% | 1,49 ms |
+  | | `Hybrid RRF (k=60)` | 58,54% | **82,93%** | 36,59% | 59,76% | 58,54% | 0.6870 | **87,80%** | 30,25 ms |
 
-  *(Kiểm chứng baseline BM25 trên 3 tập test v2.1: `test.jsonl` (687) = `91,56%`; `test_real_queries.jsonl` (26 câu thật) = `69,23%` Any-Hit / `61,54%` Full-Evidence; `test_multihop.jsonl` (41 câu đa điều luật) = `80,49%` Any-Hit / `21,95%` Full-Evidence).*
+  * **Nhận định kỹ thuật Stage 6:** Hybrid RRF 1:1 thắng tuyệt đối trên `test` (`95,92%`) và kéo mạnh `test_real_queries` từ `69,23%` (BM25) lên `84,62%` (`Article R@5 = 88,46%`). Riêng trên `test_multihop`, `Dense` vượt `Hybrid RRF 1:1` ở `Full-Ev@5` (`46,34%` vs `36,59%`) do BM25 dễ lệch về một vế của câu ghép — ghi nhận làm cơ sở tối ưu Weighted RRF / Reranker sau này. Toàn bộ `train_query_embeddings.npy` (`6.243 × 1024`, chuẩn L2 = `1.0`) đã sẵn sàng cho Stage 7.
 
 ---
 

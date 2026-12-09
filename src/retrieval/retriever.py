@@ -1,20 +1,20 @@
 """
-Giai đoạn 5: Bộ truy xuất Lai (Hybrid Retriever: FAISS Dense + BM25 Lexical + RRF k=60).
+Pipeline II — Stage 6: Bộ truy xuất Lai (Hybrid Retriever: FAISS Dense + BM25 Lexical + RRF k=60).
 
 Dùng chung xuyên suốt cho:
-- GĐ 5: Kiểm định cổng Recall@5 >= 85% trên `data/dataset/test.jsonl` (chuẩn LegalBench-RAG & ALQAC).
-- GĐ 6: Đào Hard-Negative Distractors cho đóng gói dữ liệu huấn luyện RAFT (`train_raft.jsonl`).
-- GĐ 7: Tầng truy xuất của hệ thống đánh giá (`src/eval/evaluate.py`) và Demo Web (`app.py`).
+- Stage 6: Kiểm định cổng Recall@5 >= 85% trên bộ test v2.1 (`test`, `test_real_queries`, `test_multihop`).
+- Stage 7: Đào Hard-Negative Distractors cho đóng gói dữ liệu huấn luyện RAFT (`train_raft.jsonl`).
+- Stage 8: Tầng truy xuất của hệ thống đánh giá (`src/eval/evaluate.py`) và Demo Web (`app.py`).
 
 Ví dụ sử dụng:
   # 1. Truy vấn đơn lẻ:
   python src/retrieval/retriever.py --query "Lái ô tô vượt đèn đỏ phạt bao nhiêu tiền?"
 
-  # 2. Đánh giá baseline BM25 trên test.jsonl (0 tốn GPU):
-  python src/retrieval/retriever.py --eval-test data/dataset/test.jsonl --modes bm25
+  # 2. Đánh giá trọn bộ 4 lát cắt v2.1 (chỉ BM25 trên CPU, 0 tốn GPU):
+  python src/retrieval/retriever.py --eval-v2-suite --modes bm25
 
-  # 3. Đánh giá đầy đủ cổng kiểm định Recall@5 >= 85% (dùng embeddings từ Colab Pro):
-  python src/retrieval/retriever.py --eval-test data/dataset/test.jsonl --query-embeddings data/index/test_query_embeddings.npy
+  # 3. Đánh giá đầy đủ BM25 vs Dense vs Hybrid RRF trên trọn bộ v2.1 (sau khi tải zip từ Colab Pro):
+  python src/retrieval/retriever.py --eval-v2-suite
 """
 
 from __future__ import annotations
@@ -395,27 +395,47 @@ class HybridRetriever:
         test_rows: list[dict],
         *,
         query_embeddings: Optional[np.ndarray] = None,
+        query_ids: Optional[list[str]] = None,
+        question_field: str = "question",
         modes: tuple[SearchMode, ...] = ("bm25", "dense", "hybrid"),
         candidate_k: int = 10,
         rrf_k: int = 60,
         eval_top_k: int = 10,
     ) -> dict:
         """
-        Đánh giá tách bạch tầng Retrieval trên tập test (chuẩn LegalBench-RAG & ALQAC):
-        - Chunk-level: Recall@1, Recall@3, Recall@5, Recall@10, MRR@5 (cổng kiểm định chính >= 85%).
-        - Article-level `(so_hieu, dieu_so)`: Recall@1, Recall@5, MRR@5.
-        - Phân rã Recall@5 theo `linh_vuc`, `question_type`, `query_style`.
+        Đánh giá tách bạch tầng Retrieval trên tập test v2.1 (hỗ trợ cả single-hop & multi-hop):
+        - Chunk-level:
+          * `any_hit_at_{1,3,5,10}` (đồng thời giữ alias `recall_at_{1,3,5,10}` để tương thích ngược).
+          * `full_evidence_at_{1,3,5,10}`: truy xuất đủ 100% `evidence_chunk_ids`.
+          * `evidence_recall_at_{1,3,5,10}`: tỷ lệ trung bình bằng chứng truy xuất trúng.
+          * `mrr_at_5`: Reciprocal Rank theo chunk vàng xuất hiện sớm nhất trong Top-5.
+        - Article-level `(so_hieu, dieu_so)`: `recall_at_1`, `recall_at_5`, `full_evidence_at_5`, `mrr_at_5`.
+        - Hỗ trợ `question_field="question_raw"` để đo độ bền chịu lỗi chính tả/nhầm dấu (ViLexNorm).
         """
         if not test_rows:
             raise ValueError("Tap test rong, khong the danh gia.")
 
+        queries: list[str] = [
+            str(r.get(question_field) or "").strip() or str(r.get("question") or "").strip()
+            for r in test_rows
+        ]
+
+        if query_ids is not None:
+            row_qids = [str(r.get("qa_id") or "") for r in test_rows]
+            if len(query_ids) != len(row_qids) or any(a != b for a, b in zip(query_ids, row_qids)):
+                raise ValueError(
+                    f"Thu tu/so luong qa_id trong file embeddings ({len(query_ids)}) "
+                    f"khong khop tap test ({len(row_qids)}). Hay encode lai embeddings cho ban v2.1!"
+                )
+
         needs_dense = any(m in ("dense", "hybrid") for m in modes)
         q_embs = query_embeddings
         if needs_dense and q_embs is None:
-            q_embs = self.encode_queries([r["question"] for r in test_rows])
+            q_embs = self.encode_queries(queries)
         if q_embs is not None and len(q_embs) != len(test_rows):
             raise ValueError(
-                f"So luong query_embeddings ({len(q_embs)}) khong khop so mau test ({len(test_rows)})."
+                f"So luong query_embeddings ({len(q_embs)}) khong khop so mau test ({len(test_rows)}). "
+                "Neu dang dung file .npy cua v1.0 cho test v2.1, hay chay lai encode_bge_m3_colab.ipynb!"
             )
 
         report_modes: dict[str, dict] = {}
@@ -427,23 +447,41 @@ class HybridRetriever:
 
             t0 = time.perf_counter()
             n = len(test_rows)
-            chunk_hits = {1: 0, 3: 0, 5: 0, 10: 0}
+            any_hits = {1: 0, 3: 0, 5: 0, 10: 0}
+            full_hits = {1: 0, 3: 0, 5: 0, 10: 0}
+            ev_recalls = {1: 0.0, 3: 0.0, 5: 0.0, 10: 0.0}
             chunk_mrr5 = 0.0
-            art_hits = {1: 0, 5: 0}
+
+            art_any_hits = {1: 0, 5: 0}
+            art_full_hits5 = 0
             art_mrr5 = 0.0
 
             by_domain: dict[str, list[int]] = defaultdict(list)
             by_qtype: dict[str, list[int]] = defaultdict(list)
             by_style: dict[str, list[int]] = defaultdict(list)
+            by_hop: dict[str, list[int]] = defaultdict(list)
             missed_samples: list[dict] = []
 
             for i, row in enumerate(test_rows):
-                gold_cid = str(row["chunk_id"])
-                gold_art = (str(row.get("so_hieu") or ""), str(row.get("dieu_so") or ""))
-                q_vec = q_embs[i] if q_embs is not None else None
+                raw_ev = row.get("evidence_chunk_ids")
+                if isinstance(raw_ev, list) and raw_ev:
+                    gold_cids = [str(x).strip() for x in raw_ev if str(x).strip()]
+                else:
+                    gold_cids = [str(row["chunk_id"]).strip()]
+                gold_cid_set = set(gold_cids)
 
+                gold_art_set: set[tuple[str, str]] = set()
+                for cid in gold_cids:
+                    doc_idx = self.chunk_id_to_idx.get(cid)
+                    if doc_idx is not None:
+                        doc = self.docstore[doc_idx]
+                        gold_art_set.add((str(doc.get("so_hieu") or ""), str(doc.get("dieu_so") or "")))
+                if not gold_art_set:
+                    gold_art_set.add((str(row.get("so_hieu") or ""), str(row.get("dieu_so") or "")))
+
+                q_vec = q_embs[i] if q_embs is not None else None
                 hits = self.search(
-                    row["question"],
+                    queries[i],
                     top_k=max(eval_top_k, 10),
                     candidate_k=max(candidate_k, 10),
                     rrf_k=rrf_k,
@@ -453,34 +491,52 @@ class HybridRetriever:
                 pred_cids = [h["chunk_id"] for h in hits]
                 pred_arts = [(str(h.get("so_hieu") or ""), str(h.get("dieu_so") or "")) for h in hits]
 
-                # Chunk-level metrics
-                c_rank = (pred_cids.index(gold_cid) + 1) if gold_cid in pred_cids else None
+                # Chunk-level multi-evidence metrics
                 for k_val in (1, 3, 5, 10):
-                    if c_rank is not None and c_rank <= k_val:
-                        chunk_hits[k_val] += 1
-                if c_rank is not None and c_rank <= 5:
-                    chunk_mrr5 += 1.0 / c_rank
+                    top_k_set = set(pred_cids[:k_val])
+                    inter_cnt = len(gold_cid_set & top_k_set)
+                    if inter_cnt > 0:
+                        any_hits[k_val] += 1
+                    if inter_cnt == len(gold_cid_set):
+                        full_hits[k_val] += 1
+                    ev_recalls[k_val] += inter_cnt / max(1, len(gold_cid_set))
 
-                hit5_flag = 1 if (c_rank is not None and c_rank <= 5) else 0
-                by_domain[str(row.get("linh_vuc") or "unknown")].append(hit5_flag)
-                by_qtype[str(row.get("question_type") or "unknown")].append(hit5_flag)
-                by_style[str(row.get("query_style") or "unknown")].append(hit5_flag)
+                c_ranks = [idx + 1 for idx, cid in enumerate(pred_cids[:5]) if cid in gold_cid_set]
+                if c_ranks:
+                    chunk_mrr5 += 1.0 / min(c_ranks)
+
+                any5_flag = 1 if (gold_cid_set & set(pred_cids[:5])) else 0
+                full5_flag = 1 if gold_cid_set.issubset(set(pred_cids[:5])) else 0
+
+                by_domain[str(row.get("linh_vuc") or "unknown")].append(any5_flag)
+                by_qtype[str(row.get("question_type") or "unknown")].append(any5_flag)
+                by_style[str(row.get("query_style") or "unknown")].append(any5_flag)
+                by_hop[str(row.get("hop_type") or ("multi_hop" if len(gold_cid_set) >= 2 else "single_hop"))].append(
+                    full5_flag
+                )
 
                 # Article-level metrics
-                a_rank = (pred_arts.index(gold_art) + 1) if gold_art in pred_arts else None
-                if a_rank is not None and a_rank <= 1:
-                    art_hits[1] += 1
-                if a_rank is not None and a_rank <= 5:
-                    art_hits[5] += 1
-                    art_mrr5 += 1.0 / a_rank
+                top1_arts = set(pred_arts[:1])
+                top5_arts = set(pred_arts[:5])
+                if gold_art_set & top1_arts:
+                    art_any_hits[1] += 1
+                if gold_art_set & top5_arts:
+                    art_any_hits[5] += 1
+                if gold_art_set.issubset(top5_arts):
+                    art_full_hits5 += 1
 
-                if not hit5_flag and len(missed_samples) < 15:
+                a_ranks = [idx + 1 for idx, a in enumerate(pred_arts[:5]) if a in gold_art_set]
+                if a_ranks:
+                    art_mrr5 += 1.0 / min(a_ranks)
+
+                if not full5_flag and len(missed_samples) < 15:
                     missed_samples.append(
                         {
                             "qa_id": row.get("qa_id"),
-                            "question": row.get("question"),
-                            "gold_chunk_id": gold_cid,
-                            "gold_article": f"{gold_art[0]} | Điều {gold_art[1]}",
+                            "question": queries[i],
+                            "hop_type": row.get("hop_type", "single_hop"),
+                            "gold_chunk_ids": gold_cids,
+                            "matched_in_top5": sorted(gold_cid_set & set(pred_cids[:5])),
                             "top3_pred": [
                                 f"{h['chunk_id']} (rrf={h['rrf_score']})" for h in hits[:3]
                             ],
@@ -488,21 +544,34 @@ class HybridRetriever:
                     )
 
             elapsed = time.perf_counter() - t0
-            r5_chunk = chunk_hits[5] / n
+            r5_chunk = any_hits[5] / n
             report_modes[mode] = {
                 "num_queries": n,
                 "elapsed_seconds": round(elapsed, 2),
                 "avg_latency_ms": round(elapsed * 1000.0 / n, 2),
                 "chunk_level": {
-                    "recall_at_1": round(chunk_hits[1] / n, 4),
-                    "recall_at_3": round(chunk_hits[3] / n, 4),
+                    "recall_at_1": round(any_hits[1] / n, 4),
+                    "recall_at_3": round(any_hits[3] / n, 4),
                     "recall_at_5": round(r5_chunk, 4),
-                    "recall_at_10": round(chunk_hits[10] / n, 4),
+                    "recall_at_10": round(any_hits[10] / n, 4),
+                    "any_hit_at_1": round(any_hits[1] / n, 4),
+                    "any_hit_at_3": round(any_hits[3] / n, 4),
+                    "any_hit_at_5": round(r5_chunk, 4),
+                    "any_hit_at_10": round(any_hits[10] / n, 4),
+                    "full_evidence_at_1": round(full_hits[1] / n, 4),
+                    "full_evidence_at_3": round(full_hits[3] / n, 4),
+                    "full_evidence_at_5": round(full_hits[5] / n, 4),
+                    "full_evidence_at_10": round(full_hits[10] / n, 4),
+                    "evidence_recall_at_1": round(ev_recalls[1] / n, 4),
+                    "evidence_recall_at_3": round(ev_recalls[3] / n, 4),
+                    "evidence_recall_at_5": round(ev_recalls[5] / n, 4),
+                    "evidence_recall_at_10": round(ev_recalls[10] / n, 4),
                     "mrr_at_5": round(chunk_mrr5 / n, 4),
                 },
                 "article_level": {
-                    "recall_at_1": round(art_hits[1] / n, 4),
-                    "recall_at_5": round(art_hits[5] / n, 4),
+                    "recall_at_1": round(art_any_hits[1] / n, 4),
+                    "recall_at_5": round(art_any_hits[5] / n, 4),
+                    "full_evidence_at_5": round(art_full_hits5 / n, 4),
                     "mrr_at_5": round(art_mrr5 / n, 4),
                 },
                 "pass_recall5_gate_85pct": bool(r5_chunk >= RECALL_GATE_THRESHOLD),
@@ -515,12 +584,16 @@ class HybridRetriever:
                 "chunk_recall5_by_query_style": {
                     k: round(sum(v) / len(v), 4) for k, v in sorted(by_style.items())
                 },
+                "full_evidence5_by_hop_type": {
+                    k: round(sum(v) / len(v), 4) for k, v in sorted(by_hop.items())
+                },
                 "sample_misses": missed_samples,
             }
 
         return {
             "index_dir": str(self.index_dir),
             "num_docs": self.num_docs,
+            "question_field": question_field,
             "candidate_k": candidate_k,
             "rrf_k": rrf_k,
             "recall_gate_threshold": RECALL_GATE_THRESHOLD,
@@ -528,9 +601,40 @@ class HybridRetriever:
         }
 
 
+def _find_companion_qa_ids(emb_path: Path) -> Optional[list[str]]:
+    """Tự động tìm file `*_qa_ids.json` đi kèm với file `*_query_embeddings.npy` để kiểm tra khớp thứ tự."""
+    name = emb_path.name
+    candidates: list[Path] = []
+    if name.endswith("_query_embeddings.npy"):
+        prefix = name[: -len("_query_embeddings.npy")]
+        candidates.append(emb_path.with_name(f"{prefix}_qa_ids.json"))
+    candidates.append(emb_path.with_suffix(".qa_ids.json"))
+    for c in candidates:
+        if c.exists():
+            data = json.loads(c.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return [str(x) for x in data]
+    return None
+
+
+def _print_mode_summary(title: str, report: dict) -> None:
+    print(f"\n=== {title} ===")
+    for m, metrics in report["modes"].items():
+        cl = metrics["chunk_level"]
+        al = metrics["article_level"]
+        gate = "PASS (>=85%)" if metrics["pass_recall5_gate_85pct"] else "INFO (<85%)"
+        print(
+            f"  - {m:<6} | Any@5={cl['any_hit_at_5']*100:5.2f}% | "
+            f"FullEv@5={cl['full_evidence_at_5']*100:5.2f}% | "
+            f"EvR@5={cl['evidence_recall_at_5']*100:5.2f}% | "
+            f"MRR@5={cl['mrr_at_5']:.4f} | Art@5={al['recall_at_5']*100:5.2f}% | {gate}"
+        )
+
+
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Giai doan 5: Hybrid Retriever (FAISS + BM25 + RRF)")
+    p = argparse.ArgumentParser(description="Stage 6: Hybrid Retriever (FAISS + BM25 + RRF)")
     p.add_argument("--index-dir", type=Path, default=DEFAULT_INDEX_DIR, help="Thu muc chua chi muc (mac dinh: data/index)")
+    p.add_argument("--dataset-dir", type=Path, default=BASE_DIR / "data" / "dataset", help="Thu muc chua bo dataset v2.1")
     p.add_argument("--query", default=None, help="Cau hoi don le de truy van thu nghiem")
     p.add_argument("--mode", choices=("hybrid", "dense", "bm25"), default="hybrid", help="Che do truy van don le")
     p.add_argument("--top-k", type=int, default=5, help="So ket qua tra ve (mac dinh: 5)")
@@ -538,20 +642,31 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--rrf-k", type=int, default=60, help="Hang so RRF k (mac dinh: 60)")
     p.add_argument("--linh-vuc", default=None, help="Loc theo linh vuc (giao_thong, hinh_su_dan_su, kinh_te, y_te)")
     p.add_argument("--so-hieu", default=None, help="Loc theo so hieu van ban (vd: 168/2024/NĐ-CP)")
-    p.add_argument("--eval-test", type=Path, default=None, help="Chay danh gia Recall@5/MRR@5 tren file JSONL (vd: data/dataset/test.jsonl)")
+    p.add_argument("--eval-test", type=Path, default=None, help="Chay danh gia Recall@5/MRR@5 tren 1 file JSONL")
+    p.add_argument("--question-field", default="question", help="Truong cau hoi khi danh gia (mac dinh: question; hoac question_raw)")
     p.add_argument("--query-embeddings", type=Path, default=None, help="File .npy embeddings cua tap test (tu Colab Pro)")
+    p.add_argument(
+        "--eval-v2-suite",
+        action="store_true",
+        help="Chay danh gia tron bo 4 lat cat Dataset v2.1 (test, test_real_queries clean & raw, test_multihop)",
+    )
+    p.add_argument(
+        "--allow-cpu-encode",
+        action="store_true",
+        help="Cho phep tu encode BAAI/bge-m3 tren CPU neu thieu file .npy (khuyen nghi chi dung khi thieu file nho)",
+    )
     p.add_argument(
         "--modes",
         nargs="+",
         choices=("bm25", "dense", "hybrid"),
         default=["bm25", "dense", "hybrid"],
-        help="Cac che do chay khi dung --eval-test",
+        help="Cac che do chay khi dung --eval-test hoac --eval-v2-suite",
     )
     p.add_argument(
         "--save-report",
         type=Path,
-        default=DEFAULT_INDEX_DIR / "retrieval_eval_report.json",
-        help="Duong dan luu bao cao danh gia JSON",
+        default=None,
+        help="Duong dan luu bao cao JSON (mac dinh: retrieval_eval_report_v2.json voi --eval-v2-suite)",
     )
     p.add_argument("--device", default=None, help="Thiet bi encode query (cpu | cuda)")
     p.add_argument("--verbose", action="store_true", help="Bat debug log")
@@ -563,6 +678,7 @@ def main() -> int:
     logger = setup_logging(verbose=args.verbose)
 
     index_dir = args.index_dir if args.index_dir.is_absolute() else (BASE_DIR / args.index_dir)
+    dataset_dir = args.dataset_dir if args.dataset_dir.is_absolute() else (BASE_DIR / args.dataset_dir)
     retriever = HybridRetriever(index_dir=index_dir, device=args.device, load_encoder=False)
 
     if args.query:
@@ -591,10 +707,70 @@ def main() -> int:
             print(f"    Tom tat: {h.get('action_summary', '')[:160]}")
         return 0
 
+    if args.eval_v2_suite:
+        suite_specs = (
+            ("test", "test.jsonl", "question", "test_query_embeddings.npy"),
+            ("test_real_queries_clean", "test_real_queries.jsonl", "question", "test_real_query_embeddings.npy"),
+            ("test_real_queries_raw", "test_real_queries.jsonl", "question_raw", "test_real_raw_query_embeddings.npy"),
+            ("test_multihop", "test_multihop.jsonl", "question", "test_multihop_query_embeddings.npy"),
+        )
+        needs_dense = any(m in ("dense", "hybrid") for m in args.modes)
+        suites_out: dict[str, dict] = {}
+
+        for suite_key, fname, q_field, emb_name in suite_specs:
+            rows = load_jsonl(dataset_dir / fname)
+            emb_path = index_dir / emb_name
+            q_embs = None
+            q_ids = None
+            if needs_dense:
+                if emb_path.exists():
+                    q_embs = np.load(emb_path)
+                    q_ids = _find_companion_qa_ids(emb_path)
+                elif not args.allow_cpu_encode:
+                    raise FileNotFoundError(
+                        f"Khong tim thay `{emb_path}` cho lat cat `{suite_key}`. "
+                        "Hay chay `notebooks/encode_bge_m3_colab.ipynb` tren Colab Pro roi giai nen vao `data/index/` "
+                        "(hoac truyen `--modes bm25` de test nhanh tren CPU)."
+                    )
+
+            rep = retriever.evaluate_dataset(
+                rows,
+                query_embeddings=q_embs,
+                query_ids=q_ids,
+                question_field=q_field,
+                modes=tuple(args.modes),  # type: ignore[arg-type]
+                candidate_k=args.candidate_k,
+                rrf_k=args.rrf_k,
+            )
+            suites_out[suite_key] = rep
+            _print_mode_summary(f"STAGE 6 v2.1 — {suite_key} ({len(rows)} mau, field={q_field})", rep)
+
+        unified_report = {
+            "dataset_version": "v2.1",
+            "index_dir": str(index_dir),
+            "num_docs": retriever.num_docs,
+            "candidate_k": args.candidate_k,
+            "rrf_k": args.rrf_k,
+            "modes_evaluated": list(args.modes),
+            "suites": suites_out,
+        }
+        save_path = (
+            args.save_report
+            if args.save_report is not None
+            else (index_dir / "retrieval_eval_report_v2.json")
+        )
+        if not save_path.is_absolute():
+            save_path = BASE_DIR / save_path
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        save_path.write_text(json.dumps(unified_report, ensure_ascii=False, indent=2), encoding="utf-8")
+        logger.info("Da luu bao cao Stage 6 v2.1 hop nhat tai: %s", save_path)
+        return 0
+
     if args.eval_test:
         test_path = args.eval_test if args.eval_test.is_absolute() else (BASE_DIR / args.eval_test)
         test_rows = load_jsonl(test_path)
         q_embs = None
+        q_ids = None
         if args.query_embeddings is not None:
             q_path = (
                 args.query_embeddings
@@ -602,32 +778,32 @@ def main() -> int:
                 else (BASE_DIR / args.query_embeddings)
             )
             q_embs = np.load(q_path)
+            q_ids = _find_companion_qa_ids(q_path)
 
         report = retriever.evaluate_dataset(
             test_rows,
             query_embeddings=q_embs,
+            query_ids=q_ids,
+            question_field=args.question_field,
             modes=tuple(args.modes),  # type: ignore[arg-type]
             candidate_k=args.candidate_k,
             rrf_k=args.rrf_k,
         )
-        save_path = args.save_report if args.save_report.is_absolute() else (BASE_DIR / args.save_report)
+        save_path = (
+            args.save_report
+            if args.save_report is not None
+            else (index_dir / "retrieval_eval_report.json")
+        )
+        if not save_path.is_absolute():
+            save_path = BASE_DIR / save_path
         save_path.parent.mkdir(parents=True, exist_ok=True)
         save_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-        print(f"\n=== KET QUA DANH GIA RETRIEVAL ({len(test_rows)} mau test) ===")
-        for m, metrics in report["modes"].items():
-            cl = metrics["chunk_level"]
-            al = metrics["article_level"]
-            gate = "PASS (>=85%)" if metrics["pass_recall5_gate_85pct"] else "FAIL (<85%)"
-            print(
-                f"  - {m:<6} | Chunk R@1={cl['recall_at_1']*100:5.2f}% | R@3={cl['recall_at_3']*100:5.2f}% | "
-                f"R@5={cl['recall_at_5']*100:5.2f}% | R@10={cl['recall_at_10']*100:5.2f}% | "
-                f"MRR@5={cl['mrr_at_5']:.4f} | Article R@5={al['recall_at_5']*100:5.2f}% | Gate: {gate}"
-            )
+        _print_mode_summary(f"KET QUA DANH GIA RETRIEVAL ({len(test_rows)} mau test)", report)
         logger.info("Da luu bao cao chi tiet tai: %s", save_path)
         return 0
 
-    logger.info("Hay truyen `--query` de truy van thu hoac `--eval-test` de chay danh gia.")
+    logger.info("Hay truyen `--query`, `--eval-test`, hoac `--eval-v2-suite`.")
     return 0
 
 
