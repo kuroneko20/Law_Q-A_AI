@@ -3,7 +3,7 @@
 Tài liệu này mô tả bản thiết kế kỹ thuật đầy đủ của dự án **Trợ lý Pháp lý AI Việt Nam**, được tổ chức rạch ròi thành **2 Pipeline độc lập** tối ưu cho **máy cá nhân (CPU)** kết hợp **Google Colab Pro (GPU T4 / L4 / A100)**, bám sát phương pháp luận từ các công trình nghiên cứu Legal NLP và Vietnamese Colloquial NLP đã công bố chính thức:
 
 1. **PIPELINE I — Data Engineering & Human-Centric Dataset Creation (Stage 1 → Stage 5):** `[ĐÃ HOÀN THÀNH 100%]` — Xây dựng kho tri thức pháp lý 5.501 chunks và bộ dữ liệu Q&A **v2.1** gồm **6.997 mẫu** (`train`: 6.243, `test`: 687, `test_real_queries`: 26, `test_multihop`: 41), đạt **100% độ phủ 2.614 Điều**, **0% leakage**, **100% IRAC & Numeric Grounding**, tích hợp **Human-in-the-Loop**, **Multi-Hop**, **ViLexNorm** và **Human Spot-Check (50 mẫu)**.
-2. **PIPELINE II — Hybrid RAG, RAFT QLoRA Training & Evaluation (Stage 6 → Stage 8):** `[ĐÃ XONG STAGE 6 — KẾ TIẾP STAGE 7]` — Hệ thống truy xuất lai (`BAAI/bge-m3` FAISS + `BM25` + `RRF`), đóng gói ngữ cảnh `RAFT`, tinh chỉnh `Qwen2.5-7B-Instruct` QLoRA trên Colab Pro, đánh giá tách tầng và Demo Web `Gradio`.
+2. **PIPELINE II — Hybrid RAG, RAFT QLoRA Training & Evaluation (Stage 6 → Stage 8):** `[ĐÃ XONG STAGE 6 & 7 — KẾ TIẾP STAGE 8]` — Hệ thống truy xuất lai (`BAAI/bge-m3` FAISS + `BM25` + `RRF`), đóng gói ngữ cảnh `RAFT`, tinh chỉnh `Qwen2.5-7B-Instruct` QLoRA trên Colab Pro L4 (`best eval_loss = 0.2220`), đánh giá tách tầng và Demo Web `Gradio`.
 
 ---
 
@@ -35,8 +35,8 @@ flowchart TB
 
     subgraph P2["PIPELINE II: HYBRID RAG, RAFT QLORA TRAINING & EVALUATION"]
         direction LR
-        S6["Stage 6: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 95.92% v2.1)"] --> S7["Stage 7: RAFT Packing & QLoRA<br/>Qwen2.5-7B-Instruct (Colab Pro)<br/>(Kế tiếp)"]
-        S7 --> S8["Stage 8: Multi-Tier Eval & App<br/>evaluate.py + Gradio Web App<br/>(Kế hoạch)"]
+        S6["Stage 6: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 95.92% v2.1)"] --> S7["Stage 7: RAFT Packing & QLoRA<br/>Qwen2.5-7B-Instruct (Colab L4)<br/>(ĐÃ XONG: eval_loss = 0.2220)"]
+        S7 --> S8["Stage 8: Multi-Tier Eval & App<br/>evaluate.py + Gradio Web App<br/>(Kế tiếp)"]
         S6 --> S8
     end
 
@@ -99,9 +99,9 @@ flowchart TB
 
 ---
 
-### Stage 7: Đóng gói RAFT & QLoRA Fine-tuning trên Colab Pro (`src/training/` & `notebooks/train_qwen_colab.ipynb`) — `[KẾ TIẾP]`
+### Stage 7: Đóng gói RAFT & QLoRA Fine-tuning trên Colab Pro (`src/training/` & `notebooks/train_qwen_colab.ipynb`) — `[ĐÃ HOÀN THÀNH]`
 
-> Bản thiết kế chi tiết & ngân sách token Stage 7 xem tại [`stage7_raft_qlora_plan.md`](./stage7_raft_qlora_plan.md).
+> Bản thiết kế chi tiết xem tại [`stage7_raft_qlora_plan.md`](./stage7_raft_qlora_plan.md); bảng đối chiếu thực đo & 4 ca nghiệm thu Base vs RAFT xem tại [`stage7_training_forecast_and_criteria.md`](./stage7_training_forecast_and_criteria.md).
 
 * **Môi trường:** Máy cá nhân (CPU) cho khâu đóng gói `train_raft.jsonl` (tận dụng `faiss.index` + `bm25.pkl` + `train_query_embeddings.npy`) → **Google Colab Pro (GPU T4 / L4 / A100)** cho Fine-tuning QLoRA (tự động chọn `bf16` trên L4/A100 hoặc `fp16` trên T4, lưu checkpoint định kỳ vào Google Drive, chạy smoke-test trước khi train toàn tập).
 * **Model nền:** `unsloth/Qwen2.5-7B-Instruct-bnb-4bit`.
@@ -128,11 +128,15 @@ Bạn là trợ lý pháp lý AI Việt Nam. Chỉ sử dụng thông tin trong 
   * `max_seq_length = 4096`, `load_in_4bit = True`
   * LoRA: **`r = 16`**, **`lora_alpha = 32`** ($\alpha = 2r$), `lora_dropout = 0`, `target_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]`
   * Training: `effective_batch_size = 16` (`L4: bs=2, accum=8`; `A100: bs=4, accum=4`; `T4: bs=1, accum=16`), `learning_rate = 1e-4`, `lr_scheduler_type = "cosine"`, `warmup_ratio = 0.05`, `num_train_epochs = 2`, **`train_on_responses_only`**, `bf16` (L4/A100) hoặc `fp16` (T4), `optim = "adamw_8bit"`, kèm đối chứng **Base Qwen2.5 (`disable_adapter()`) vs RAFT QLoRA**.
-* **Lưu trữ:** Đẩy LoRA Adapter (~100–160 MB) lên Hugging Face Hub hoặc Google Drive (`models/qwen2.5-7b-legal-lora/`).
+* **Kết quả nghiệm thu thực tế trên Colab Pro L4 (`bf16`, 2 epochs = 742 steps, `5 giờ 14 phút 36 giây`):**
+  * **Đóng gói RAFT (`pack_raft.py`):** `train_raft.jsonl` (**5.929** mẫu: 4.751 `oracle_single`, 230 `oracle_multihop`, 948 `abstention` = `15,99%`, 24,49% metadata dropout, `100%` phủ 2.222/2.222 Điều train, `0%` mẫu vượt 4096 tokens với `p50=1.546`, `max=3.535`) và `val_raft.jsonl` (**314** mẫu, `0%` rò rỉ Điều).
+  * **Hội tụ:** `eval_loss` giảm đơn điệu qua cả 8 mốc đánh giá từ `0.2593` (step 100) xuống **`0.2220`** (step 742); `final train_loss = 0.1746` (`gap = 0.0474 ≤ 0.15`, không overfit); `grad_norm` ổn định tuyệt đối trong `0.338 – 0.677`.
+  * **Đối chứng Cell 6 (Base vs RAFT):** RAFT khắc phục triệt để lỗi *Answer Bias* (từ chối 100% chuẩn IRAC ở Ca 3), lỗi lặp vô hạn + xen tiếng Trung Quốc ở Ca 4, và sai mức phạt Multi-Hop ở Ca 2. Ghi nhận 2 điểm cần kiểm chứng ở Stage 8: (1) thử nghiệm suy luận `bfloat16` gốc + LoRA PEFT để khắc phục lỗi vỡ token chữ số năm (`2024 → 224/2022`) xuất hiện ở cả Base & RAFT dưới 4-bit Unsloth inference; (2) đo riêng *Full-Citation* trên 41 câu Multi-Hop.
+* **Lưu trữ:** LoRA Adapter (`161,5 MB`, `models/qwen25_7b_legal_raft_lora/` — gitignored) lưu tại Google Drive & local; đồ thị hội tụ lưu tại [`docs/assets/stage7_loss_curve.png`](./assets/stage7_loss_curve.png).
 
 ---
 
-### Stage 8: Đánh giá Đa tầng & Demo Web (`src/eval/evaluate.py` & `app.py`) — `[KẾ HOẠCH]`
+### Stage 8: Đánh giá Đa tầng & Demo Web (`src/eval/evaluate.py` & `app.py`) — `[KẾ TIẾP]`
 
 #### 8.1. Đánh giá tách bạch 2 tầng trên bộ test v2.1 (chuẩn LegalBench-RAG & ALQAC)
 1. **Tầng Retrieval** (đo riêng trên cả 3 tập: `test.jsonl` 687, `test_real_queries.jsonl` 26 gồm cả `question_raw` có typo, `test_multihop.jsonl` 41):
