@@ -1,0 +1,42 @@
+[
+  {
+    "case": "1_SINGLE_HOP_ORACLE",
+    "qa_id": "Nghi_dinh_168_2024_xu_phat_giao_thong__dieu_39__khoan_1__fine_inquiry",
+    "infer_mode": "bf16",
+    "gold_answer": "**Kết luận trực tiếp:** Mức phạt tiền đối với giáo viên dạy lái xe vi phạm là từ 2.000.000 đồng đến 3.000.000 đồng.\n**Căn cứ pháp lý:** Điều 39, Khoản 1, Nghị định 168/2024/NĐ-CP.\n**Giải thích chi tiết:** Mức phạt này áp dụng cho các hành vi vi phạm quy định về đào tạo, sát hạch lái xe như không đeo phù hiệu, chở người trái quy định, hoặc không ngồi bên cạnh bảo trợ tay lái cho học viên.",
+    "base_answer": "**Kết luận:** Giáo viên dạy lái xe vi phạm sẽ bị phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.\n\n**Căn cứ pháp lý:** \n- Điều 39, Khoản 1 của Nghị định 168/2024/NĐ-CP.\n\n**Giải thích:** Theo quy định tại Điều 39, Khoản 1 của Nghị định 168/2024/NĐ-CP, giáo viên dạy lái xe sẽ bị phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng nếu thực hiện một trong các hành vi vi phạm như không đeo phù hiệu “Giáo viên dạy lái xe” khi giảng dạy, không có giáo án phù hợp, hoặc không mang theo giấy phép xe tập lái.",
+    "raft_answer": "**Kết luận trực tiếp:** Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng.\n**Căn cứ pháp lý:** Điều 39, Khoản 1, Nghị định 168/2024/NĐ-CP.\n**Giải thích chi tiết:** Mức phạt này áp dụng cho các hành vi như không đeo phù hiệu \"Giáo viên dạy lái xe\", không mang theo giấy phép xe tập lái hoặc không có giáo án phù hợp.",
+    "raft_has_cjk": false,
+    "base_has_cjk": false
+  },
+  {
+    "case": "2_MULTI_HOP_ORACLE",
+    "qa_id": "mhp_033__giao_thong__mh_1_fine_inquiry",
+    "infer_mode": "bf16",
+    "gold_answer": "**Kết luận trực tiếp:** Trung tâm sát hạch sẽ bị phạt tiền từ 10.000.000 đồng đến 20.000.000 đồng.\n**Căn cứ pháp lý:** Điều 61, Khoản 4, Luật Trật tự, an toàn giao thông đường bộ 2024 và Điều 39, Khoản 4, Nghị định 168/2024/NĐ-CP.\n**Giải thích chi tiết:** Trung tâm sát hạch có nghĩa vụ phải công khai kết quả và dữ liệu giám sát theo quy định. Nếu trung tâm không có đủ màn hình để công khai hình ảnh giám sát hoặc màn hình không hoạt động, đơn vị này sẽ bị xử phạt hành chính từ 10.000.000 đồng đến 20.000.000 đồng.",
+    "base_answer": "**Kết luận:** Trung tâm sát hạch k có màn hình công khai kết quả sẽ bị phạt 5.000.000 đồng đến 10.000.000 đồng.\n\n**Căn cứ pháp lý:** \n- Điều 39, Khoản 3, Nghị định 168/2024/NĐ-CP\n\n**Giải thích:** Theo quy định tại Điều 39, Khoản 3, Nghị định 168/2024/NĐ-CP, trung tâm sát hạch lái xe không duy trì đủ các điều kiện quy định trong Quy chuẩn kỹ thuật quốc gia về Trung tâm sát hạch lái xe cơ giới đường bộ, cụ thể là không có màn hình công khai kết quả sát hạch, sẽ bị phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng.",
+    "raft_answer": "**Kết luận trực tiếp:** Phạt tiền từ 10.000.000 đồng đến 20.000.000 đồng.\n**Căn cứ pháp lý:** Điều 39, Khoản 4, Nghị định 168/2024/NĐ-CP.\n**Giải thích chi tiết:** Hành vi \"Trung tâm sát hạch lái xe không có đủ màn hình để công khai hình ảnh giám sát phòng sát hạch lý thuyết, mô phỏng các tình huống giao thông, kết quả sát hạch lái xe theo quy định hoặc có đủ màn hình nhưng không hoạt động theo quy định trong quá trình sát hạch\" sẽ bị xử phạt theo khung tiền nêu trên.",
+    "raft_has_cjk": false,
+    "base_has_cjk": false
+  },
+  {
+    "case": "3_TRUE_ABSTENTION",
+    "qa_id": "Luat_Duong_bo_2024__dieu_9__khoan_5__yes_no",
+    "infer_mode": "bf16",
+    "gold_answer": "**Kết luận:** Hiện tại cơ sở dữ liệu pháp luật được cung cấp chưa có đủ thông tin để kết luận chính xác câu hỏi này.\n**Căn cứ pháp lý:** Không tìm thấy điều khoản quy định trực tiếp trong các tài liệu pháp luật được cung cấp.\n**Giải thích:** Các đoạn văn bản đính kèm không đề cập trực tiếp đến tình huống hoặc chế tài bạn đang hỏi. Để tránh suy diễn sai lệch mức phạt hoặc trách nhiệm pháp lý, bạn vui lòng cung cấp thêm chi tiết tình huống hoặc tra cứu văn bản pháp luật chuyên ngành tương ứng.",
+    "base_answer": "**Kết luận:** Không, đường dành cho giao thông công cộng không phải là đường chỉ phục vụ riêng cho một nhóm phương tiện cụ thể.\n\n**Căn cứ pháp lý:** \n- Điều 13, Khoản 3 của Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15) quy định: \"Trên một chiều đường có vạch kẻ phân làn đường, xe thô sơ phải đi trên làn đường bên phải trong cùng, xe cơ giới, xe máy chuyên dùng đi trên làn đường bên trái.\"\n\n**Giải thích:** Theo quy định trên, trên một chiều đường có vạch kẻ phân làn đường, xe thô sơ và xe cơ giới, xe máy chuyên dùng đều được phân bổ vào các làn đường khác nhau. Điều này chứng tỏ đường dành cho giao thông công cộng không chỉ phục vụ riêng cho một nhóm phương tiện cụ thể, mà còn phải tuân thủ các quy định về phân làn đường để đảm bảo an toàn giao thông.",
+    "raft_answer": "**Kết luận:** Hiện tại cơ sở dữ liệu pháp luật được cung cấp chưa có đủ thông tin để kết luận chính xác câu hỏi này.\n**Căn cứ pháp lý:** Không tìm thấy điều khoản quy định trực tiếp trong các tài liệu pháp luật được cung cấp.\n**Giải thích:** Các đoạn văn bản đính kèm không đề cập trực tiếp đến tình huống hoặc chế tài bạn đang hỏi. Để tránh suy diễn sai lệch mức phạt hoặc trách nhiệm pháp lý, bạn vui lòng cung cấp thêm chi tiết tình huống hoặc tra cứu văn bản pháp luật chuyên ngành tương ứng.",
+    "raft_has_cjk": false,
+    "base_has_cjk": false
+  },
+  {
+    "case": "4_ANTI_OVER_REFUSAL_POS45",
+    "qa_id": "Luat_Duong_bo_2024__dieu_72__khoan_3__fill_yes_no",
+    "infer_mode": "bf16",
+    "gold_answer": "**Kết luận:** Không.\n**Căn cứ pháp lý:** Điều 72, Luật Đường bộ 2024 (35/2024/QH15).\n**Giải thích áp dụng:** Đơn vị kinh doanh bến xe phải \"kê khai, niêm yết, công bố thông tin về giá dịch vụ xe ra, vào bến xe khách theo quy định của pháp luật về giá\".",
+    "base_answer": "**Kết luận:** Không, bến xe khách không có quyền tự ý quyết định giá dịch vụ xe ra vào bến mà phải tuân theo quy định của pháp luật về giá.\n\n**Căn cứ pháp lý:** \n- Điều 72, Khoản 3c) của Luật Đường bộ 2024 (35/2024/QH15): \"Đơn vị kinh doanh dịch vụ bến xe khách có quyền, nghĩa vụ... c) Kê khai, niêm yết, công bố thông tin về giá dịch vụ xe ra, vào bến xe khách theo quy định của pháp luật về giá.\"\n- Điều 72, Khoản 6 của Luật Đường bộ 2024 (35/2024/QH15): \"Ủy ban nhân dân cấp tỉnh căn cứ vào loại bến xe để định giá dịch vụ xe ra, vào bến xe theo quy định của pháp luật về giá.\"\n\n**Giải thích:** Theo quy định, việc định giá dịch vụ xe ra vào bến xe khách phải tuân theo quy định của pháp luật về giá và được Ủy ban nhân dân cấp tỉnh quyết định, không phải do bến xe khách tự ý quyết định.",
+    "raft_answer": "**Kết luận:** Không.\n**Căn cứ pháp lý:** Điều 72, Khoản 3, Luật Đường bộ 2024 (35/2024/QH15).\n**Giải thích áp dụng:** Đơn vị kinh doanh chỉ được \"kê khai, niêm yết, công bố thông tin về giá dịch vụ xe ra, vào bến xe khách\" theo quy định của pháp luật về giá, không được tự ý quyết định.",
+    "raft_has_cjk": false,
+    "base_has_cjk": false
+  }
+]

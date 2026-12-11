@@ -23,7 +23,8 @@ data/dataset/_processed_chunks.txt
 data/dataset/curation_cache/
 data/dataset/upgrade_cache/
 
-# Index, ban export Hugging Face & model weights lon (luu o Drive / Hugging Face)
+# Index, ban export Hugging Face, du doan eval lon & model weights (luu o Drive / Hugging Face)
 data/index/
 data/hf_export/
+data/eval/*.jsonl
 models/

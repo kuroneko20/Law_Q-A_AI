@@ -1,0 +1,66 @@
+{
+  "total_eval_samples": 810,
+  "output_file": "D:\\bt_lap_trinh\\lap trinh\\LAW_QA_AI\\data\\eval\\eval_inputs.jsonl",
+  "splits": {
+    "test": {
+      "count": 687,
+      "retrieval_status": {
+        "full_hit": 659,
+        "partial_hit": 0,
+        "miss": 28,
+        "out_of_scope": 0
+      },
+      "truncated_docs": 20,
+      "max_prompt_chars": 9412,
+      "mean_prompt_chars": 4690.7
+    },
+    "test_real_clean": {
+      "count": 26,
+      "retrieval_status": {
+        "full_hit": 20,
+        "partial_hit": 2,
+        "miss": 4,
+        "out_of_scope": 0
+      },
+      "truncated_docs": 0,
+      "max_prompt_chars": 8899,
+      "mean_prompt_chars": 4756.8
+    },
+    "test_real_raw": {
+      "count": 26,
+      "retrieval_status": {
+        "full_hit": 20,
+        "partial_hit": 2,
+        "miss": 4,
+        "out_of_scope": 0
+      },
+      "truncated_docs": 0,
+      "max_prompt_chars": 9071,
+      "mean_prompt_chars": 4862.3
+    },
+    "test_multihop": {
+      "count": 41,
+      "retrieval_status": {
+        "full_hit": 15,
+        "partial_hit": 19,
+        "miss": 7,
+        "out_of_scope": 0
+      },
+      "truncated_docs": 0,
+      "max_prompt_chars": 8899,
+      "mean_prompt_chars": 5255.9
+    },
+    "test_abstention": {
+      "count": 30,
+      "retrieval_status": {
+        "full_hit": 0,
+        "partial_hit": 0,
+        "miss": 0,
+        "out_of_scope": 30
+      },
+      "truncated_docs": 0,
+      "max_prompt_chars": 6390,
+      "mean_prompt_chars": 5095.3
+    }
+  }
+}

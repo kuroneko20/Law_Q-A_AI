@@ -5,6 +5,7 @@
 [![QA Dataset v2.1](https://img.shields.io/badge/Dataset%20v2.1-6.997%20Samples%20%7C%20100%25%20Điều%20%7C%20Human--in--the--Loop-orange)](#4-thống-kê-dữ-liệu--kiểm-định-chất-lượng)
 [![Hybrid Retrieval](https://img.shields.io/badge/Hybrid%20RRF%20v2.1-Chunk%20R%405%2095.92%25%20%7C%20Real%2084.62%25%20%7C%20Art%20R%405%2096.65%25-success)](#43-kết-quả-nghiệm-thu-stage-6--hybrid-retrieval-dataset-v21)
 [![RAFT QLoRA](https://img.shields.io/badge/RAFT%20QLoRA-Qwen2.5--7B%20%7C%20eval__loss%200.2220-blueviolet)](#44-kết-quả-nghiệm-thu-stage-7--raft-qlora-fine-tuning-qwen25-7b-instruct)
+[![Stage 8 Eval](https://img.shields.io/badge/Stage%208%20Eval-100%25%20IRAC%20%7C%20100%25%20Abstention%20%7C%20%2B15.2%25%20Numeric-brightgreen)](#45-kết-quả-đánh-giá-đa-tầng-stage-8--base-qwen25-7b-vs-raft-qlora)
 
 > **Tóm tắt:** Dự án xây dựng hoàn chỉnh **2 Pipeline độc lập, tái lập 100%** cho hệ thống **Trợ lý Pháp lý AI Việt Nam** trên **máy cá nhân (CPU)** kết hợp **Google Colab Pro (GPU T4 / L4 / A100)**:
 > - **Pipeline I — Data Engineering & Human-Centric Dataset Creation (Stage 1 → 5):** Thu thập, phân đoạn cấu trúc pháp lý, trích xuất schema, sinh Q&A phủ 100% Điều luật, và chuẩn hóa theo ngôn ngữ con người (Human-in-the-Loop, Low-Overlap, Multi-Hop, ViLexNorm, Human Spot-Check & Answer Polishing).
@@ -35,10 +36,10 @@ flowchart TB
         S4 --> S5["Stage 5: Human-Centric Upgrade<br/>Human Kit + Forms + Multi-Hop<br/>ViLexNorm + Spot-Check + Polish<br/>Dataset v2.1 (6.997 Samples)"]
     end
 
-    subgraph P2["PIPELINE II: HYBRID RAG, RAFT QLORA TRAINING & EVALUATION"]
+    subgraph P2["PIPELINE II: HYBRID RAG, RAFT QLORA TRAINING & EVALUATION (ĐÃ HOÀN THÀNH 100%)"]
         direction LR
         S6["Stage 6: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 95.92% v2.1)"] --> S7["Stage 7: RAFT Packing & QLoRA<br/>Qwen2.5-7B-Instruct (Colab L4)<br/>(ĐÃ XONG: eval_loss = 0.2220)"]
-        S7 --> S8["Stage 8: Multi-Tier Eval & App<br/>evaluate.py + Gradio Web App<br/>(Kế tiếp)"]
+        S7 --> S8["Stage 8: Multi-Tier Eval & App<br/>evaluate.py (810) + app.py Gradio<br/>(ĐÃ XONG: 100% Abstention)"]
         S6 --> S8
     end
 
@@ -63,7 +64,7 @@ flowchart TB
 | :--- | :--- | :---: | :--- |
 | **Stage 6 — Truy xuất lai (Hybrid RAG)** | `src/retrieval/*`, `notebooks/encode_bge_m3_colab.ipynb` | Hoàn thành | `BAAI/bge-m3` (`FAISS IndexFlatIP`) + `BM25Okapi` + `RRF (k=60)` trên v2.1 đạt **`test` Chunk R@5 = 95,92% / Art R@5 = 96,65%** (PASS ≥ 85%), **`test_real_queries` Any@5 = 84,62% / Art@5 = 88,46%**, **`test_multihop` Dense Full-Ev@5 = 46,34%**. |
 | **Stage 7 — Đóng gói RAFT & Fine-tuning QLoRA** | `src/training/*`, `notebooks/train_qwen_colab.ipynb` | Hoàn thành | Đóng gói `train_raft` (**5.929**) & `val_raft` (**314**, 0% leakage, 84% Oracle : 16% Abstention, `0% > 4096` tokens) & train `Qwen2.5-7B-Instruct` QLoRA (`r=16, alpha=32`, Colab L4 `bf16`, 2 epochs = 742 steps) đạt **`best eval_loss = 0.2220`**, `gap = 0.0474` (0% overfit), Adapter `161,5 MB`. |
-| **Stage 8 — Đánh giá Đa tầng & Demo Web** | `src/eval/evaluate.py`, `app.py` | Kế tiếp | Chấm tách bạch Retrieval + Generation (Base vs RAFT `bf16 + LoRA`) trên 3 tập test + Abstention & chạy giao diện Gradio 2 cột kèm bảng Metadata. |
+| **Stage 8 — Đánh giá Đa tầng & Demo Web** | `src/eval/*`, `notebooks/eval_qwen_colab.ipynb`, `app.py` | Hoàn thành | Đối chứng **Base vs RAFT (`bf16` gốc + LoRA PEFT)** trên **810 mẫu**: **`100%`** IRAC, **`0%`** Year-Glitch/CJK, **`100%`** True Abstention (`+50%` vs Base), Yes/No F1 **`89,47%`** (`+10,01%`), Numeric Factuality **`85,61%`** (`+15,16%`) & Demo Web Gradio 2 cột (`app.py`). |
 
 ---
 
@@ -143,8 +144,22 @@ Huấn luyện trên **Google Colab Pro L4 (24 GB, `bf16`)** với `unsloth/Qwen
 | **Đối chứng 4 ca Base vs RAFT (Cell 6)** | **4 / 4 vượt trội Base** về IRAC, mức phạt & Abstention | Khắc phục hoàn toàn lỗi *Answer Bias* (từ chối 100% chuẩn IRAC ở Ca 3), lỗi lặp vô hạn + xen chữ Trung Quốc của Base (Ca 4) và sai mức phạt Multi-Hop (Ca 2). |
 
 > **Ghi nhận trung thực chuyển sang Stage 8** *(chi tiết tại [`docs/stage7_training_forecast_and_criteria.md`](./docs/stage7_training_forecast_and_criteria.md))* :
-> 1. Cả Base lẫn RAFT đều xuất hiện lỗi vỡ chữ số năm (`2024 → 224 / 2022 / 2224`) ở 2/4 ca khi suy luận qua **4-bit NF4 + Unsloth fast inference** → Stage 8 sẽ kiểm chứng suy luận trên **`Qwen2.5-7B-Instruct` bản `bfloat16` gốc + LoRA PEFT** để loại bỏ sai số lượng tử hóa 4-bit.
-> 2. Ở ca Multi-Hop, model trả lời đúng mức phạt `10–20 triệu` nhưng mới trích dẫn `1/2` Điều → sẽ đo định lượng *Full-Citation* vs *Partial-Citation* trên toàn bộ 41 câu `test_multihop.jsonl` ở Stage 8.
+> 1. Cả Base lẫn RAFT đều xuất hiện lỗi vỡ chữ số năm (`2024 → 224 / 2022 / 2224`) ở 2/4 ca khi suy luận qua **4-bit NF4 + Unsloth fast inference** → **đã được xác minh & xóa sổ hoàn toàn (`0 / 810`) ở Stage 8** khi suy luận bằng **`Qwen2.5-7B-Instruct` bản `bfloat16` gốc + LoRA PEFT**.
+> 2. Ở ca Multi-Hop, model trả lời đúng mức phạt `10–20 triệu` nhưng mới trích dẫn `1/2` Điều → đã đo định lượng đầy đủ *Full-Citation* vs *Partial-Citation* trên 41 câu `test_multihop.jsonl` ở Stage 8.
+
+### 4.5. Kết quả Đánh giá Đa tầng Stage 8 — `Base Qwen2.5-7B` vs `RAFT QLoRA` (`n = 810` mẫu)
+
+Suy luận đối chứng trên **`Qwen/Qwen2.5-7B-Instruct` (`bfloat16` gốc) + PEFT LoRA** qua [`notebooks/eval_qwen_colab.ipynb`](./notebooks/eval_qwen_colab.ipynb) và chấm tự động bằng [`src/eval/evaluate.py`](./src/eval/evaluate.py) (chi tiết đầy đủ tại [`docs/stage8_evaluation_report.md`](./docs/stage8_evaluation_report.md)):
+
+| Chỉ số định lượng trọng tâm | **Base Qwen2.5-7B** | **RAFT QLoRA** | Delta (`RAFT − Base`) | Ghi chú trung thực |
+| :--- | :---: | :---: | :---: | :--- |
+| **IRAC 3-Part Compliance (`810` mẫu)** | `99,42%` *(OOS `70%`)* | **`100,00%`** | `+0,58%` | Khớp chuẩn 3 phần trên mọi lát cắt. |
+| **Clean Output & Year-Glitch (`810` mẫu)** | `99,85%` (`1` CJK) | **`100,00%` (`0` lỗi)** | `+0,15%` | Xóa sổ 100% lỗi vỡ số năm từ 4-bit Unsloth. |
+| **True Abstention (`test_abstention`, n=30)** | `50,00%` (`15/30`) | **`100,00%` (`30/30`)** | **`+50,00%`** | Không bịa đặt luật ngoài 11 bộ luật; từ chối thêm `30,23%` ca Retrieval Miss (Base `0%`). |
+| **Yes/No Macro-F1 / Acc (`test` full-hit, n=274)** | `79,46%` / `75,18%` | **`89,47%` / `86,13%`** | **`+10,01%` / `+10,95%`** | Đạt chuẩn mục tiêu ALQAC Task 2 (`test_multihop` E2E cũng tăng `+19,46%` F1). |
+| **Numeric Factuality (`test` full-hit, n=132)** | `70,45%` | **`85,61%`** | **`+15,16%`** | Vượt trội Base về độ chính xác tiền phạt & án tù. |
+| **Exact Statute+Year (`test` full-hit, n=659)** | `91,35%` | **`89,38%`** | `-1,97%` | Chênh nhẹ do `5,31%` False Refusal (trên các ca trả lời đạt `94,4%`). |
+| **False Refusal (`test` / `test_real` full-hit)** | `0,61%` / `0,00%` | `5,31%` / **`40,00%`** | `+4,70%` / `+40,00%` | **Trade-off ghi nhận rõ:** `16%` Abstention khiến model quá thận trọng trên câu khẩu ngữ ngắn (`test_real`) → định hướng tinh chỉnh xuống `8–10%` ở v2.2. |
 
 ---
 
@@ -161,7 +176,8 @@ project/
 │   ├── phase4_qa_evaluation_report.md   # Báo cáo kiểm định Stage 4
 │   ├── stage5_human_centric_dataset_v2.md # Báo cáo tổng hợp Stage 5 (Human-in-the-Loop, Spot-Check, Answer Polishing & v2.1)
 │   ├── stage7_raft_qlora_plan.md        # Kế hoạch kỹ thuật Stage 7 (RAFT Packing & QLoRA Qwen2.5-7B-Instruct)
-│   └── stage7_training_forecast_and_criteria.md # Dự báo & kết quả nghiệm thu thực đo Stage 7
+│   ├── stage7_training_forecast_and_criteria.md # Dự báo & kết quả nghiệm thu thực đo Stage 7
+│   └── stage8_evaluation_report.md      # Báo cáo đánh giá đa tầng Stage 8 (Base vs RAFT, 810 mẫu & phân tích lỗi)
 ├── src/
 │   ├── common/                          # [SHARED] Tiện ích dùng chung (0 phụ thuộc ngược giữa 2 Pipeline)
 │   │   ├── constants.py                 # BASE_DIR, LAW_CANONICAL_NAMES (1 nguồn duy nhất), UNACCENTED_FIXES
@@ -189,10 +205,14 @@ project/
 │   ├── training/                        # [PIPELINE II — STAGE 7: RAFT PACKING & QLORA]
 │   │   ├── prompt_templates.py          # Single Source of Truth cho System Prompt, Context Block & 5 mẫu Abstention IRAC
 │   │   └── pack_raft.py                 # Đóng gói train_raft (5.929) & val_raft (314) với Union-Find Group Split & Hard Negatives
-│   └── eval/                            # [PIPELINE II — STAGE 8: MULTI-TIER EVALUATION] (kế tiếp)
+│   └── eval/                            # [PIPELINE II — STAGE 8: MULTI-TIER EVALUATION]
+│       ├── prepare_eval_inputs.py       # Đóng gói 810 mẫu đánh giá (5 lát cắt) từ HybridRetriever + prompt_templates
+│       └── evaluate.py                  # Chấm tự động 6 nhóm chỉ số Base vs RAFT & xuất stage8_evaluation_report.md
 ├── notebooks/
 │   ├── encode_bge_m3_colab.ipynb        # Stage 6: Batch encode BAAI/bge-m3 trên GPU Colab Pro
-│   └── train_qwen_colab.ipynb           # Stage 7: QLoRA Fine-tuning Qwen2.5-7B-Instruct (Unsloth, Drive Checkpoint, Base vs RAFT)
+│   ├── train_qwen_colab.ipynb           # Stage 7: QLoRA Fine-tuning Qwen2.5-7B-Instruct (Unsloth, Drive Checkpoint, Base vs RAFT)
+│   └── eval_qwen_colab.ipynb            # Stage 8: Batch Inference đối chứng Base vs RAFT (BF16 gốc + PEFT LoRA)
+├── app.py                               # Stage 8: Demo Web Gradio 2 cột (hiển thị rõ 11 bộ luật, IRAC + bảng Metadata)
 ├── luat_clean_docx/                     # 11 văn bản luật .docx đã chuẩn hóa
 ├── data/
 │   ├── structured/
@@ -217,7 +237,7 @@ project/
 Yêu cầu Python 3.10+ và cấu hình API key từ [Google AI Studio](https://aistudio.google.com/apikey):
 
 ```powershell
-pip install python-docx beautifulsoup4 pandas pyarrow requests pydantic google-genai python-dotenv rank-bm25 faiss-cpu huggingface_hub
+pip install python-docx beautifulsoup4 pandas pyarrow requests pydantic google-genai python-dotenv rank-bm25 faiss-cpu huggingface_hub gradio
 ```
 
 Tạo file `.env` từ file mẫu và điền thông tin cá nhân:
@@ -260,6 +280,11 @@ python src/retrieval/retriever.py --eval-v2-suite
 
 # Stage 7: Đóng gói ngữ cảnh RAFT trên CPU -> Upload train_raft.jsonl & val_raft.jsonl lên Drive và chạy notebooks/train_qwen_colab.ipynb (Colab Pro L4/A100)
 python src/training/pack_raft.py
+
+# Stage 8: Đóng gói 810 mẫu đánh giá -> Chạy notebooks/eval_qwen_colab.ipynb trên Colab Pro -> Chấm điểm & chạy Demo Web Gradio
+python src/eval/prepare_eval_inputs.py
+python src/eval/evaluate.py
+python app.py
 ```
 
 ---
@@ -272,6 +297,7 @@ python src/training/pack_raft.py
 * [Báo cáo Tổng hợp Stage 5 — Chuẩn hóa Dataset v2.1 & Đánh giá Câu trả lời (`docs/stage5_human_centric_dataset_v2.md`)](./docs/stage5_human_centric_dataset_v2.md)
 * [Kế hoạch Kỹ thuật Stage 7 — Đóng gói RAFT & QLoRA Fine-tuning (`docs/stage7_raft_qlora_plan.md`)](./docs/stage7_raft_qlora_plan.md)
 * [Dự báo Thời gian Train & Tiêu chí Nghiệm thu Stage 7 (`docs/stage7_training_forecast_and_criteria.md`)](./docs/stage7_training_forecast_and_criteria.md)
+* [Báo cáo Đánh giá Đa tầng Stage 8 — Base vs RAFT (`docs/stage8_evaluation_report.md`)](./docs/stage8_evaluation_report.md)
 
 ---
 

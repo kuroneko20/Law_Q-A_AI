@@ -3,7 +3,7 @@
 Tài liệu này mô tả bản thiết kế kỹ thuật đầy đủ của dự án **Trợ lý Pháp lý AI Việt Nam**, được tổ chức rạch ròi thành **2 Pipeline độc lập** tối ưu cho **máy cá nhân (CPU)** kết hợp **Google Colab Pro (GPU T4 / L4 / A100)**, bám sát phương pháp luận từ các công trình nghiên cứu Legal NLP và Vietnamese Colloquial NLP đã công bố chính thức:
 
 1. **PIPELINE I — Data Engineering & Human-Centric Dataset Creation (Stage 1 → Stage 5):** `[ĐÃ HOÀN THÀNH 100%]` — Xây dựng kho tri thức pháp lý 5.501 chunks và bộ dữ liệu Q&A **v2.1** gồm **6.997 mẫu** (`train`: 6.243, `test`: 687, `test_real_queries`: 26, `test_multihop`: 41), đạt **100% độ phủ 2.614 Điều**, **0% leakage**, **100% IRAC & Numeric Grounding**, tích hợp **Human-in-the-Loop**, **Multi-Hop**, **ViLexNorm** và **Human Spot-Check (50 mẫu)**.
-2. **PIPELINE II — Hybrid RAG, RAFT QLoRA Training & Evaluation (Stage 6 → Stage 8):** `[ĐÃ XONG STAGE 6 & 7 — KẾ TIẾP STAGE 8]` — Hệ thống truy xuất lai (`BAAI/bge-m3` FAISS + `BM25` + `RRF`), đóng gói ngữ cảnh `RAFT`, tinh chỉnh `Qwen2.5-7B-Instruct` QLoRA trên Colab Pro L4 (`best eval_loss = 0.2220`), đánh giá tách tầng và Demo Web `Gradio`.
+2. **PIPELINE II — Hybrid RAG, RAFT QLoRA Training & Evaluation (Stage 6 → Stage 8):** `[ĐÃ HOÀN THÀNH 100%]` — Hệ thống truy xuất lai (`BAAI/bge-m3` FAISS + `BM25` + `RRF`), đóng gói ngữ cảnh `RAFT`, tinh chỉnh `Qwen2.5-7B-Instruct` QLoRA trên Colab Pro L4 (`best eval_loss = 0.2220`), đánh giá đối chứng `Base vs RAFT` trên 810 mẫu (`bf16` gốc + LoRA PEFT, `100%` IRAC, `100%` True Abstention, `+15,16%` Numeric Factuality) và Demo Web `Gradio` (`app.py`).
 
 ---
 
@@ -33,10 +33,10 @@ flowchart TB
         S4 --> S5["Stage 5: Human-Centric Upgrade<br/>Human Kit + Forms + Multi-Hop<br/>ViLexNorm + Spot-Check + Polish<br/>Dataset v2.1 (6.997 Samples)"]
     end
 
-    subgraph P2["PIPELINE II: HYBRID RAG, RAFT QLORA TRAINING & EVALUATION"]
+    subgraph P2["PIPELINE II: HYBRID RAG, RAFT QLORA TRAINING & EVALUATION (ĐÃ XONG 100%)"]
         direction LR
         S6["Stage 6: Hybrid Retrieval<br/>FAISS (bge-m3) + BM25 + RRF<br/>(ĐÃ XONG: R@5 = 95.92% v2.1)"] --> S7["Stage 7: RAFT Packing & QLoRA<br/>Qwen2.5-7B-Instruct (Colab L4)<br/>(ĐÃ XONG: eval_loss = 0.2220)"]
-        S7 --> S8["Stage 8: Multi-Tier Eval & App<br/>evaluate.py + Gradio Web App<br/>(Kế tiếp)"]
+        S7 --> S8["Stage 8: Multi-Tier Eval & App<br/>evaluate.py (810) + app.py Gradio<br/>(ĐÃ XONG: 100% Abstention)"]
         S6 --> S8
     end
 
@@ -136,18 +136,21 @@ Bạn là trợ lý pháp lý AI Việt Nam. Chỉ sử dụng thông tin trong 
 
 ---
 
-### Stage 8: Đánh giá Đa tầng & Demo Web (`src/eval/evaluate.py` & `app.py`) — `[KẾ TIẾP]`
+### Stage 8: Đánh giá Đa tầng & Demo Web (`src/eval/` & `app.py`) — `[ĐÃ HOÀN THÀNH]`
 
-#### 8.1. Đánh giá tách bạch 2 tầng trên bộ test v2.1 (chuẩn LegalBench-RAG & ALQAC)
-1. **Tầng Retrieval** (đo riêng trên cả 3 tập: `test.jsonl` 687, `test_real_queries.jsonl` 26 gồm cả `question_raw` có typo, `test_multihop.jsonl` 41):
-   * `Chunk Recall@5`, `Article Recall@5`, `Full-Evidence Recall@5` (cho Multi-Hop) và `MRR@5`.
-2. **Tầng Generation** (batch inference trên Colab Pro → xuất JSONL về máy cá nhân chấm điểm bằng `src/eval/evaluate.py`):
-   * **Yes/No Accuracy & Macro-F1** (so khớp `short_answer` `"Có"`/`"Không"` chuẩn ALQAC Task 2).
-   * **Citation Accuracy:** Kiểm tra trích dẫn đúng `article_number` (đủ cả 2 Điều với Multi-Hop) và `law_name`.
-   * **Numeric Factuality:** So khớp tự động con số tiền phạt (`đồng`, `triệu đồng`) và thời hạn tù (`tháng`, `năm`) với `legal_kb.jsonl` gốc.
-   * **Abstention Rate:** Kiểm tra trên 30 câu hỏi ngoài phạm vi 11 bộ luật (`abstention_template.csv`) xem model có từ chối trung thực thay vì bịa đặt không.
+> Báo cáo định lượng đầy đủ & phân tích lỗi xem tại [`stage8_evaluation_report.md`](./stage8_evaluation_report.md).
 
-#### 8.2. Giao diện Demo Web (`app.py` bằng Gradio — chạy CPU trên máy cá nhân)
-* **Cột trái:** Khung chat + bộ lọc tùy chọn theo lĩnh vực (`giao_thong`, `hinh_su_dan_su`, `kinh_te`, `y_te`).
-* **Cột phải:** Câu trả lời 3 phần chuẩn IRAC **kèm bảng Metadata trích xuất trực tiếp từ Top-5 `legal_kb.jsonl`** (Tên luật, Điều/Khoản, Mức phạt tiền, Mức phạt tù, Hình phạt bổ sung).
-* **Chế độ suy luận:** Hỗ trợ LoRA model đã train (Colab/vLLM) và chế độ fallback gọi Gemini API từ `.env` khi demo trên laptop không bật GPU Colab.
+#### 8.1. Đánh giá tách bạch 2 tầng trên 810 mẫu đóng băng (`bf16` gốc + PEFT LoRA)
+* **Đóng gói đầu vào (`src/eval/prepare_eval_inputs.py`):** Truy xuất Top-5 thực tế qua `HybridRetriever` cho 5 lát cắt (`test` 687, `test_real_clean` 26, `test_real_raw` 26, `test_multihop` 41, `test_abstention` 30 câu ngoài 11 bộ luật từ `abstention_template.csv`).
+* **Batch Inference đối chứng (`notebooks/eval_qwen_colab.ipynb`):** Nạp `Qwen/Qwen2.5-7B-Instruct` bản **`bfloat16` gốc** + gắn LoRA Adapter qua `peft.PeftModel` chuẩn, chạy toàn bộ 810 câu cho cả **RAFT QLoRA** lẫn **Base Qwen2.5 (`disable_adapter()`)**.
+* **Kết quả nghiệm thu thực tế (`src/eval/evaluate.py`):**
+  * **Xóa sạch lỗi lượng tử hóa 4-bit:** `0 / 810` Year Glitch (`0,00%`), `0 / 810` ký tự CJK/lặp vô hạn, **`100,00%`** tuân thủ 3 phần IRAC.
+  * **RAFT QLoRA vs Base trên `test` (`full_hit`, n=659):** Yes/No Macro-F1 **`89,47%`** vs `79,46%` (**`+10,01%`**), Numeric Factuality **`85,61%`** vs `70,45%` (**`+15,16%`**), Exact Statute+Year **`89,38%`** vs `91,35%`, False Refusal `5,31%`.
+  * **True Abstention (`test_abstention`, n=30):** RAFT đạt **`100,00%`** (`30/30`) vs Base **`50,00%`** (`15/30`, **`+50,00%`**); trên `43` ca Retrieval Miss, RAFT từ chối được `30,23%` trong khi Base bịa `100%`.
+  * **Điểm yếu ghi nhận trung thực (Future Work v2.2):** Trên `test_real` (`20` câu khẩu ngữ `full_hit`), RAFT bị Over-Refusal `40,00%` (`8/20`) do đánh đổi từ tỷ lệ `16%` Abstention trong tập train.
+
+#### 8.2. Giao diện Demo Web 2 cột (`app.py` bằng Gradio — chạy CPU trên máy cá nhân)
+* **Banner Phạm vi Minh bạch:** Hiển thị rõ danh sách **11 văn bản luật được hỗ trợ** (theo 4 lĩnh vực) và cảnh báo các lĩnh vực chưa phủ (Đất đai, Lao động, Hôn nhân, Thuế, BHXH...).
+* **Cột trái:** Khung đặt câu hỏi + bộ lọc lĩnh vực + 4 câu hỏi mẫu (gồm cả 1 ca ngoài phạm vi) + Accordion Cài đặt nâng cao thu gọn.
+* **Cột phải:** Câu trả lời chuẩn 3 phần IRAC (có cảnh báo khi Abstention), **bảng Metadata chế tài trích trực tiếp từ Top-5 `docstore.jsonl`**, và Accordion xem nguyên văn `raw_text` đối chiếu.
+* **3 chế độ suy luận:** `Gemini API` (`.env`, chạy ngay trên laptop CPU), `Colab / OpenAI-Compatible Endpoint` (nối tới `Qwen2.5-7B RAFT LoRA`), và `Chỉ truy xuất` (100% offline).
