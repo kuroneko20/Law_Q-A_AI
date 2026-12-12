@@ -378,10 +378,10 @@ def evaluate_numeric_factuality(
     kb_map: dict[str, dict],
 ) -> Optional[bool]:
     """
-    Đối chiếu con số tiền phạt (`fine_inquiry`) hoặc thời hạn tù (`prison_inquiry`) trong câu trả lời
-    với văn bản nguồn `legal_kb.jsonl`. Trả về `None` nếu mẫu không thuộc nhóm truy vấn số liệu.
+    Đối chiếu con số tiền phạt (`fine_inquiry`), thời hạn tù (`prison_inquiry`), hoặc cả hai (`broad_sanction_inquiry`)
+    trong câu trả lời với văn bản nguồn `legal_kb.jsonl`. Trả về `None` nếu mẫu không thuộc nhóm truy vấn số liệu.
     """
-    if question_type not in ("fine_inquiry", "prison_inquiry"):
+    if question_type not in ("fine_inquiry", "prison_inquiry", "broad_sanction_inquiry"):
         return None
     if is_abstention(pred_text):
         return False
@@ -403,19 +403,77 @@ def evaluate_numeric_factuality(
         if not src_nums:
             return None
         pred_nums = extract_money_values_vnd(pred_text)
-        if not pred_nums:
-            return False
-        # Mọi con số tiền tệ model nêu ra đều phải nằm trong văn bản nguồn
-        return pred_nums.issubset(src_nums)
+        return bool(pred_nums) and pred_nums.issubset(src_nums)
 
-    # prison_inquiry
+    if question_type == "prison_inquiry":
+        src_durs = extract_prison_durations(source_blob)
+        if not src_durs:
+            return None
+        pred_durs = extract_prison_durations(pred_text)
+        return bool(pred_durs) and pred_durs.issubset(src_durs)
+
+    # broad_sanction_inquiry: mọi số tiền & án tù model nêu phải khớp nguồn và không bỏ sót nếu nguồn có
+    src_nums = extract_money_values_vnd(source_blob)
     src_durs = extract_prison_durations(source_blob)
-    if not src_durs:
+    if not src_nums and not src_durs:
         return None
+    pred_nums = extract_money_values_vnd(pred_text)
     pred_durs = extract_prison_durations(pred_text)
-    if not pred_durs:
+    if pred_nums and not pred_nums.issubset(src_nums):
         return False
-    return pred_durs.issubset(src_durs)
+    if pred_durs and not pred_durs.issubset(src_durs):
+        return False
+    if not pred_nums and not pred_durs:
+        return False
+    return True
+
+
+ADD_PENALTY_FACETS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("tru_diem_gplx", re.compile(r"trừ\s*(?:\d+\s*)?điểm", re.IGNORECASE)),
+    ("tuoc_gplx", re.compile(r"tước\s+(?:quyền\s+sử\s+dụng\s+)?(?:giấy\s+phép|bằng\s+lái|chứng\s+chỉ)", re.IGNORECASE)),
+    ("tich_thu", re.compile(r"tịch\s+thu", re.IGNORECASE)),
+    ("cam_hanh_nghe", re.compile(r"cấm\s+(?:đảm\s+nhiệm|hành\s+nghề|làm\s+công\s+việc)", re.IGNORECASE)),
+    ("boi_thuong", re.compile(r"(?:bồi\s+thường|đền\s+bù)", re.IGNORECASE)),
+    ("khoi_phuc", re.compile(r"khôi\s+phục", re.IGNORECASE)),
+    ("thu_hoi", re.compile(r"thu\s+hồi", re.IGNORECASE)),
+    ("dinh_chi", re.compile(r"đình\s+chỉ", re.IGNORECASE)),
+    ("vo_hieu", re.compile(r"vô\s+hiệu", re.IGNORECASE)),
+    ("hoan_tra", re.compile(r"hoàn\s+trả", re.IGNORECASE)),
+    ("cai_tao_kgg", re.compile(r"cải\s+tạo\s+không\s+giam\s+giữ", re.IGNORECASE)),
+    ("truong_giao_duong", re.compile(r"trường\s+giáo\s+dưỡng", re.IGNORECASE)),
+)
+
+
+def evaluate_broad_sanction_completeness(
+    pred_text: str,
+    gold_answer: str,
+    question_type: str,
+) -> Optional[float]:
+    """Đo mức độ phủ đủ tiền phạt, khung tù và hình phạt bổ sung cho câu hỏi khái quát toàn Điều."""
+    if question_type != "broad_sanction_inquiry":
+        return None
+    if is_abstention(pred_text):
+        return 0.0
+
+    facet_scores: list[float] = []
+    gold_money = extract_money_values_vnd(gold_answer)
+    if gold_money:
+        pred_money = extract_money_values_vnd(pred_text)
+        facet_scores.append(len(gold_money & pred_money) / len(gold_money))
+
+    gold_prison = extract_prison_durations(gold_answer)
+    if gold_prison:
+        pred_prison = extract_prison_durations(pred_text)
+        facet_scores.append(len(gold_prison & pred_prison) / len(gold_prison))
+
+    gold_add = {name for name, rx in ADD_PENALTY_FACETS if rx.search(gold_answer or "")}
+    if gold_add:
+        pred_add = {name for name, rx in ADD_PENALTY_FACETS if rx.search(pred_text or "")}
+        facet_scores.append(len(gold_add & pred_add) / len(gold_add))
+
+    if not facet_scores:
+        return 1.0 if len((pred_text or "").strip()) >= 80 else 0.0
+    return round(sum(facet_scores) / len(facet_scores), 4)
 
 
 # ---------------------------------------------------------------------------
@@ -461,6 +519,7 @@ def evaluate_single_model(
 
         cite = evaluate_citations(pred_text, gold_evs, context_text=context_text)
         num_ok = evaluate_numeric_factuality(pred_text, qtype, ev_ids, kb_map)
+        broad_comp = evaluate_broad_sanction_completeness(pred_text, str(item.get("gold_answer") or ""), qtype)
 
         per_sample.append(
             {
@@ -471,6 +530,7 @@ def evaluate_single_model(
                 "question_type": qtype,
                 "hop_type": item.get("hop_type", ""),
                 "retrieval_status": ret_status,
+                "article_in_train_v3": item.get("article_in_train_v3"),
                 "oracle_positions": item.get("oracle_positions", []),
                 "irac_ok": irac_ok,
                 "has_cjk": cjk_flag,
@@ -484,6 +544,7 @@ def evaluate_single_model(
                 "exact_statute_year_match": cite["exact_statute_year_match"],
                 "has_year_glitch": cite["has_year_glitch"],
                 "numeric_faithful": num_ok,
+                "broad_completeness": broad_comp,
                 "latency_sec": pred_rec.get("latency_sec"),
                 "prediction": pred_text,
                 "gold_answer": item.get("gold_answer", ""),
@@ -559,19 +620,48 @@ def evaluate_single_model(
                 "factuality": _safe_rate(sum(1 for r in n_sub if r["numeric_faithful"]), len(n_sub)),
             }
 
+        # Broad Sanction Completeness (chỉ trên broad_sanction_inquiry)
+        for prefix, sub in (("broad_completeness_e2e", records), ("broad_completeness_full_hit", full_hit_recs)):
+            b_sub = [r["broad_completeness"] for r in sub if r.get("broad_completeness") is not None]
+            out[prefix] = round(sum(b_sub) / len(b_sub), 4) if b_sub else None
+
         return out
 
     by_split: dict[str, list[dict]] = defaultdict(list)
     for r in per_sample:
         by_split[r["split"]].append(r)
 
+    ordered_splits = (
+        "test",
+        "test_real_clean",
+        "test_real_raw",
+        "test_real_public_v3",
+        "test_persona_scenario",
+        "test_multihop",
+        "test_broad_sanction",
+        "test_ood_external",
+        "test_abstention",
+        "test_abstention_v3",
+    )
     splits_summary = {}
-    for sp in ("test", "test_real_clean", "test_real_raw", "test_multihop", "test_abstention"):
+    for sp in ordered_splits:
         if sp in by_split:
-            splits_summary[sp] = summarize_group(by_split[sp], is_oos_split=(sp == "test_abstention"))
+            splits_summary[sp] = summarize_group(
+                by_split[sp], is_oos_split=(sp in ("test_abstention", "test_abstention_v3"))
+            )
+
+    # Các lát cắt tổng hợp phục vụ báo cáo nghiên cứu Chặng 3
+    if "test_real_clean" in by_split and "test_real_public_v3" in by_split:
+        splits_summary["test_real_v3_combined"] = summarize_group(
+            by_split["test_real_clean"] + by_split["test_real_public_v3"], is_oos_split=False
+        )
+    if "test_ood_external" in by_split:
+        unseen_ood = [r for r in by_split["test_ood_external"] if r.get("article_in_train_v3") is False]
+        if unseen_ood:
+            splits_summary["test_ood_unseen_article"] = summarize_group(unseen_ood, is_oos_split=False)
 
     # Tổng hợp toàn bộ các lát cắt in-scope
-    in_scope = [r for r in per_sample if r["split"] != "test_abstention"]
+    in_scope = [r for r in per_sample if r["split"] not in ("test_abstention", "test_abstention_v3")]
     report = {
         "total_evaluated": len(per_sample),
         "in_scope_overall": summarize_group(in_scope, is_oos_split=False),
@@ -780,10 +870,104 @@ def load_preds_map(path: Path) -> dict[str, dict]:
     return {str(r["eval_id"]): r for r in rows if r.get("eval_id")}
 
 
+def render_ablation_v3_markdown(
+    base_report: Optional[dict[str, Any]],
+    v21_report: Optional[dict[str, Any]],
+    v3_report: dict[str, Any],
+) -> str:
+    """Xuất báo cáo Ablation 3 chiều (Base Qwen2.5-7B vs RAFT v2.1 vs RAFT v3.0) cho Chặng 3."""
+    lines: list[str] = [
+        "# Báo cáo Ablation Study 3 chiều (Chặng 3) — `Base` vs `RAFT v2.1` vs `RAFT v3.0`",
+        "",
+        "Đánh giá tự động trên toàn bộ các lát cắt `eval_inputs_v3.jsonl` bằng `src/eval/evaluate.py`.",
+        "",
+        "## 1. Bảng So sánh Toàn diện theo Lát cắt (End-to-End)",
+        "",
+        "| Lát cắt | Mô hình | n | IRAC | Clean | Yes/No Acc (F1) | Exact Statute+Yr | Numeric Fact | Broad Comp | False Refusal (Hit) | True Abstention |",
+        "| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |",
+    ]
+    models = []
+    if base_report:
+        models.append(("Base Qwen2.5-7B", base_report))
+    if v21_report:
+        models.append(("RAFT v2.1", v21_report))
+    models.append(("**RAFT v3.0**", v3_report))
+
+    split_order = (
+        "test",
+        "test_real_clean",
+        "test_real_raw",
+        "test_real_public_v3",
+        "test_real_v3_combined",
+        "test_persona_scenario",
+        "test_multihop",
+        "test_broad_sanction",
+        "test_ood_external",
+        "test_ood_unseen_article",
+        "test_abstention_v3",
+        "test_abstention",
+    )
+    for sp in split_order:
+        if sp not in v3_report["splits"]:
+            continue
+        is_oos = sp in ("test_abstention", "test_abstention_v3")
+        for m_name, rep in models:
+            d = rep["splits"].get(sp)
+            if not d:
+                continue
+            if is_oos:
+                lines.append(
+                    f"| `{sp}` | {m_name} | {d.get('count', 0)} | {_fmt_pct(d.get('irac_compliance'))} | "
+                    f"{_fmt_pct(d.get('clean_output_rate'))} | — | — | — | — | — | **{_fmt_pct(d.get('true_abstention_rate'))}** |"
+                )
+            else:
+                yn = d.get("yes_no_e2e") or {}
+                cit = d.get("citation_e2e") or {}
+                num = d.get("numeric_e2e") or {}
+                yn_str = f"{_fmt_pct(yn.get('accuracy'))} ({_fmt_pct(yn.get('macro_f1'))})" if yn.get("count", 0) > 0 else "—"
+                lines.append(
+                    f"| `{sp}` | {m_name} | {d.get('count', 0)} | {_fmt_pct(d.get('irac_compliance'))} | "
+                    f"{_fmt_pct(d.get('clean_output_rate'))} | {yn_str} | {_fmt_pct(cit.get('exact_statute_year_acc'))} | "
+                    f"{_fmt_pct(num.get('factuality'))} | {_fmt_pct(d.get('broad_completeness_e2e'))} | "
+                    f"{_fmt_pct(d.get('false_refusal_rate_on_full_hit'))} | {_fmt_pct(d.get('graceful_abstention_rate_on_miss'))} |"
+                )
+
+    lines.extend(["", "## 2. Tóm tắt Chênh lệch Cải thiện chính (`RAFT v3.0` vs `RAFT v2.1` & `Base`)", ""])
+    lines.append("| Chỉ số trọng tâm | Base | RAFT v2.1 | RAFT v3.0 | Delta (`v3 − v2.1`) | Delta (`v3 − Base`) |")
+    lines.append("| :--- | :-: | :-: | :-: | :-: | :-: |")
+
+    def _get(rep: Optional[dict], path: list[str]) -> Optional[float]:
+        cur: Any = rep
+        for k in path:
+            if not isinstance(cur, dict) or k not in cur:
+                return None
+            cur = cur[k]
+        return cur if isinstance(cur, (int, float)) else None
+
+    abs_key = "test_abstention_v3" if "test_abstention_v3" in v3_report["splits"] else "test_abstention"
+    real_key = "test_real_v3_combined" if "test_real_v3_combined" in v3_report["splits"] else "test_real_clean"
+    kpi_rows = [
+        ("Yes/No Macro-F1 (`test` full-hit)", ["splits", "test", "yes_no_full_hit", "macro_f1"]),
+        ("Numeric Factuality (`test` full-hit)", ["splits", "test", "numeric_full_hit", "factuality"]),
+        ("Exact Statute+Year (`test` full-hit)", ["splits", "test", "citation_full_hit", "exact_statute_year_acc"]),
+        ("Broad Sanction Completeness (full-hit)", ["splits", "test_broad_sanction", "broad_completeness_full_hit"]),
+        (f"False Refusal (`{real_key}` full-hit, thấp hơn tốt hơn)", ["splits", real_key, "false_refusal_rate_on_full_hit"]),
+        (f"True Abstention (`{abs_key}`)", ["splits", abs_key, "true_abstention_rate"]),
+        ("External OOD Exact Statute+Yr (`test_ood_external`)", ["splits", "test_ood_external", "citation_full_hit", "exact_statute_year_acc"]),
+    ]
+    for label, p in kpi_rows:
+        vb, v21, v3 = _get(base_report, p), _get(v21_report, p), _get(v3_report, p)
+        lines.append(f"| **{label}** | {_fmt_pct(vb)} | {_fmt_pct(v21)} | **{_fmt_pct(v3)}** | {_fmt_delta(v3, v21)} | {_fmt_delta(v3, vb)} |")
+
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Stage 8A: Chấm điểm đa tầng Base vs RAFT trên CPU")
+    parser = argparse.ArgumentParser(description="Stage 8A / Chặng 3: Chấm điểm đa tầng Base vs RAFT trên CPU")
     parser.add_argument("--inputs", type=Path, default=DEFAULT_INPUTS_PATH)
-    parser.add_argument("--raft-preds", type=Path, default=DEFAULT_RAFT_PREDS)
+    parser.add_argument("--raft-preds", type=Path, default=DEFAULT_RAFT_PREDS, help="Dự đoán RAFT v2.1 (hoặc RAFT chính khi chạy 2-way)")
+    parser.add_argument("--raft-v3-preds", type=Path, default=None, help="Dự đoán RAFT v3.0 để bật chế độ Ablation 3 chiều")
     parser.add_argument("--base-preds", type=Path, default=DEFAULT_BASE_PREDS)
     parser.add_argument("--kb-path", type=Path, default=KB_PATH)
     parser.add_argument("--report-json", type=Path, default=DEFAULT_REPORT_JSON)
@@ -796,44 +980,59 @@ def main(argv: Optional[list[str]] = None) -> int:
         raise FileNotFoundError(
             f"Khong tim thay {args.inputs}. Hay chay `python src/eval/prepare_eval_inputs.py` truoc."
         )
-    if not args.raft_preds.exists():
-        raise FileNotFoundError(
-            f"Khong tim thay {args.raft_preds}. Hay chay `notebooks/eval_qwen_colab.ipynb` tren Colab va giai nen vao `data/eval/`."
-        )
 
     eval_inputs = load_jsonl(args.inputs)
     kb_map = {str(r["chunk_id"]): r for r in load_jsonl(args.kb_path)}
-    raft_map = load_preds_map(args.raft_preds)
-    logger.info("Loaded eval_inputs=%d | raft_preds=%d", len(eval_inputs), len(raft_map))
-
-    raft_report, raft_samples = evaluate_single_model(eval_inputs, raft_map, kb_map)
 
     base_report = None
     base_samples = None
     if args.base_preds and args.base_preds.exists():
         base_map = load_preds_map(args.base_preds)
-        logger.info("Loaded base_preds=%d -> tinh doi chung Base vs RAFT", len(base_map))
+        logger.info("Loaded base_preds=%d", len(base_map))
         base_report, base_samples = evaluate_single_model(eval_inputs, base_map, kb_map)
+
+    if args.raft_v3_preds and args.raft_v3_preds.exists():
+        v3_map = load_preds_map(args.raft_v3_preds)
+        v3_report, v3_samples = evaluate_single_model(eval_inputs, v3_map, kb_map)
+        v21_report = None
+        if args.raft_preds and args.raft_preds.exists():
+            v21_map = load_preds_map(args.raft_preds)
+            v21_report, _ = evaluate_single_model(eval_inputs, v21_map, kb_map)
+
+        full_payload = {
+            "base_qwen25": base_report,
+            "raft_v21": v21_report,
+            "raft_v3": v3_report,
+        }
+        args.report_json.parent.mkdir(parents=True, exist_ok=True)
+        args.report_json.write_text(json.dumps(full_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        errors = build_error_analysis(v3_samples, base_samples)
+        write_jsonl(errors, args.error_jsonl)
+        md_text = render_ablation_v3_markdown(base_report, v21_report, v3_report)
     else:
-        logger.info("Khong tim thay %s -> chi cham rieng RAFT QLoRA.", args.base_preds)
+        if not args.raft_preds.exists():
+            raise FileNotFoundError(
+                f"Khong tim thay {args.raft_preds}. Hay chay `notebooks/eval_qwen_colab.ipynb` tren Colab va giai nen vao `data/eval/`."
+            )
+        raft_map = load_preds_map(args.raft_preds)
+        logger.info("Loaded eval_inputs=%d | raft_preds=%d", len(eval_inputs), len(raft_map))
+        raft_report, raft_samples = evaluate_single_model(eval_inputs, raft_map, kb_map)
+        full_payload = {
+            "raft_qlora": raft_report,
+            "base_qwen25": base_report,
+        }
+        args.report_json.parent.mkdir(parents=True, exist_ok=True)
+        args.report_json.write_text(json.dumps(full_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        errors = build_error_analysis(raft_samples, base_samples)
+        write_jsonl(errors, args.error_jsonl)
+        md_text = render_markdown_report(raft_report, base_report)
 
-    full_payload = {
-        "raft_qlora": raft_report,
-        "base_qwen25": base_report,
-    }
-    args.report_json.parent.mkdir(parents=True, exist_ok=True)
-    args.report_json.write_text(json.dumps(full_payload, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    errors = build_error_analysis(raft_samples, base_samples)
-    write_jsonl(errors, args.error_jsonl)
-
-    md_text = render_markdown_report(raft_report, base_report)
     args.report_md.parent.mkdir(parents=True, exist_ok=True)
     args.report_md.write_text(md_text, encoding="utf-8")
 
     logger.info("DA XUAT BAO CAO:")
     logger.info("  - JSON : %s", args.report_json)
-    logger.info("  - ERR  : %s (%d ca loi can soi)", args.error_jsonl, len(errors))
+    logger.info("  - ERR  : %s (%d ca loi)", args.error_jsonl, len(errors))
     logger.info("  - MD   : %s", args.report_md)
     print("\n" + md_text)
     return 0

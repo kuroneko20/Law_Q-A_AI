@@ -118,8 +118,10 @@ def pack_split(
     candidate_k: int = 10,
     rrf_k: int = 60,
     mode: str = "hybrid",
+    expand_siblings: bool = False,
+    max_total_docs: int = 8,
 ) -> list[dict]:
-    """Truy xuất Top-K và đóng gói prompt chuẩn RAFT cho 1 lát cắt kiểm thử."""
+    """Truy xuất Top-K (có tùy chọn Sibling-Clause Expansion) và đóng gói prompt chuẩn RAFT cho 1 lát cắt."""
     packed: list[dict] = []
     for idx, row in enumerate(rows):
         q_text = str(row.get(question_field) or row.get("question") or "").strip()
@@ -133,6 +135,8 @@ def pack_split(
             rrf_k=rrf_k,
             mode=mode,  # type: ignore[arg-type]
             query_embedding=q_emb,
+            expand_siblings=expand_siblings,
+            max_total_docs=max_total_docs,
         )
         # Bổ sung đầy đủ metadata từ `legal_kb.jsonl` và chuẩn hóa `law_name` có dấu (khớp 100% Stage 7)
         context_docs: list[dict] = []
@@ -194,6 +198,7 @@ def pack_split(
                 "oracle_positions": oracle_positions,
                 "truncated_docs": trunc_cnt,
                 "prompt_chars": sum(len(m["content"]) for m in messages),
+                "article_in_train_v3": row.get("article_in_train_v3"),
                 "messages": messages,
             }
         )
@@ -227,45 +232,77 @@ def load_abstention_rows(csv_path: Path) -> list[dict]:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Stage 8A: Đóng gói eval_inputs.jsonl trên CPU")
+    parser = argparse.ArgumentParser(description="Stage 8A / Chặng 3: Đóng gói eval_inputs trên CPU")
+    parser.add_argument("--suite", choices=["v21", "v3"], default="v21", help="v21 = 5 lát cắt Stage 8; v3 = 9 lát cắt Ablation Chặng 3")
     parser.add_argument("--dataset-dir", type=Path, default=DATASET_DIR)
+    parser.add_argument("--v3-dir", type=Path, default=DATASET_DIR / "v3")
     parser.add_argument("--index-dir", type=Path, default=INDEX_DIR)
     parser.add_argument("--kb-path", type=Path, default=KB_PATH)
     parser.add_argument("--abstention-csv", type=Path, default=DEFAULT_ABSTENTION_CSV)
-    parser.add_argument("--abstention-embeddings", type=Path, default=None, help="Tùy chọn .npy nếu đã encode 30 câu abstention bằng bge-m3")
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_PATH)
-    parser.add_argument("--stats-output", type=Path, default=DEFAULT_STATS_PATH)
+    parser.add_argument("--abstention-embeddings", type=Path, default=None, help="Tùy chọn .npy nếu đã encode abstention bằng bge-m3")
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--stats-output", type=Path, default=None)
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--skip-real-raw", action="store_true", help="Bỏ qua lát cắt test_real_raw nếu chỉ cần bản sạch")
+    parser.add_argument("--bm25-fallback-new", action="store_true", help="Cho phép fallback sang BM25 cho các tập v3 mới khi chưa có embedding Colab")
     args = parser.parse_args(argv)
 
+    if args.suite == "v3":
+        args.output = args.output or (DEFAULT_EVAL_DIR / "eval_inputs_v3.jsonl")
+        args.stats_output = args.stats_output or (DEFAULT_EVAL_DIR / "eval_inputs_v3_stats.json")
+    else:
+        args.output = args.output or DEFAULT_OUTPUT_PATH
+        args.stats_output = args.stats_output or DEFAULT_STATS_PATH
+
     logger = setup_logging("stage8_prepare_eval")
-    logger.info("Nap legal_kb (%s) & HybridRetriever (%s)...", args.kb_path, args.index_dir)
+    logger.info("Nap legal_kb (%s) & HybridRetriever (%s) [suite=%s]...", args.kb_path, args.index_dir, args.suite)
     kb_rows = load_jsonl(args.kb_path)
     kb_map = {str(r["chunk_id"]): r for r in kb_rows}
     retriever = HybridRetriever(index_dir=args.index_dir, load_encoder=False)
 
     all_packed: list[dict] = []
-    split_specs = [
-        ("test", args.dataset_dir / "test.jsonl", "test_query_embeddings.npy", "test_qa_ids.json", "question"),
-        ("test_real_clean", args.dataset_dir / "test_real_queries.jsonl", "test_real_query_embeddings.npy", "test_real_qa_ids.json", "question"),
-        ("test_multihop", args.dataset_dir / "test_multihop.jsonl", "test_multihop_query_embeddings.npy", "test_multihop_qa_ids.json", "question"),
+    # 1. Các lát cắt đóng băng v2.1 (luôn giữ nguyên 100% Top-5 cấu hình gốc)
+    split_specs: list[tuple[str, Path, str, str, str, bool]] = [
+        ("test", args.dataset_dir / "test.jsonl", "test_query_embeddings.npy", "test_qa_ids.json", "question", False),
+        ("test_real_clean", args.dataset_dir / "test_real_queries.jsonl", "test_real_query_embeddings.npy", "test_real_qa_ids.json", "question", False),
+        ("test_multihop", args.dataset_dir / "test_multihop.jsonl", "test_multihop_query_embeddings.npy", "test_multihop_qa_ids.json", "question", False),
     ]
     if not args.skip_real_raw:
         split_specs.insert(
             2,
-            ("test_real_raw", args.dataset_dir / "test_real_queries.jsonl", "test_real_raw_query_embeddings.npy", "test_real_raw_qa_ids.json", "question_raw"),
+            ("test_real_raw", args.dataset_dir / "test_real_queries.jsonl", "test_real_raw_query_embeddings.npy", "test_real_raw_qa_ids.json", "question_raw", False),
         )
 
-    for split_name, ds_path, emb_name, ids_name, q_field in split_specs:
-        rows = load_jsonl(ds_path)
-        qa_ids = [str(r["qa_id"]) for r in rows]
-        embs = load_aligned_embeddings(
-            args.index_dir / emb_name,
-            args.index_dir / ids_name,
-            qa_ids,
-            logger,
+    if args.suite == "v3":
+        split_specs.extend(
+            [
+                ("test_real_public_v3", args.v3_dir / "test_real_public_v3.jsonl", "test_real_public_v3_query_embeddings.npy", "test_real_public_v3_qa_ids.json", "question", False),
+                ("test_persona_scenario", args.v3_dir / "test_persona_scenario.jsonl", "test_persona_scenario_query_embeddings.npy", "test_persona_scenario_qa_ids.json", "question", False),
+                ("test_broad_sanction", args.v3_dir / "test_broad_sanction.jsonl", "test_broad_sanction_query_embeddings.npy", "test_broad_sanction_qa_ids.json", "question", True),
+                ("test_ood_external", args.v3_dir / "test_ood_external.jsonl", "test_ood_external_query_embeddings.npy", "test_ood_external_qa_ids.json", "question", False),
+            ]
         )
+
+    for split_name, ds_path, emb_name, ids_name, q_field, use_sib in split_specs:
+        if not ds_path.exists():
+            logger.warning("[%s] Bo qua vi chua ton tai: %s", split_name, ds_path)
+            continue
+        rows = load_jsonl(ds_path)
+        if not rows:
+            logger.info("[%s] Bo qua vi rong (0 mau).", split_name)
+            continue
+        qa_ids = [str(r["qa_id"]) for r in rows]
+        emb_p = args.index_dir / emb_name
+        if emb_p.exists():
+            embs = load_aligned_embeddings(emb_p, args.index_dir / ids_name, qa_ids, logger)
+            mode = "hybrid"
+        elif args.bm25_fallback_new and split_name not in ("test", "test_real_clean", "test_real_raw", "test_multihop"):
+            embs = None
+            mode = "bm25"
+            logger.warning("[%s] Chua co %s -> dung tam mode=bm25 (--bm25-fallback-new).", split_name, emb_name)
+        else:
+            raise FileNotFoundError(f"Khong tim thay embedding {emb_p}. Hay chay Colab encode & merge_v3_embeddings.py truoc!")
+
         packed = pack_split(
             split_name=split_name,
             rows=rows,
@@ -274,22 +311,27 @@ def main(argv: Optional[list[str]] = None) -> int:
             query_embeddings=embs,
             question_field=q_field,
             top_k=args.top_k,
-            mode="hybrid",
+            mode=mode,
+            expand_siblings=use_sib,
+            max_total_docs=8,
         )
         all_packed.extend(packed)
-        logger.info("[%s] Packed %d rows (mode=hybrid)", split_name, len(packed))
+        logger.info("[%s] Packed %d rows (mode=%s, expand_siblings=%s)", split_name, len(packed), mode, use_sib)
 
-    # Lát cắt 5: 30 câu ngoài phạm vi 11 bộ luật
-    abs_rows = load_abstention_rows(args.abstention_csv)
-    if abs_rows:
-        abs_embs = None
-        abs_mode = "bm25"
-        if args.abstention_embeddings and args.abstention_embeddings.exists():
-            abs_embs = np.asarray(np.load(args.abstention_embeddings), dtype=np.float32)
-            assert abs_embs.shape[0] == len(abs_rows), "So luong abstention_embeddings khong khop!"
+    # Lát cắt Abstention (30 câu v2.1 hoặc 100 câu v3.0)
+    if args.suite == "v3":
+        abs_v3_path = args.v3_dir / "test_abstention_v3.jsonl"
+        abs_rows = load_jsonl(abs_v3_path)
+        abs_emb_p = args.index_dir / "test_abstention_v3_query_embeddings.npy"
+        abs_ids_p = args.index_dir / "test_abstention_v3_qa_ids.json"
+        if abs_emb_p.exists():
+            abs_embs = load_aligned_embeddings(abs_emb_p, abs_ids_p, [str(r["qa_id"]) for r in abs_rows], logger)
             abs_mode = "hybrid"
+        else:
+            abs_embs = None
+            abs_mode = "bm25"
         packed_abs = pack_split(
-            split_name="test_abstention",
+            split_name="test_abstention_v3",
             rows=abs_rows,
             retriever=retriever,
             kb_map=kb_map,
@@ -299,9 +341,30 @@ def main(argv: Optional[list[str]] = None) -> int:
             mode=abs_mode,
         )
         all_packed.extend(packed_abs)
-        logger.info("[test_abstention] Packed %d rows (mode=%s)", len(packed_abs), abs_mode)
+        logger.info("[test_abstention_v3] Packed %d rows (mode=%s)", len(packed_abs), abs_mode)
     else:
-        logger.warning("Khong co cau hoi nao trong %s!", args.abstention_csv)
+        abs_rows = load_abstention_rows(args.abstention_csv)
+        if abs_rows:
+            abs_embs = None
+            abs_mode = "bm25"
+            if args.abstention_embeddings and args.abstention_embeddings.exists():
+                abs_embs = np.asarray(np.load(args.abstention_embeddings), dtype=np.float32)
+                assert abs_embs.shape[0] == len(abs_rows), "So luong abstention_embeddings khong khop!"
+                abs_mode = "hybrid"
+            packed_abs = pack_split(
+                split_name="test_abstention",
+                rows=abs_rows,
+                retriever=retriever,
+                kb_map=kb_map,
+                query_embeddings=abs_embs,
+                question_field="question",
+                top_k=args.top_k,
+                mode=abs_mode,
+            )
+            all_packed.extend(packed_abs)
+            logger.info("[test_abstention] Packed %d rows (mode=%s)", len(packed_abs), abs_mode)
+        else:
+            logger.warning("Khong co cau hoi nao trong %s!", args.abstention_csv)
 
     # Kiểm tra không trùng eval_id
     eval_ids = [r["eval_id"] for r in all_packed]

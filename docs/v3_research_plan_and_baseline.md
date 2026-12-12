@@ -59,8 +59,9 @@ Baseline Gốc (`v2.1`) là hệ thống hoàn chỉnh sau 8 giai đoạn (Stage
 ```mermaid
 flowchart LR
     S1["Bước 1 (Chặng 2A) [ĐÃ XONG]<br/>Crawl công khai HF Hub<br/>Lọc PII + NFC + Anti-SEO<br/>740 câu (440 TVPL + 300 Zalo/ALQAC)"] --> S2["Bước 2 (Chặng 2A) [ĐÃ XONG]<br/>Huấn luyện Decision Tree v3.0<br/>Cân bằng 67+100 vs 334 (n=501)<br/>CV Acc 86.23% | Prec 82.67%"]
-    S2 --> S3["Bước 3 (Chặng 2B) [KẾ TIẾP]<br/>1) Sinh broad_sanction_inquiry (432 Điều)<br/>2) Triage & sinh IRAC 2024-2025 cho<br/>câu công khai In-Scope + lập OOD/Abstention<br/>(Tất cả lọc qua Verifier v3.0)"]
-    S3 --> S4["Bước 4 (Chặng 3) [KẾ HOẠCH]<br/>Hợp nhất Dataset v3.0 (0% Leakage)<br/>RAFT 10% Abstention + Re-train L4<br/>Ablation Study: Base vs v2.1 vs v3.0"]
+    S2 --> S3["Bước 3 (Chặng 2B) [ĐÃ XONG]<br/>1) 432/432 Điều broad_sanction (386+46)<br/>2) 654/654 triage → 52 scenario,<br/>92 OOD & 100 Abstention v3 (0% Leakage)"]
+    S3 --> S3C["Bước 3.5 (Chặng 2C + Làm sạch v2.1) [ĐÃ XONG]<br/>357 forum + 469 persona (p=0.942)<br/>+ 760 v2.1 refined (p: 0.11→0.71)<br/>→ train_v3: 7.387 mẫu | 0% Leakage"]
+    S3C --> S4["Bước 4 (Chặng 3) [SẴN SÀNG COLAB]<br/>Encode 2.257 câu delta (~15s)<br/>RAFT 10% Abstention + Re-train L4<br/>Ablation Study: Base vs v2.1 vs v3.0"]
     S4 -. Optional .-> S5["Bước 5 (Chặng 4)<br/>Mở rộng luật dân sinh<br/>(Lao động 2019, Hôn nhân 2014)"]
 ```
 
@@ -80,12 +81,26 @@ flowchart LR
 
   - Xuất 2 biểu đồ bản chuẩn `v3.0`: [`docs/assets/human_verifier_decision_tree.png`](./assets/human_verifier_decision_tree.png) và [`docs/assets/human_verifier_feature_importance.png`](./assets/human_verifier_feature_importance.png).
 
-#### Bước 3 (Chặng 2B) — Sinh Dữ liệu Khái quát Chế tài & Gán nhãn Tình huống Công khai / OOD `[KẾ TIẾP]`
-- **3.1. Chạy `src/curation/generate_broad_sanctions.py`** (đã code & kiểm thử sẵn, kèm **Sibling-Clause Expansion** trong `retriever.py`) đi qua **Decision Tree `v3.0` bản cân bằng (`n=501`) + Critic Agent** cho `432` Điều chế tài (`386` train + `46` test, `0%` rò rỉ Điều).
-- **3.2. Gán nhãn & Tái sinh đáp án 2024–2025 cho tập công khai (`public_candidates_routed.jsonl` & `external_ood_candidates.jsonl`):**
-  - **In-Scope Scenarios:** Lọc qua Hybrid Retrieval + Gemini Triage xác nhận khớp đúng Điều luật 2024–2025 trong `legal_kb.jsonl`, sinh câu trả lời IRAC mới nhất (`100%` Numeric Grounding), chia đúng theo bảng Điều `v2.1` → bổ sung vào `scenario_train.jsonl` và nâng `test_real_v3.jsonl` lên `~80–100` câu.
-  - **Real Abstention (`test_abstention_v3.jsonl`):** Gộp `30` câu gốc + `~70` câu `out_of_scope_candidate` thật từ TVPL/Zalo → **`~100` câu Abstention thực tế**.
-  - **External OOD Benchmark (`test_ood_external.jsonl`):** Lọc `~100–150` câu từ Zalo Legal & ALQAC khớp văn bản còn hiệu lực trong 11 bộ luật để đánh giá tổng quát hóa độc lập.
+#### Bước 3 (Chặng 2B) — Sinh Dữ liệu Khái quát Chế tài & Gán nhãn Tình huống Công khai / OOD `[ĐÃ HOÀN THÀNH]`
+- **3.1. `src/curation/generate_broad_sanctions.py` + `Sibling-Clause Expansion` trong `retriever.py`:**
+  - Hoàn thành **432/432 Điều chế tài (100%)**: `broad_sanction_train.jsonl` (**386** mẫu · `386` Điều) và `broad_sanction_test.jsonl` (**46** mẫu · `46` Điều) — gồm `383` mẫu từ Gemini (`gemini-flash-lite-latest`: 221, `gemini-3.1-flash-lite`: 155, `gemini-3.5-flash-lite`: 6, `gemini-3.5-flash`: 1) và `49` mẫu hoàn thiện thủ công được gắn nhãn minh bạch `generator_model = "agent-curated-v3"`.
+  - Đạt **432/432 (100%) IRAC 3 phần**, **432/432 (100%) Numeric Grounding**, **0** lỗi literal `\n`, và **0% rò rỉ Điều** so với các tập test đóng băng `v2.1`.
+- **3.2. `src/curation/label_public_queries.py` (triage 654/654 câu công khai):**
+  - `public_scenario_train.jsonl`: **46** mẫu (`43` Điều) · `public_scenario_test.jsonl`: **6** mẫu (`6` Điều) — **0% rò rỉ Điều** so với `v2.1` test.
+  - `test_ood_external.jsonl`: **92** mẫu (**67** ALQAC + **25** Zalo Legal, cập nhật chuẩn luật 2024–2025).
+  - `test_abstention_v3.jsonl`: **100** mẫu cân bằng (`30` v2.1 + `43` triage OOS + `22` TVPL OOS + `5` OOD OOS).
+
+#### Bước 3.5 (Chặng 2C + Làm sạch `v2.1`) — Mở rộng Tình huống Thực tế & Tinh lọc Câu hỏi Máy móc `[ĐÃ HOÀN THÀNH]`
+- **2C-1. `src/curation/mine_forum_scenarios.py` (Đào sâu kho `179.458` câu `phamson02/tuvanphapluat`):**
+  - Lọc 2 tầng BM25 trên `900` ứng viên (`563` Điều) → thu được **`357` mẫu thật 100%** (`forum_scenario_train`: **322**, `forum_scenario_test`: **35** · `mean_p_human = 0,7210` · **0% rò rỉ Điều**).
+- **2C-2. `src/curation/generate_persona_scenarios.py` (Sinh Tình huống Kể chuyện theo 6 Vai diễn):**
+  - Sinh **`469` mẫu** từ `500` Điều mục tiêu (`persona_scenario_train`: **420**, `persona_scenario_test`: **49** · **`mean_p_human = 0,9417`** · **`243` mẫu luật mới 2023–2025** · **0% rò rỉ Điều**).
+- **2C-3. `src/curation/refine_v21_mechanical_queries.py` (Phương án 2 — Viết lại câu máy móc/lộ luật trong `v2.1`):**
+  - Chọn `1.012` câu máy móc (`881` synthetic overlap `>= 0,85`, `131` lộ số Điều/NĐ, `8` hành chính) → viết lại và duyệt qua cổng chống thoái hóa được **`760` mẫu** (`acceptance = 83,33%`, `mean_p_human` tăng từ **`0,1117 → 0,7053`**, `overlap` giảm từ **`0,8662 → 0,6856`**).
+- **Hợp nhất `Dataset v3.0` (`src/curation/merge_dataset_v3.py`):**
+  - `train_v3.jsonl`: **`7.387`** mẫu (`2.348` Điều độc lập, **0% rò rỉ Điều**, **100% IRAC**), nâng `mean_p_human` toàn tập train từ **`0,3564 → 0,4635`**, giảm tỷ lệ lộ luật từ **`2,10% → 0,23%`** và `overlap >= 0,85` từ **`15,17% → 6,97%`**.
+  - Bộ Test Ablation `v3.0` (**`1.108` mẫu / 9 lát cắt**): `test` (687), `test_real_clean` (26), `test_real_raw` (26), `test_real_public_v3` (41), `test_persona_scenario` (49), `test_multihop` (41), `test_broad_sanction` (46), `test_ood_external` (92), `test_abstention_v3` (100).
+  - Xuất sẵn `v3_new_queries_to_encode.jsonl` (**`2.257`** câu cần encode `bge-m3` trên Colab).
 
 #### Bước 4 (Chặng 3) — Hợp nhất `Dataset v3.0`, Tái huấn luyện Calibrated RAFT & Ablation Study `[KẾ HOẠCH]`
 - Hợp nhất `v2.1` + `v3_staging` thành bản `v3.0` (giữ nguyên 100% ranh giới Điều Train/Test), encode query embeddings mới trên Colab (`ENCODE_KB=False`, `< 1 phút`).
