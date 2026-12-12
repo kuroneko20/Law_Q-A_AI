@@ -25,6 +25,7 @@ import json
 import logging
 from pathlib import Path
 import pickle
+import re
 import time
 from typing import Literal, Optional
 
@@ -49,6 +50,22 @@ DEFAULT_EMBEDDING_MODEL = "BAAI/bge-m3"
 RECALL_GATE_THRESHOLD = 0.85
 
 SearchMode = Literal["hybrid", "dense", "bm25"]
+
+BROAD_SANCTION_QUERY_RE = re.compile(
+    r"(\bbị gì\b|\bbị sao\b|\bxử sao\b|\bxử lý (?:sao|thế nào|ra sao)\b|"
+    r"\bphạt (?:gì|những gì|ra sao|thế nào)\b|\bbị phạt\b|\bhình phạt\b|"
+    r"\bkhung hình phạt\b|\bchế tài\b|\bmức phạt\b|\bmức án\b|\bđi tù\b)",
+    re.IGNORECASE,
+)
+SPECIFIC_CLAUSE_RE = re.compile(r"\bkhoản\s+\d+\b", re.IGNORECASE)
+
+
+def is_broad_sanction_query(query: str) -> bool:
+    """Nhận diện câu hỏi khái quát chế tài không chỉ định Khoản cụ thể (vd: 'giết người bị gì?')."""
+    q = (query or "").strip()
+    if not q or SPECIFIC_CLAUSE_RE.search(q):
+        return False
+    return bool(BROAD_SANCTION_QUERY_RE.search(q))
 
 
 def setup_logging(verbose: bool = False) -> logging.Logger:
@@ -94,6 +111,11 @@ class HybridRetriever:
         self.chunk_id_to_idx: dict[str, int] = {
             r["chunk_id"]: idx for idx, r in enumerate(self.docstore)
         }
+        self.article_to_indices: dict[tuple[str, str], list[int]] = defaultdict(list)
+        for idx, r in enumerate(self.docstore):
+            art_key = (str(r.get("so_hieu") or "").strip(), str(r.get("dieu_so") or "").strip())
+            if art_key[0] and art_key[1]:
+                self.article_to_indices[art_key].append(idx)
         expected_sha = compute_chunk_ids_sha256(r["chunk_id"] for r in self.docstore)
 
         meta_path = self.index_dir / "index_meta.json"
@@ -309,6 +331,8 @@ class HybridRetriever:
         linh_vuc: Optional[str] = None,
         so_hieu: Optional[str] = None,
         query_embedding: Optional[np.ndarray] = None,
+        expand_siblings: bool = False,
+        max_total_docs: int = 8,
     ) -> list[dict]:
         """
         Truy xuất Top-K đoạn luật liên quan nhất.
@@ -387,6 +411,37 @@ class HybridRetriever:
                 }
             )
             output.append(item)
+
+        # Sibling-Clause Expansion (Dataset v3.0 — Option 4): khi câu hỏi khái quát chế tài,
+        # tự động gom thêm các Khoản cùng Điều với Top-1 để mô hình tổng hợp đủ mọi khung chế tài.
+        if expand_siblings and output and is_broad_sanction_query(query):
+            top1 = output[0]
+            art_key = (str(top1.get("so_hieu") or "").strip(), str(top1.get("dieu_so") or "").strip())
+            sibling_indices = self.article_to_indices.get(art_key, [])
+            existing_cids = {str(x["chunk_id"]) for x in output}
+            for s_idx in sibling_indices:
+                if len(output) >= max(top_k, max_total_docs):
+                    break
+                s_doc = self.docstore[s_idx]
+                s_cid = str(s_doc["chunk_id"])
+                if s_cid in existing_cids:
+                    continue
+                if allowed_mask is not None and not allowed_mask[s_idx]:
+                    continue
+                item = {k: v for k, v in s_doc.items() if k != "index_text"}
+                item.update(
+                    {
+                        "rank": len(output) + 1,
+                        "rrf_score": round(float(top1.get("rrf_score") or 0.0) * 0.95, 6),
+                        "dense_score": None,
+                        "bm25_score": None,
+                        "dense_rank": None,
+                        "bm25_rank": None,
+                        "is_sibling_expansion": True,
+                    }
+                )
+                output.append(item)
+                existing_cids.add(s_cid)
 
         return output
 
