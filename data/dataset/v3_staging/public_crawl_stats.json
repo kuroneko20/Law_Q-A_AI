@@ -1,0 +1,31 @@
+{
+  "community_total": 440,
+  "community_by_repo": {
+    "phamson02/tuvanphapluat": 440
+  },
+  "community_by_route": {
+    "in_scope_candidate": 365,
+    "out_of_scope_candidate": 75
+  },
+  "community_oos_domains": {
+    "bhxh": 34,
+    "hon_nhan": 10,
+    "lao_dong": 10,
+    "thue": 8,
+    "dat_dai": 10,
+    "cu_tru_can_cuoc": 3
+  },
+  "ood_total": 300,
+  "ood_by_repo": {
+    "GreenNode/zalo-ai-legal-text-retrieval-vn": 180,
+    "another-symato/VMTEB-ALQAC-retrieval": 120
+  },
+  "ood_by_route": {
+    "in_scope_candidate": 289,
+    "out_of_scope_candidate": 11
+  },
+  "tree_selected_count": 260,
+  "tree_selected_by_repo": {
+    "phamson02/tuvanphapluat": 260
+  }
+}

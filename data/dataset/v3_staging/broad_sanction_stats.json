@@ -1,0 +1,18 @@
+{
+  "total_samples": 432,
+  "train_samples": 386,
+  "test_samples": 46,
+  "train_unique_articles": 386,
+  "test_unique_articles": 46,
+  "article_leakage_count": 0,
+  "rejected_numeric_grounding": 0,
+  "mean_human_likeness_score": 0.2918,
+  "mean_lexical_overlap": 0.7212,
+  "generator_model_counts": {
+    "agent-curated-v3": 49,
+    "gemini-3.1-flash-lite": 155,
+    "gemini-3.5-flash": 1,
+    "gemini-3.5-flash-lite": 6,
+    "gemini-flash-lite-latest": 221
+  }
+}

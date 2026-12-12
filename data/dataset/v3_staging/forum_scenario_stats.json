@@ -1,0 +1,29 @@
+{
+  "mining_stats": {
+    "reused_candidates_file": "D:\\bt_lap_trinh\\lap trinh\\LAW_QA_AI\\data\\dataset\\v3_staging\\forum_scenario_candidates.jsonl",
+    "selected_candidates_total": 900
+  },
+  "total_triaged_cached": 900,
+  "verdict_breakdown": {
+    "insufficient_context:ok": 419,
+    "in_scope_grounded:rej": 58,
+    "out_of_scope:ok": 66,
+    "in_scope_grounded:ok": 357
+  },
+  "forum_scenario_train_count": 322,
+  "forum_scenario_test_count": 35,
+  "train_by_domain": {
+    "giao_thong": 57,
+    "hinh_su_dan_su": 172,
+    "kinh_te": 74,
+    "y_te": 19
+  },
+  "test_by_domain": {
+    "hinh_su_dan_su": 14,
+    "y_te": 5,
+    "giao_thong": 13,
+    "kinh_te": 3
+  },
+  "article_leakage_vs_v21_test": 0,
+  "quota_exhausted_encountered": false
+}

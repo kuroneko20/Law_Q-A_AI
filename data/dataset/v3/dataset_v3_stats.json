@@ -1,0 +1,47 @@
+{
+  "train_v3_count": 7387,
+  "train_v3_by_origin": {
+    "human_style_paraphrased": 1315,
+    "synthetic": 3756,
+    "v21_refined_v3": 757,
+    "human_authored": 31,
+    "human_style_expanded": 356,
+    "broad_sanction_v3": 385,
+    "public_community_tvpl": 46,
+    "forum_tvpl_deep": 321,
+    "persona_scenario_v3": 420
+  },
+  "train_v3_by_domain": {
+    "giao_thong": 971,
+    "hinh_su_dan_su": 4476,
+    "kinh_te": 1437,
+    "y_te": 503
+  },
+  "train_v3_unique_articles": 2348,
+  "test_splits": {
+    "v21_test_frozen": 687,
+    "v21_test_real_frozen": 26,
+    "v21_test_multihop_frozen": 41,
+    "test_broad_sanction": 46,
+    "test_real_public_v3": 41,
+    "test_persona_scenario": 49,
+    "test_ood_external": 92,
+    "test_ood_unseen_article": 9,
+    "test_abstention_v3": 100
+  },
+  "integrity": {
+    "article_leakage_vs_internal_tests": 0,
+    "dropped_leak": 30,
+    "dropped_dup": 0,
+    "dropped_irac": 0,
+    "irac_3part_pct": 100.0
+  },
+  "new_queries_to_encode_count": 2257,
+  "v21_refined_applied_count": 760,
+  "chang2c_included": {
+    "forum_train": 322,
+    "forum_test": 35,
+    "persona_train": 420,
+    "persona_test": 49
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "candidates_selected": 1012,
+  "reason_breakdown": {
+    "synthetic_high_overlap": 881,
+    "bureaucratic": 8,
+    "statute_ref": 131
+  },
+  "cached_processed": 912,
+  "accepted_count": 760,
+  "acceptance_rate_pct": 83.33,
+  "mean_p_old_accepted": 0.1117,
+  "mean_p_new_accepted": 0.7053,
+  "mean_ov_old_accepted": 0.8662,
+  "mean_ov_new_accepted": 0.6856,
+  "quota_exhausted_encountered": true
+}
