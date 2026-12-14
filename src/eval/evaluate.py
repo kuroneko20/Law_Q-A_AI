@@ -122,18 +122,30 @@ def extract_yes_no_label(text: str) -> str:
     first_line = head.split("\n")[0].strip()
     first_line_clean = re.sub(r'^[\s"\'\-–•:*]+', "", first_line)
 
-    if re.match(r"^Có\b", first_line_clean, re.IGNORECASE):
+    if re.match(r"^(?:Có|Đúng|Chính\s+xác)\b", first_line_clean, re.IGNORECASE):
         # Loại trừ câu mở đầu mơ hồ kiểu "Có thể chưa đủ..."
         if not re.match(r"^Có\s+thể\s+(chưa|không)", first_line_clean, re.IGNORECASE):
             return "Có"
-    if re.match(r"^Không\b", first_line_clean, re.IGNORECASE):
+    if re.match(r"^(?:Không|Sai)\b", first_line_clean, re.IGNORECASE):
         return "Không"
 
-    # Fallback: tìm câu trả lời khẳng định/phủ định rõ ràng trong câu đầu tiên
-    first_sent = re.split(r"[.!?]", first_line_clean)[0].lower()
-    if re.search(r"\b(không được|không phải|không bị|không có quyền|bị cấm|nghiêm cấm|không áp dụng|không thuộc)\b", first_sent):
+    # Cắt mệnh đề ngoại lệ cuối câu để tránh bắt nhầm chữ "không" ở điều kiện phụ
+    first_sent = re.split(r"[.!?]", first_line_clean)[0]
+    first_sent_core = re.sub(r",\s*(?:trừ\s+trường\s+hợp|ngoại\s+trừ)\b.*$", "", first_sent, flags=re.IGNORECASE).lower()
+    if re.search(
+        r"\b(không được|không phải|không bị|không có quyền|bị cấm|nghiêm cấm|không áp dụng|không thuộc|"
+        r"không đúng|không hợp pháp|không hợp lệ|không bắt buộc|không cần|không có nghĩa vụ|"
+        r"không còn hiệu lực|hết hiệu lực|không có giá trị|không chịu trách nhiệm|không thể)\b",
+        first_sent_core,
+    ):
         return "Không"
-    if re.search(r"\b(được phép|được quyền|có quyền|phải chịu|bị xử phạt|bị phạt|có thể bị|có trách nhiệm|phải thực hiện|là hành vi vi phạm)\b", first_sent):
+    if re.search(
+        r"(?:\b(?:được phép|được quyền|có quyền|phải chịu|bị xử phạt|bị phạt|có thể bị|có trách nhiệm|"
+        r"phải thực hiện|là hành vi vi phạm|bắt buộc phải|bắt buộc|có nghĩa vụ|được hưởng|"
+        r"được coi là|được công nhận|thuộc phạm vi điều chỉnh|thuộc phạm vi|có hiệu lực|"
+        r"nằm trong danh mục|có thể được|có thể ra quyết định|có thể bảo đảm|có thể có)\b|^cần\s+)",
+        first_sent_core,
+    ):
         return "Có"
     return "UNKNOWN"
 
@@ -383,8 +395,6 @@ def evaluate_numeric_factuality(
     """
     if question_type not in ("fine_inquiry", "prison_inquiry", "broad_sanction_inquiry"):
         return None
-    if is_abstention(pred_text):
-        return False
 
     source_chunks = [kb_map[cid] for cid in evidence_ids if cid in kb_map]
     if not source_chunks:
@@ -402,6 +412,8 @@ def evaluate_numeric_factuality(
         src_nums = extract_money_values_vnd(source_blob)
         if not src_nums:
             return None
+        if is_abstention(pred_text):
+            return False
         pred_nums = extract_money_values_vnd(pred_text)
         return bool(pred_nums) and pred_nums.issubset(src_nums)
 
@@ -409,6 +421,8 @@ def evaluate_numeric_factuality(
         src_durs = extract_prison_durations(source_blob)
         if not src_durs:
             return None
+        if is_abstention(pred_text):
+            return False
         pred_durs = extract_prison_durations(pred_text)
         return bool(pred_durs) and pred_durs.issubset(src_durs)
 
@@ -417,6 +431,8 @@ def evaluate_numeric_factuality(
     src_durs = extract_prison_durations(source_blob)
     if not src_nums and not src_durs:
         return None
+    if is_abstention(pred_text):
+        return False
     pred_nums = extract_money_values_vnd(pred_text)
     pred_durs = extract_prison_durations(pred_text)
     if pred_nums and not pred_nums.issubset(src_nums):

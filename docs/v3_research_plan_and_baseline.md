@@ -61,7 +61,7 @@ flowchart LR
     S1["Bước 1 (Chặng 2A) [ĐÃ XONG]<br/>Crawl công khai HF Hub<br/>Lọc PII + NFC + Anti-SEO<br/>740 câu (440 TVPL + 300 Zalo/ALQAC)"] --> S2["Bước 2 (Chặng 2A) [ĐÃ XONG]<br/>Huấn luyện Decision Tree v3.0<br/>Cân bằng 67+100 vs 334 (n=501)<br/>CV Acc 86.23% | Prec 82.67%"]
     S2 --> S3["Bước 3 (Chặng 2B) [ĐÃ XONG]<br/>1) 432/432 Điều broad_sanction (386+46)<br/>2) 654/654 triage → 52 scenario,<br/>92 OOD & 100 Abstention v3 (0% Leakage)"]
     S3 --> S3C["Bước 3.5 (Chặng 2C + Làm sạch v2.1) [ĐÃ XONG]<br/>357 forum + 469 persona (p=0.942)<br/>+ 760 v2.1 refined (p: 0.11→0.71)<br/>→ train_v3: 7.387 mẫu | 0% Leakage"]
-    S3C --> S4["Bước 4 (Chặng 3) [SẴN SÀNG COLAB]<br/>Encode 2.257 câu delta (~15s)<br/>RAFT 10% Abstention + Re-train L4<br/>Ablation Study: Base vs v2.1 vs v3.0"]
+    S3C --> S4["Bước 4 (Chặng 3) [ĐÃ XONG]<br/>Encode 2.257 delta + RAFT 10% (6.600+787)<br/>L4 6h53m (eval_loss=0.2476)<br/>Ablation 3 chiều (1.108 mẫu, 9 lát cắt)"]
     S4 -. Optional .-> S5["Bước 5 (Chặng 4)<br/>Mở rộng luật dân sinh<br/>(Lao động 2019, Hôn nhân 2014)"]
 ```
 
@@ -102,10 +102,10 @@ flowchart LR
   - Bộ Test Ablation `v3.0` (**`1.108` mẫu / 9 lát cắt**): `test` (687), `test_real_clean` (26), `test_real_raw` (26), `test_real_public_v3` (41), `test_persona_scenario` (49), `test_multihop` (41), `test_broad_sanction` (46), `test_ood_external` (92), `test_abstention_v3` (100).
   - Xuất sẵn `v3_new_queries_to_encode.jsonl` (**`2.257`** câu cần encode `bge-m3` trên Colab).
 
-#### Bước 4 (Chặng 3) — Hợp nhất `Dataset v3.0`, Tái huấn luyện Calibrated RAFT & Ablation Study `[KẾ HOẠCH]`
-- Hợp nhất `v2.1` + `v3_staging` thành bản `v3.0` (giữ nguyên 100% ranh giới Điều Train/Test), encode query embeddings mới trên Colab (`ENCODE_KB=False`, `< 1 phút`).
-- Đóng gói `train_raft_v3.jsonl` với tỷ lệ **Abstention `10%`** (thay vì `16%`), bật **`group_by_length=True`** trong `notebooks/train_qwen_colab.ipynb` để rút ngắn thời gian L4 xuống ~`2h30–3h`.
-- Chạy đánh giá đối chứng **3 chiều: `Base Qwen2.5-7B` vs `RAFT v2.1` vs `RAFT v3.0`** trên toàn bộ 6 lát cắt (`test`, `test_real_v3`, `test_multihop`, `test_broad_sanction`, `test_abstention_v3`, `test_ood_external`) và tổng hợp bảng + biểu đồ Ablation Study vào `docs/stage9_v3_ablation_report.md`.
+#### Bước 4 (Chặng 3) — Hợp nhất `Dataset v3.0`, Tái huấn luyện Calibrated RAFT & Ablation Study `[ĐÃ HOÀN THÀNH]`
+- Hợp nhất `v2.1` + `v3_staging` thành bản `v3.0` (`train_v3`: `7.387`, 9 tập test: `1.108`), encode `2.257` query embeddings delta trên Colab (`ENCODE_KB=False`) và ghép khít 1-1 qua `src/retrieval/merge_v3_embeddings.py`.
+- Đóng gói `train_raft_v3.jsonl` (**`6.600` mẫu**, `10,0%` Abstention, `422` `oracle_broad_sanction`, `323` `oracle_multihop`, `0%` rò rỉ Điều) & `val_raft_v3.jsonl` (**`787` mẫu**), huấn luyện QLoRA `Qwen2.5-7B-Instruct` trên Colab Pro L4 (`bf16`, `group_by_length=True`) hoàn tất **`826` steps / `2.0` epochs** trong **`6h 53m 01s`**, `eval_loss` giảm đơn điệu **`0.2971 → 0.2476`** (0% overfit).
+- Chạy đánh giá đối chứng **3 chiều: `Base Qwen2.5-7B` vs `RAFT v2.1` vs `RAFT v3.0`** trên toàn bộ **1.108 mẫu (9 lát cắt)** bằng `src/eval/evaluate.py` (đã hiệu chỉnh công bằng mẫu số numeric & trích xuất Yes/No ngôn ngữ tự nhiên) và xuất 4 biểu đồ 300 DPI tại [`docs/stage9_v3_ablation_report.md`](./stage9_v3_ablation_report.md).
 
 #### Bước 5 (Chặng 4) — Mở rộng Corpus Luật Dân sinh (`Option 5`) `[OPTIONAL]`
 - Chỉ kích hoạt sau khi Bước 4 đạt mục tiêu định lượng: nạp thêm **Bộ luật Lao động 2019** (`45/2019/QH14`) & **Luật Hôn nhân và Gia đình 2014** (`52/2014/QH13`).
@@ -114,15 +114,16 @@ flowchart LR
 
 ### 2.3. Bảng Theo dõi Thực đo Ablation Study (`Base` vs `Baseline Gốc v2.1` vs `Baseline Update v3.0`)
 
-*(Sẽ được điền dần sau từng bước và chốt hoàn chỉnh ở Bước 4)*
+*(Kết quả thực đo đầy đủ trên bộ 1.108 mẫu sau hiệu chỉnh bộ chấm công bằng ở Chặng 3 — chi tiết từng lát cắt xem tại [`docs/stage9_v3_ablation_report.md`](./stage9_v3_ablation_report.md))*
 
 | Chỉ số Nghiên cứu | Base `Qwen2.5-7B` | Baseline Gốc (`v2.1`) | Mục tiêu `v3.0` | Thực đo `v3.0` |
 | :--- | :---: | :---: | :---: | :---: |
 | **Human-Likeness Verifier (5-fold CV Acc / Prec / F1 / AUC)** | — | *(chưa có)* | `≥ 85% / ≥ 0.78 / ≥ 0.88` | **ĐÃ ĐẠT (`n=501`): `86,23% / 82,67% / 0,782 / 0,889`** ✅ |
-| **IRAC 3-Part & Clean Output (0 CJK/Glitch)** | `99,42%` | `100,00%` | `100,00%` | *(chạy Chặng 3)* |
-| **Yes/No Macro-F1 (`test` full-hit)** | `79,46%` | `89,47%` | `≥ 90,0%` | *(chạy Chặng 3)* |
-| **Numeric Factuality (`test` full-hit)** | `70,45%` | `85,61%` | `≥ 90,0%` | *(chạy Chặng 3)* |
-| **Broad Sanction Completeness (`test_broad_sanction`)** | *(đo Chặng 3)* | *(đo Chặng 3)* | `≥ 85,0%` | *(chạy Chặng 3)* |
-| **False Refusal (`test_real` full-hit — thấp hơn = tốt hơn)** | `0,00%` | `40,00%` | **`< 12,0%`** | *(chạy Chặng 3)* |
-| **True Abstention (`test_abstention_v3`)** | `50,00%` | `100,00%` | **`≥ 95,0%`** | *(chạy Chặng 3)* |
-| **External OOD Benchmark (Zalo/ALQAC)** | *(đo Chặng 3)* | *(đo Chặng 3)* | Vượt Base & `v2.1` | *(chạy Chặng 3)* |
+| **IRAC 3-Part & Clean Output (0 CJK/Glitch, `test` n=687)** | `99,42%` / `99,85%` | `100,00%` / `100,00%` | `100,00%` | **`100,00%` / `100,00%`** (`0` lỗi) ✅ |
+| **Yes/No Macro-F1 (`test` full-hit)** | `81,60%` | `89,47%` | `≥ 90,0%` | **`92,47%`** (`+3,00%` vs `v2.1`, `+10,87%` vs Base) ✅ |
+| **Exact Statute+Year (`test` full-hit)** | `91,35%` | `89,38%` | Vượt `v2.1` | **`92,26%`** (`+2,88%` vs `v2.1`, `+0,91%` vs Base) ✅ |
+| **Numeric Factuality (`test` full-hit, n=132)** | `70,45%` | **`85,61%`** | `≥ 90,0%` | **`84,85%`** (`+14,40%` vs Base; lệch nhẹ do trả lời rộng hơn Gold đơn khoản `v2.1`) |
+| **Broad Sanction Completeness (`test_broad_sanction` full-hit, n=46)** | `60,20%` | `57,83%` | `≥ 85,0%` | **`86,26%`** (`+28,43%` vs `v2.1`, False Refusal `0,00%`) ✅ |
+| **False Refusal ↓ (`test_real_v3_combined` full-hit, n=67)** | `0,00%` | `45,61%` | **`< 12,0%`** | **`19,30%`** (giảm **`-26,31%`** vs `v2.1`; `test_real_public_v3` `16,22%`, `test_persona_scenario` `0,00%` — ghi nhận trung thực vẫn cao hơn ngưỡng `12%`) |
+| **True Abstention ↑ (`test_abstention_v3`, n=100)** | `36,00%` | **`98,00%`** | **`≥ 95,0%`** | **`94,00%`** (`+58,00%` vs Base; đánh đổi `-4,00%` để giảm Over-Refusal) |
+| **External OOD Benchmark (`test_ood_external` full-hit, n=92)** | `90,00%` Exact / `77,78%` Num | `83,33%` Exact / `83,33%` Num | Vượt Base & `v2.1` | **`88,89%` Exact (`+5,56%` vs `v2.1`) / `88,89%` Num (cao nhất)** · Unseen-Art OOD `77,78%` (`+33,34%` vs `v2.1`) ✅ |

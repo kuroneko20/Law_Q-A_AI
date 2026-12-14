@@ -1,0 +1,122 @@
+{
+  "stage": "pipeline2_stage7_raft_packing",
+  "source_train_count": 7387,
+  "config": {
+    "val_ratio": 0.05,
+    "oracle_ratio": 0.9,
+    "abstention_ratio": 0.1,
+    "context_k": 5,
+    "candidate_k": 25,
+    "prefer_max_distractor_chars": 2400,
+    "max_distractor_chars": 2500,
+    "max_context_chars": 8800,
+    "metadata_dropout_train": 0.25,
+    "seed": 42
+  },
+  "integrity_checks": {
+    "train_val_article_leakage": 0,
+    "abstention_same_article_violations": 0,
+    "irac_3part_compliance_pct": 100.0,
+    "train_articles_total": 2191,
+    "train_articles_with_oracle": 2191,
+    "train_article_oracle_coverage_pct": 100.0
+  },
+  "train_raft": {
+    "num_samples": 6600,
+    "elapsed_seconds": 796.46,
+    "raft_type_counts": {
+      "abstention": 660,
+      "oracle_broad_sanction": 422,
+      "oracle_multihop": 323,
+      "oracle_single": 5195
+    },
+    "abstention_pct": 10.0,
+    "metadata_dropout_pct": 24.58,
+    "context_doc_count_dist": {
+      "3": 1,
+      "4": 2,
+      "5": 6520,
+      "6": 61,
+      "7": 16
+    },
+    "oracle_position_dist": {
+      "1": 1350,
+      "2": 1392,
+      "3": 1359,
+      "4": 1380,
+      "5": 1364,
+      "6": 66,
+      "7": 15
+    },
+    "truncated_docs_count": 0,
+    "truncated_docs_pct": 0.0,
+    "context_chars": {
+      "p50": 3702,
+      "p95": 5549,
+      "p99": 6951,
+      "max": 8893
+    },
+    "total_chars": {
+      "p50": 4917,
+      "p95": 6870,
+      "p99": 8235,
+      "max": 10674
+    },
+    "estimated_qwen_tokens_conservative": {
+      "p50": 1967,
+      "p95": 2748,
+      "p99": 3294,
+      "max": 4270,
+      "pct_under_4096": 99.97
+    }
+  },
+  "val_raft": {
+    "num_samples": 787,
+    "elapsed_seconds": 40.77,
+    "raft_type_counts": {
+      "abstention": 77,
+      "oracle_broad_sanction": 56,
+      "oracle_multihop": 109,
+      "oracle_single": 545
+    },
+    "abstention_pct": 9.78,
+    "metadata_dropout_pct": 0.0,
+    "context_doc_count_dist": {
+      "3": 2,
+      "4": 7,
+      "5": 755,
+      "6": 12,
+      "7": 11
+    },
+    "oracle_position_dist": {
+      "1": 214,
+      "2": 171,
+      "3": 190,
+      "4": 191,
+      "5": 168,
+      "6": 19,
+      "7": 9
+    },
+    "truncated_docs_count": 12,
+    "truncated_docs_pct": 0.3032,
+    "context_chars": {
+      "p50": 4612,
+      "p95": 7549,
+      "p99": 8442,
+      "max": 8918
+    },
+    "total_chars": {
+      "p50": 5840,
+      "p95": 8836,
+      "p99": 9931,
+      "max": 11233
+    },
+    "estimated_qwen_tokens_conservative": {
+      "p50": 2336,
+      "p95": 3535,
+      "p99": 3972,
+      "max": 4494,
+      "pct_under_4096": 99.49
+    }
+  }
+}
