@@ -1,0 +1,39 @@
+{
+  "metrics": {
+    "n_total": 501,
+    "n_human_pos": 167,
+    "n_ai_formal_neg": 334,
+    "cv_folds": 5,
+    "cv_accuracy": 0.8623,
+    "cv_precision": 0.8267,
+    "cv_recall": 0.7425,
+    "cv_f1": 0.7823,
+    "cv_roc_auc": 0.8887,
+    "confusion_matrix": [
+      [
+        308,
+        26
+      ],
+      [
+        43,
+        124
+      ]
+    ]
+  },
+  "feature_importances": {
+    "lexical_overlap_to_law": 0.6951,
+    "word_count": 0.1905,
+    "bureaucratic_density": 0.0,
+    "has_statute_ref": 0.0852,
+    "colloquial_pronoun_count": 0.0293,
+    "direct_consequence_intent": 0.0,
+    "comma_clause_count": 0.0,
+    "avg_word_len": 0.0
+  },
+  "tree_rules_text": "|--- lexical_overlap_to_law <= 0.59\n|   |--- has_statute_ref <= 0.50\n|   |   |--- colloquial_pronoun_count <= 0.50\n|   |   |   |--- word_count <= 22.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- word_count >  22.50\n|   |   |   |   |--- class: 1\n|   |   |--- colloquial_pronoun_count >  0.50\n|   |   |   |--- class: 1\n|   |--- has_statute_ref >  0.50\n|   |   |--- class: 0\n|--- lexical_overlap_to_law >  0.59\n|   |--- word_count <= 25.50\n|   |   |--- word_count <= 10.50\n|   |   |   |--- colloquial_pronoun_count <= 0.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- colloquial_pronoun_count >  0.50\n|   |   |   |   |--- class: 1\n|   |   |--- word_count >  10.50\n|   |   |   |--- lexical_overlap_to_law <= 0.69\n|   |   |   |   |--- class: 0\n|   |   |   |--- lexical_overlap_to_law >  0.69\n|   |   |   |   |--- class: 0\n|   |--- word_count >  25.50\n|   |   |--- class: 1\n",
+  "artifacts": {
+    "model_path": "D:\\bt_lap_trinh\\lap trinh\\LAW_QA_AI\\data\\curation\\human_verifier_tree.pkl",
+    "tree_image": "D:\\bt_lap_trinh\\lap trinh\\LAW_QA_AI\\docs\\assets\\human_verifier_decision_tree.png",
+    "feature_importance_image": "D:\\bt_lap_trinh\\lap trinh\\LAW_QA_AI\\docs\\assets\\human_verifier_feature_importance.png"
+  }
+}

@@ -28,3 +28,9 @@ data/index/
 data/hf_export/
 data/eval/*.jsonl
 models/
+
+# Cache trung gian v3.0, goi RAFT v3 lon & mo hinh pickle tai sinh duoc
+data/dataset/v3/train_raft_v3.jsonl
+data/dataset/v3/val_raft_v3.jsonl
+data/dataset/v3_staging/*.jsonl
+data/curation/*.pkl

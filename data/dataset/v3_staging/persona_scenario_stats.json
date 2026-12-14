@@ -1,0 +1,27 @@
+{
+  "total_generated": 469,
+  "train_count": 420,
+  "test_count": 49,
+  "train_by_domain": {
+    "kinh_te": 103,
+    "hinh_su_dan_su": 141,
+    "giao_thong": 108,
+    "y_te": 68
+  },
+  "test_by_domain": {
+    "hinh_su_dan_su": 17,
+    "y_te": 8,
+    "giao_thong": 13,
+    "kinh_te": 11
+  },
+  "new_law_2023_2025_count": 243,
+  "mean_human_likeness_score": 0.9417,
+  "article_leakage_vs_v21_test": 0,
+  "counters": {
+    "ok": 469,
+    "rej_statute_leak": 2,
+    "rej_numeric": 24,
+    "rej_yes_no_short": 4
+  },
+  "quota_exhausted_encountered": false
+}

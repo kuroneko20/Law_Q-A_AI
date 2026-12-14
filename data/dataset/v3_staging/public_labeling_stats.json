@@ -1,0 +1,29 @@
+{
+  "total_triaged_cached": 654,
+  "verdict_breakdown": {
+    "community:insufficient_context:ok": 180,
+    "community:out_of_scope:ok": 128,
+    "community:in_scope_grounded:ok": 52,
+    "ood:out_of_scope:ok": 81,
+    "ood:insufficient_context:ok": 112,
+    "ood:in_scope_grounded:ok": 92,
+    "community:in_scope_grounded:rej": 5,
+    "ood:in_scope_grounded:rej": 4
+  },
+  "public_scenario_train_count": 46,
+  "public_scenario_test_count": 6,
+  "article_leakage_vs_v21_test": 0,
+  "test_ood_external_count": 92,
+  "test_ood_by_repo": {
+    "GreenNode/zalo-ai-legal-text-retrieval-vn": 25,
+    "another-symato/VMTEB-ALQAC-retrieval": 67
+  },
+  "test_ood_touches_v21_test_article": 8,
+  "test_abstention_v3_count": 100,
+  "test_abstention_v3_by_source": {
+    "v21_abstention_template": 30,
+    "triage_verified_oos": 43,
+    "public_tvpl_oos": 22,
+    "public_ood_oos": 5
+  }
+}

@@ -63,6 +63,17 @@ IRAC_PATTERNS = (
     re.compile(r"\*\*Giải thích[^*]*:\*\*"),
 )
 
+# Các nguồn câu hỏi đời thực/khái quát cần bảo vệ luôn là Oracle để triệt tiêu Over-Refusal (Chặng 3)
+PROTECTED_COLLOQUIAL_ORIGINS: frozenset[str] = frozenset(
+    {
+        "broad_sanction_v3",
+        "public_community_tvpl",
+        "forum_tvpl_deep",
+        "persona_scenario_v3",
+        "human_authored",
+    }
+)
+
 
 def _row_evidence_ids(row: dict) -> list[str]:
     raw_ev = row.get("evidence_chunk_ids")
@@ -170,11 +181,13 @@ def select_abstention_indices(
     *,
     abstention_ratio: float,
     seed: int,
+    protect_colloquial: bool = False,
 ) -> set[int]:
     """
-    Chọn danh sách chỉ số mẫu làm Abstention (mặc định 16%) có bảo vệ độ phủ Điều:
+    Chọn danh sách chỉ số mẫu làm Abstention có bảo vệ độ phủ Điều:
     - Phân tầng đều theo 4 lĩnh vực (`linh_vuc`).
     - Ưu tiên chọn trên các Điều có >= 2 câu hỏi trong split để 100% Điều giữ >= 1 mẫu Oracle thật.
+    - Nếu `protect_colloquial=True`, bỏ qua các mẫu khẩu ngữ/tình huống thực tế để phá shortcut Over-Refusal.
     """
     if abstention_ratio <= 0.0 or not split_indices:
         return set()
@@ -198,10 +211,12 @@ def select_abstention_indices(
             continue
 
         chosen_dom = 0
-        # Vòng 1: chỉ lấy những mẫu mà mọi Điều của nó đều còn >= 2 mẫu Oracle -> bảo vệ 100% độ phủ Điều
+        # Vòng 1: chỉ lấy những mẫu không thuộc nhóm khẩu ngữ được bảo vệ & mọi Điều còn >= 2 mẫu Oracle
         for idx in dom_idxs:
             if chosen_dom >= target:
                 break
+            if protect_colloquial and str(rows[idx].get("query_origin") or "") in PROTECTED_COLLOQUIAL_ORIGINS:
+                continue
             arts = _row_articles(rows[idx], doc_by_id)
             if all(art_remaining[a] >= 2 for a in arts):
                 selected.add(idx)
@@ -215,6 +230,8 @@ def select_abstention_indices(
                 if chosen_dom >= target:
                     break
                 if idx in selected:
+                    continue
+                if protect_colloquial and str(rows[idx].get("query_origin") or "") in PROTECTED_COLLOQUIAL_ORIGINS:
                     continue
                 selected.add(idx)
                 chosen_dom += 1
@@ -232,21 +249,29 @@ def apply_context_budget(
 ) -> tuple[list[dict], list[bool], list[Optional[int]]]:
     """
     Áp dụng Format-Agnostic Context Budget:
-    - KHÔNG BAO GIỜ cắt chunk Oracle (`cap = None`).
+    - Ưu tiên giữ nguyên 100% chunk Oracle (`cap = None`), chỉ thu đều nếu riêng nhóm Oracle >= 5 chunks vượt trần `max_context_chars + 400`.
     - Giới hạn mỗi chunk distractor tối đa `max_distractor_chars` (mặc định 2.500 ký tự).
     - Nếu tổng ký tự khối ngữ cảnh vẫn vượt `max_context_chars` (8.800), bỏ dần distractor hạng thấp nhất.
     """
     active_distractors = list(distractor_docs)
+    oracle_caps: list[Optional[int]] = [None] * len(oracle_docs)
+
+    def _estimate_oracle_chars(o_caps: list[Optional[int]]) -> int:
+        tot = 0
+        for idx, d in enumerate(oracle_docs, start=1):
+            blk, _ = format_single_context_block(
+                d, idx, include_penalty_metadata=include_penalty_metadata, max_raw_chars=o_caps[idx - 1]
+            )
+            tot += len(blk) + 2
+        return tot
+
+    if oracle_docs and _estimate_oracle_chars(oracle_caps) > max_context_chars + 400:
+        even_cap = max(900, (max_context_chars + 400) // len(oracle_docs))
+        oracle_caps = [even_cap] * len(oracle_docs)
 
     def _estimate_total_chars(dists: list[dict]) -> int:
-        total = 0
-        pos = 1
-        for d in oracle_docs:
-            blk, _ = format_single_context_block(
-                d, pos, include_penalty_metadata=include_penalty_metadata, max_raw_chars=None
-            )
-            total += len(blk) + 2
-            pos += 1
+        total = _estimate_oracle_chars(oracle_caps)
+        pos = len(oracle_docs) + 1
         for d in dists:
             blk, _ = format_single_context_block(
                 d,
@@ -265,7 +290,7 @@ def apply_context_budget(
 
     docs = list(oracle_docs) + active_distractors
     is_oracle_flags = [True] * len(oracle_docs) + [False] * len(active_distractors)
-    caps: list[Optional[int]] = [None] * len(oracle_docs) + [max_distractor_chars] * len(active_distractors)
+    caps: list[Optional[int]] = oracle_caps + [max_distractor_chars] * len(active_distractors)
     return docs, is_oracle_flags, caps
 
 
@@ -394,7 +419,8 @@ def pack_split(
             raft_type = "abstention"
         else:
             oracle_docs = [doc_by_id[cid] for cid in ev_ids]
-            need_dist = max(0, context_k - len(oracle_docs))
+            is_broad = str(row.get("question_type") or "") == "broad_sanction_inquiry"
+            need_dist = max(1, context_k - len(oracle_docs)) if is_broad else max(0, context_k - len(oracle_docs))
             distractors = pick_hard_negatives(
                 hits,
                 need=need_dist,
@@ -406,7 +432,12 @@ def pack_split(
                 rng=rng,
             )
             answer_text = str(row["answer"]).strip()
-            raft_type = "oracle_multihop" if len(oracle_docs) >= 2 else "oracle_single"
+            if is_broad:
+                raft_type = "oracle_broad_sanction"
+            elif len(oracle_docs) >= 2:
+                raft_type = "oracle_multihop"
+            else:
+                raft_type = "oracle_single"
 
         docs, is_oracle_flags, caps = apply_context_budget(
             oracle_docs,
@@ -562,20 +593,17 @@ def validate_packed_splits(
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Stage 7: Dong goi du lieu huan luyen RAFT (CPU local)")
-    p.add_argument("--train-file", type=Path, default=DATASET_DIR / "train.jsonl", help="Tap train v2.1")
+    p = argparse.ArgumentParser(description="Stage 7 / Chặng 3: Dong goi du lieu huan luyen RAFT (CPU local)")
+    p.add_argument("--preset", choices=["v21", "v3"], default="v21", help="Chon cau hinh mac dinh cho v2.1 hoac v3.0 (10%% Abstention)")
+    p.add_argument("--train-file", type=Path, default=None, help="Tap train JSONL")
     p.add_argument("--index-dir", type=Path, default=INDEX_DIR, help="Thu muc chi muc Stage 6 (data/index)")
-    p.add_argument(
-        "--train-embeddings",
-        type=Path,
-        default=INDEX_DIR / "train_query_embeddings.npy",
-        help="File .npy embeddings cua train.jsonl (tu Colab Pro)",
-    )
-    p.add_argument("--out-train", type=Path, default=DATASET_DIR / "train_raft.jsonl")
-    p.add_argument("--out-val", type=Path, default=DATASET_DIR / "val_raft.jsonl")
-    p.add_argument("--out-stats", type=Path, default=DATASET_DIR / "raft_stats.json")
+    p.add_argument("--train-embeddings", type=Path, default=None, help="File .npy embeddings cua tap train")
+    p.add_argument("--out-train", type=Path, default=None)
+    p.add_argument("--out-val", type=Path, default=None)
+    p.add_argument("--out-stats", type=Path, default=None)
     p.add_argument("--val-ratio", type=float, default=0.05, help="Ty le tach val_raft theo cap Dieu (mac dinh: 0.05)")
-    p.add_argument("--oracle-ratio", type=float, default=0.84, help="Ty le mau co Oracle (mac dinh: 0.84 -> 16%% Abstention)")
+    p.add_argument("--oracle-ratio", type=float, default=None, help="Ty le mau co Oracle (v21=0.84, v3=0.90)")
+    p.add_argument("--protect-colloquial-oracle", action="store_true", help="Khong chon mau khau ngu/tinh huong lam Abstention")
     p.add_argument("--context-k", type=int, default=5, help="So tai lieu ngu canh moi mau (mac dinh: 5)")
     p.add_argument("--candidate-k", type=int, default=25, help="So ung vien Hybrid RRF dao hard negatives (mac dinh: 25)")
     p.add_argument("--prefer-max-distractor-chars", type=int, default=2400)
@@ -586,7 +614,25 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--limit", type=int, default=0, help="Chi chay thu N mau dau (0 = toan tap)")
     p.add_argument("--dry-run", action="store_true", help="Chay kiem thu nhung khong ghi file dau ra")
     p.add_argument("--verbose", action="store_true")
-    return p.parse_args()
+    args = p.parse_args()
+
+    if args.preset == "v3":
+        v3_dir = DATASET_DIR / "v3"
+        args.train_file = args.train_file or (v3_dir / "train_v3.jsonl")
+        args.train_embeddings = args.train_embeddings or (INDEX_DIR / "train_v3_query_embeddings.npy")
+        args.out_train = args.out_train or (v3_dir / "train_raft_v3.jsonl")
+        args.out_val = args.out_val or (v3_dir / "val_raft_v3.jsonl")
+        args.out_stats = args.out_stats or (v3_dir / "raft_stats_v3.json")
+        args.oracle_ratio = 0.90 if args.oracle_ratio is None else args.oracle_ratio
+        args.protect_colloquial_oracle = True
+    else:
+        args.train_file = args.train_file or (DATASET_DIR / "train.jsonl")
+        args.train_embeddings = args.train_embeddings or (INDEX_DIR / "train_query_embeddings.npy")
+        args.out_train = args.out_train or (DATASET_DIR / "train_raft.jsonl")
+        args.out_val = args.out_val or (DATASET_DIR / "val_raft.jsonl")
+        args.out_stats = args.out_stats or (DATASET_DIR / "raft_stats.json")
+        args.oracle_ratio = 0.84 if args.oracle_ratio is None else args.oracle_ratio
+    return args
 
 
 def main() -> int:
@@ -600,7 +646,9 @@ def main() -> int:
     train_rows = load_jsonl(args.train_file)
     embeddings = np.load(args.train_embeddings)
 
-    qa_ids_path = args.train_embeddings.with_name("train_qa_ids.json")
+    emb_name = args.train_embeddings.name
+    qa_ids_cand = args.train_embeddings.with_name(emb_name.replace("_query_embeddings.npy", "_qa_ids.json"))
+    qa_ids_path = qa_ids_cand if qa_ids_cand.exists() else args.train_embeddings.with_name("train_qa_ids.json")
     if qa_ids_path.exists():
         emb_qids = json.loads(qa_ids_path.read_text(encoding="utf-8"))
         row_qids = [str(r["qa_id"]) for r in train_rows]
@@ -637,10 +685,20 @@ def main() -> int:
 
     # 2. Chon tap mau Abstention co bao ve do phu Dieu
     train_abs = select_abstention_indices(
-        train_rows, train_idxs, doc_by_id, abstention_ratio=abstention_ratio, seed=args.seed + 1
+        train_rows,
+        train_idxs,
+        doc_by_id,
+        abstention_ratio=abstention_ratio,
+        seed=args.seed + 1,
+        protect_colloquial=args.protect_colloquial_oracle,
     )
     val_abs = select_abstention_indices(
-        train_rows, val_idxs, doc_by_id, abstention_ratio=abstention_ratio, seed=args.seed + 2
+        train_rows,
+        val_idxs,
+        doc_by_id,
+        abstention_ratio=abstention_ratio,
+        seed=args.seed + 2,
+        protect_colloquial=args.protect_colloquial_oracle,
     )
 
     # 3. Dong goi 2 tap train_raft & val_raft
