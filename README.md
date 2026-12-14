@@ -276,7 +276,8 @@ project/
 │   │   ├── mine_forum_scenarios.py      # v3 Stage 3: Đào sâu tình huống từ 179.458 câu tuvanphapluat
 │   │   ├── generate_persona_scenarios.py # v3 Stage 3: Sinh tình huống kể chuyện theo 6 vai diễn (2023-2025)
 │   │   ├── refine_v21_mechanical_queries.py # v3 Stage 3: Tinh lọc & viết lại 760 câu máy móc/lộ luật trong v2.1
-│   │   └── merge_dataset_v3.py          # v3 Stage 3: Hợp nhất Dataset v3.0 (0% leakage) & delta encode list
+│   │   ├── merge_dataset_v3.py          # v3 Stage 3: Hợp nhất Dataset v3.0 (0% leakage) & delta encode list
+│   │   └── export_hf_dataset_v3.py      # v3 Stage 3: Đóng gói & đẩy Hugging Face (configs: qa_v3, qa, corpus)
 │   ├── retrieval/                       # [HYBRID RAG — STAGE 6 & v3 STAGE 4]
 │   │   ├── text_utils.py                # Stage 6: build_index_text, SHA-256 checksum (re-export từ src.common)
 │   │   ├── build_index.py               # Stage 6: Dựng Docstore + BM25 + FAISS IndexFlatIP (--from-embeddings)
@@ -382,6 +383,10 @@ python src/v3_upgrade/mine_forum_scenarios.py --batch-size 4 --workers 2
 python src/v3_upgrade/generate_persona_scenarios.py --batch-size 3 --workers 2
 python src/v3_upgrade/refine_v21_mechanical_queries.py --batch-size 10 --workers 2
 python src/v3_upgrade/merge_dataset_v3.py
+
+# Đóng gói chuẩn Hugging Face v3.0 (cùng v2.1 & corpus) & đẩy lên Hugging Face Hub
+python src/v3_upgrade/export_hf_dataset_v3.py
+python src/v3_upgrade/export_hf_dataset_v3.py --push
 
 # v3 Stage 4: Encode 2.257 câu delta trên Colab (encode_bge_m3_colab.ipynb) -> Đóng gói RAFT 10% & Eval v3 trên CPU
 python src/retrieval/merge_v3_embeddings.py
