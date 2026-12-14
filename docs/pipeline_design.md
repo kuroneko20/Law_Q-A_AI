@@ -4,7 +4,7 @@ Tài liệu này mô tả bản thiết kế kỹ thuật đầy đủ của d�
 
 1. **PIPELINE I — Data Engineering & Human-Centric Dataset Creation (Stage 1 → Stage 5):** `[ĐÃ HOÀN THÀNH 100%]` — Xây dựng kho tri thức pháp lý 5.501 chunks và bộ dữ liệu Q&A **v2.1** gồm **6.997 mẫu** (`train`: 6.243, `test`: 687, `test_real_queries`: 26, `test_multihop`: 41), đạt **100% độ phủ 2.614 Điều**, **0% leakage**, **100% IRAC & Numeric Grounding**, tích hợp **Human-in-the-Loop**, **Multi-Hop**, **ViLexNorm** và **Human Spot-Check (50 mẫu)**.
 2. **PIPELINE II — Hybrid RAG, RAFT QLoRA Training & Evaluation (Stage 6 → Stage 8):** `[ĐÃ HOÀN THÀNH 100%]` — Hệ thống truy xuất lai (`BAAI/bge-m3` FAISS + `BM25` + `RRF`), đóng gói ngữ cảnh `RAFT`, tinh chỉnh `Qwen2.5-7B-Instruct` QLoRA trên Colab Pro L4 (`best eval_loss = 0.2220`), đánh giá đối chứng `Base vs RAFT` trên 810 mẫu (`bf16` gốc + LoRA PEFT, `100%` IRAC, `100%` True Abstention, `+15,16%` Numeric Factuality) và Demo Web `Gradio` (`app.py`).
-3. **NÂNG CẤP NGHIÊN CỨU `v3.0` (`feat/v3-research-upgrade` — Chặng 2A → 2B → 2C & Khung Chặng 3):** `[ĐÃ XONG DỮ LIỆU & KHUNG CHẶNG 3 — SẴN SÀNG COLAB]` — Hợp nhất **`Dataset v3.0`** (`train_v3`: **7.387** mẫu, **9 lát cắt test = 1.108 mẫu**, **0% leakage**), bổ sung **Hybrid Human-Likeness Verifier** (`DecisionTreeClassifier` cân bằng `n=501`: CV Acc `86,23%`, AUC `0,8887`), **Sibling-Clause Expansion**, **Calibrated RAFT `10%` Abstention** và bộ **Ablation Study 3 chiều** (`Base` vs `v2.1` vs `v3.0`).
+3. **NÂNG CẤP NGHIÊN CỨU `v3.0` (`v3 Stage 1 → v3 Stage 4`):** `[ĐÃ HOÀN THÀNH 100%]` — Hợp nhất **`Dataset v3.0`** (`train_v3`: **7.387** mẫu, **9 lát cắt test = 1.108 mẫu**, **0% leakage**), bổ sung **Hybrid Human-Likeness Verifier** (`DecisionTreeClassifier` cân bằng `n=501`: CV Acc `86,23%`, AUC `0,8887`), **Sibling-Clause Expansion**, **Calibrated RAFT `10%` Abstention**, huấn luyện QLoRA `v3.0` (`826 steps`, `eval_loss = 0.2476`) và **Ablation Study 3 chiều** (`Base` vs `v2.1` vs `v3.0`).
 
 ---
 
@@ -41,10 +41,10 @@ flowchart TB
         S6 --> S8
     end
 
-    subgraph P3["RESEARCH UPGRADE v3.0 (feat/v3-research-upgrade)"]
+    subgraph P3["UPGRADE NGHIÊN CỨU v3.0 (TÁCH MẠCH VỚI BASELINE v2.1)"]
         direction LR
-        V3A["Chặng 2A [ĐÃ XONG]<br/>Crawl HF 740 câu + Decision Tree v3.0<br/>CV Acc 86.23% | Sibling Expansion"] --> V3B["Chặng 2B + 2C + Refine [ĐÃ XONG]<br/>432 Broad Sanction + 357 Forum + 469 Persona<br/>+ 760 v2.1 Refined → train_v3 (7.387)"]
-        V3B --> V3C["Chặng 3 [KHUNG XONG — SẴN SÀNG COLAB]<br/>Encode 2.257 delta + RAFT 10% + L4<br/>3-Way Ablation (1.108 mẫu, 9 lát cắt)"]
+        V3A["v3 Stage 1 [ĐÃ XONG]<br/>Crawl HF 740 câu + Decision Tree v3.0<br/>CV Acc 86.23% | Sibling Expansion"] --> V3B["v3 Stage 2 & 3 [ĐÃ XONG]<br/>432 Broad Sanction + 357 Forum + 469 Persona<br/>+ 760 v2.1 Refined → train_v3 (7.387)"]
+        V3B --> V3C["v3 Stage 4 [ĐÃ XONG]<br/>Encode 2.257 delta + RAFT 10% (6.600+787)<br/>L4 6h53m (eval_loss=0.2476) | Ablation 1.108"]
     end
 
     S3 --> S6
@@ -69,7 +69,7 @@ flowchart TB
 | **Stage 4: QA Gen & 100% Article Coverage** | `src/qa/generate_qa.py`, `src/qa/curate_qa.py` | Bộ Q&A cơ sở v1.0 (**6.519 mẫu**) | Stratified Sampling + Multi-Style ALQAC/IRAC/RAFT + 4 pha tinh lọc DEITA có Coverage Guard + `--retry-uncovered` đạt **100% độ phủ `2.614/2.614 Điều`**, **0% leakage** (Group Split 90/10 theo `(so_hieu, dieu_so)`). |
 | **Stage 5: Human-Centric Upgrade & Polishing** | `src/curation/*` (`prepare_human_kit`, `generate_gforms_script`, `upgrade_dataset`, `humanize_dataset`, `build_spot_check_ui`, `polish_answers`, `export_hf_dataset`) | **Dataset v2.1 (`6.997` mẫu):** `train.jsonl` (6.243), `test.jsonl` (687), `test_real_queries.jsonl` (26), `test_multihop.jsonl` (41), `qa_stats.json` | 5 bước chuẩn hóa chuyên sâu: **(1)** Thu **67 câu thật từ 6 cộng tác viên** qua 7 gói Google Forms 1-Link Router (`overlap = 49,8%`); **(2)** ViLexNorm Dual-View Triage (57 QA + 10 `style_exemplars_only`), Few-Shot Low-Overlap `< 55%` & **326 mẫu Multi-Hop**; **(3)** Chuyển giọng hàng loạt với **Per-Article Balanced Guard** (**27,45%** train human-style, 100% Điều giữ $\ge 1$ câu chuẩn mực) + **12% ViLexNorm noise** trên train; **(4)** Chấm tay 50 mẫu qua `spot_check_50_viewer.html` (**94% Pass+Minor**); **(5)** Vá dứt điểm **4 lỗi hệ thống phần trả lời** (`0` short_answer rỗng, `0` rác `. 1`, `0` gãy dòng tiêu đề, giảm `90,9%` lỗi `statute_lookup`). |
 
-> Tài liệu chi tiết của Pipeline I: [`qa_prompt_spec.md`](./qa_prompt_spec.md), [`qa_data_generation_guide.md`](./qa_data_generation_guide.md), [`phase4_qa_evaluation_report.md`](./phase4_qa_evaluation_report.md) và [`stage5_human_centric_dataset_v2.md`](./stage5_human_centric_dataset_v2.md).
+> Tài liệu chi tiết của Pipeline I (`v2.1`): [`specs/qa_prompt_spec.md`](./specs/qa_prompt_spec.md), [`specs/qa_data_generation_guide.md`](./specs/qa_data_generation_guide.md), [`reports/v21/stage4_qa_evaluation.md`](./reports/v21/stage4_qa_evaluation.md) và [`reports/v21/stage5_human_centric_dataset.md`](./reports/v21/stage5_human_centric_dataset.md).
 
 ---
 
@@ -111,7 +111,7 @@ flowchart TB
 
 ### Stage 7: Đóng gói RAFT & QLoRA Fine-tuning trên Colab Pro (`src/training/` & `notebooks/train_qwen_colab.ipynb`) — `[ĐÃ HOÀN THÀNH]`
 
-> Bản thiết kế chi tiết xem tại [`stage7_raft_qlora_plan.md`](./stage7_raft_qlora_plan.md); bảng đối chiếu thực đo & 4 ca nghiệm thu Base vs RAFT xem tại [`stage7_training_forecast_and_criteria.md`](./stage7_training_forecast_and_criteria.md).
+> Bản thiết kế chi tiết xem tại [`specs/stage7_raft_qlora_plan.md`](./specs/stage7_raft_qlora_plan.md); bảng đối chiếu thực đo & 4 ca nghiệm thu Base vs RAFT xem tại [`reports/v21/stage7_training_report.md`](./reports/v21/stage7_training_report.md).
 
 * **Môi trường:** Máy cá nhân (CPU) cho khâu đóng gói `train_raft.jsonl` (tận dụng `faiss.index` + `bm25.pkl` + `train_query_embeddings.npy`) → **Google Colab Pro (GPU T4 / L4 / A100)** cho Fine-tuning QLoRA (tự động chọn `bf16` trên L4/A100 hoặc `fp16` trên T4, lưu checkpoint định kỳ vào Google Drive, chạy smoke-test trước khi train toàn tập).
 * **Model nền:** `unsloth/Qwen2.5-7B-Instruct-bnb-4bit`.
@@ -148,7 +148,7 @@ Bạn là trợ lý pháp lý AI Việt Nam. Chỉ sử dụng thông tin trong 
 
 ### Stage 8: Đánh giá Đa tầng & Demo Web (`src/eval/` & `app.py`) — `[ĐÃ HOÀN THÀNH]`
 
-> Báo cáo định lượng đầy đủ & phân tích lỗi xem tại [`stage8_evaluation_report.md`](./stage8_evaluation_report.md).
+> Báo cáo định lượng đầy đủ & phân tích lỗi xem tại [`reports/v21/stage8_evaluation_report.md`](./reports/v21/stage8_evaluation_report.md).
 
 #### 8.1. Đánh giá tách bạch 2 tầng trên 810 mẫu đóng băng (`bf16` gốc + PEFT LoRA)
 * **Đóng gói đầu vào (`src/eval/prepare_eval_inputs.py`):** Truy xuất Top-5 thực tế qua `HybridRetriever` cho 5 lát cắt (`test` 687, `test_real_clean` 26, `test_real_raw` 26, `test_multihop` 41, `test_abstention` 30 câu ngoài 11 bộ luật từ `abstention_template.csv`).
@@ -167,30 +167,30 @@ Bạn là trợ lý pháp lý AI Việt Nam. Chỉ sử dụng thông tin trong 
 
 ---
 
-## 5. NÂNG CẤP NGHIÊN CỨU v3.0 (`feat/v3-research-upgrade` — Chặng 2A → 2B → 2C → Chặng 3 `[ĐÃ HOÀN THÀNH]`)
+## 5. NÂNG CẤP NGHIÊN CỨU v3.0 (`v3 Stage 1 → v3 Stage 4` `[ĐÃ HOÀN THÀNH]`)
 
 > Bản thiết kế đối chứng chi tiết Baseline Gốc (`v2.1`) vs Baseline Update (`v3.0`) xem tại [`v3_research_plan_and_baseline.md`](./v3_research_plan_and_baseline.md).
 
-### 5.1. Chặng 2A — Crawl Công khai, Decision Tree Verifier & Sibling-Clause Expansion `[ĐÃ HOÀN THÀNH]`
-* **Thu thập nguồn công khai (`src/curation/crawl_public_queries.py`):** Tải và làm sạch Unicode NFC + ẩn danh PII + Anti-SEO từ 3 bộ dữ liệu mở trên Hugging Face Hub (`phamson02/tuvanphapluat`: **440** câu gồm 365 in-scope + 75 OOS; `GreenNode/zalo-ai-legal-text-retrieval-vn`: **180** câu; `another-symato/VMTEB-ALQAC-retrieval`: **120** câu) — tổng **740** câu sạch, `0` trùng lặp với `v2.1`.
-* **Hybrid Human-Likeness Verifier (`src/curation/human_likeness_verifier.py`):** Bộ phân loại 2 tầng gồm **Decision Tree (`max_depth=4`, 8 đặc trưng định lượng)** + **LLM Critic Agent**. Trên tập cân bằng **`v3.0` (`n = 501`: 167 người thật vs 334 AI/hình thức)**, kiểm định 5-Fold Stratified CV đạt **`Accuracy = 86,23%`**, **`Precision = 82,67%`**, **`Recall = 74,25%`**, **`F1 = 0,7823`**, **`ROC-AUC = 0,8887`**; xuất 2 biểu đồ [`human_verifier_decision_tree.png`](./assets/human_verifier_decision_tree.png) và [`human_verifier_feature_importance.png`](./assets/human_verifier_feature_importance.png).
+### 5.1. `v3 Stage 1` — Crawl Công khai, Decision Tree Verifier & Sibling-Clause Expansion `[ĐÃ HOÀN THÀNH]`
+* **Thu thập nguồn công khai (`src/v3_upgrade/crawl_public_queries.py`):** Tải và làm sạch Unicode NFC + ẩn danh PII + Anti-SEO từ 3 bộ dữ liệu mở trên Hugging Face Hub (`phamson02/tuvanphapluat`: **440** câu gồm 365 in-scope + 75 OOS; `GreenNode/zalo-ai-legal-text-retrieval-vn`: **180** câu; `another-symato/VMTEB-ALQAC-retrieval`: **120** câu) — tổng **740** câu sạch, `0` trùng lặp với `v2.1`.
+* **Hybrid Human-Likeness Verifier (`src/v3_upgrade/human_likeness_verifier.py`):** Bộ phân loại 2 tầng gồm **Decision Tree (`max_depth=4`, 8 đặc trưng định lượng)** + **LLM Critic Agent**. Trên tập cân bằng **`v3.0` (`n = 501`: 167 người thật vs 334 AI/hình thức)**, kiểm định 5-Fold Stratified CV đạt **`Accuracy = 86,23%`**, **`Precision = 82,67%`**, **`Recall = 74,25%`**, **`F1 = 0,7823`**, **`ROC-AUC = 0,8887`**; xuất 2 biểu đồ [`human_verifier_decision_tree.png`](./assets/human_verifier_decision_tree.png) và [`human_verifier_feature_importance.png`](./assets/human_verifier_feature_importance.png).
 * **Sibling-Clause Expansion (`src/retrieval/retriever.py`):** Bổ sung `expand_siblings=True` và `is_broad_sanction_query()` tương thích ngược, tự động mở rộng toàn bộ các Khoản chế tài cùng Điều từ Top-1 khi gặp câu hỏi khái quát hậu quả mà không làm thay đổi thứ tự Top-5 gốc.
 
-### 5.2. Chặng 2B — Câu hỏi Khái quát Toàn Điều & Gán nhãn Công khai / OOD `[ĐÃ HOÀN THÀNH]`
-* **`src/curation/generate_broad_sanctions.py`:** Hoàn thiện **`432 / 432` Điều chế tài (100%)** (`broad_sanction_train`: **386**, `broad_sanction_test`: **46** — gồm `383` mẫu Gemini và `49` mẫu `agent-curated-v3` gắn nhãn minh bạch), đạt **100% IRAC 3 phần**, **100% Numeric Grounding**, **0% rò rỉ Điều**.
-* **`src/curation/label_public_queries.py`:** Triage toàn bộ **`654 / 654`** ứng viên công khai từ Chặng 2A qua Hybrid Retrieval + Gemini 2024–2025 → xuất `public_scenario_train.jsonl` (**46** mẫu), `public_scenario_test.jsonl` (**6** mẫu), `test_ood_external.jsonl` (**92** mẫu: 67 ALQAC + 25 Zalo Legal), và `test_abstention_v3.jsonl` (**100** mẫu cân bằng đa lĩnh vực OOS).
+### 5.2. `v3 Stage 2` — Câu hỏi Khái quát Toàn Điều & Gán nhãn Công khai / OOD `[ĐÃ HOÀN THÀNH]`
+* **`src/v3_upgrade/generate_broad_sanctions.py`:** Hoàn thiện **`432 / 432` Điều chế tài (100%)** (`broad_sanction_train`: **386**, `broad_sanction_test`: **46** — gồm `383` mẫu Gemini và `49` mẫu `agent-curated-v3` gắn nhãn minh bạch), đạt **100% IRAC 3 phần**, **100% Numeric Grounding**, **0% rò rỉ Điều**.
+* **`src/v3_upgrade/label_public_queries.py`:** Triage toàn bộ **`654 / 654`** ứng viên công khai từ `v3 Stage 1` qua Hybrid Retrieval + Gemini 2024–2025 → xuất `public_scenario_train.jsonl` (**46** mẫu), `public_scenario_test.jsonl` (**6** mẫu), `test_ood_external.jsonl` (**92** mẫu: 67 ALQAC + 25 Zalo Legal), và `test_abstention_v3.jsonl` (**100** mẫu cân bằng đa lĩnh vực OOS).
 
-### 5.3. Chặng 2C & Tinh lọc `v2.1` Phương án 2 `[ĐÃ HOÀN THÀNH]`
-* **`src/curation/mine_forum_scenarios.py` (Nhánh 2C-1):** Quét `179.458` câu `phamson02/tuvanphapluat` với lọc 2 tầng (mở rộng `10–100` từ, loại OOS/SEO, BM25 + trần `<= 2` câu/Điều) trên `900` ứng viên (`563` Điều) → **`357`** mẫu thật 100% (`forum_scenario_train`: **322**, `forum_scenario_test`: **35**, `mean_p_human = 0,7210`, **0% leakage**).
-* **`src/curation/generate_persona_scenarios.py` (Nhánh 2C-2):** Chọn `500` Điều trọng điểm theo **6 vai diễn đời thực**, sinh **`469`** tình huống kể chuyện đa tình tiết (`persona_scenario_train`: **420**, `persona_scenario_test`: **49**, **`mean_p_human = 0,9417`**, **`243`** mẫu luật mới 2023–2025, **0% leakage**).
-* **`src/curation/refine_v21_mechanical_queries.py` (Phương án 2):** Chọn `1.012` câu máy móc/lộ luật trong `v2.1` (`881` synthetic `overlap >= 0,85`, `131` lộ số Điều/NĐ, `8` hành chính), viết lại riêng trường `question` (giữ 100% đáp án vàng) qua cổng chống thoái hóa được **`760`** mẫu (`acceptance = 83,33%`, `mean_p_human` tăng **`0,1117 → 0,7053`**).
-* **Hợp nhất `Dataset v3.0` (`src/curation/merge_dataset_v3.py`):**
+### 5.3. `v3 Stage 3` — Mở rộng Tình huống, Tinh lọc `v2.1` & Hợp nhất `Dataset v3.0` `[ĐÃ HOÀN THÀNH]`
+* **`src/v3_upgrade/mine_forum_scenarios.py`:** Quét `179.458` câu `phamson02/tuvanphapluat` với lọc 2 tầng (mở rộng `10–100` từ, loại OOS/SEO, BM25 + trần `<= 2` câu/Điều) trên `900` ứng viên (`563` Điều) → **`357`** mẫu thật 100% (`forum_scenario_train`: **322**, `forum_scenario_test`: **35**, `mean_p_human = 0,7210`, **0% leakage**).
+* **`src/v3_upgrade/generate_persona_scenarios.py`:** Chọn `500` Điều trọng điểm theo **6 vai diễn đời thực**, sinh **`469`** tình huống kể chuyện đa tình tiết (`persona_scenario_train`: **420**, `persona_scenario_test`: **49**, **`mean_p_human = 0,9417`**, **`243`** mẫu luật mới 2023–2025, **0% leakage**).
+* **`src/v3_upgrade/refine_v21_mechanical_queries.py`:** Chọn `1.012` câu máy móc/lộ luật trong `v2.1` (`881` synthetic `overlap >= 0,85`, `131` lộ số Điều/NĐ, `8` hành chính), viết lại riêng trường `question` (giữ 100% đáp án vàng) qua cổng chống thoái hóa được **`760`** mẫu (`acceptance = 83,33%`, `mean_p_human` tăng **`0,1117 → 0,7053`**).
+* **Hợp nhất `Dataset v3.0` (`src/v3_upgrade/merge_dataset_v3.py`):**
   * `data/dataset/v3/train_v3.jsonl`: **`7.387` mẫu** (`2.348` Điều độc lập, **100% IRAC**, **0% rò rỉ Điều**), nâng `mean_p_human` toàn tập train từ **`0,3564 → 0,4635`**, giảm lộ số Điều từ **`2,10% → 0,23%`** và `overlap >= 0,85` từ **`15,17% → 6,97%`**.
   * **9 lát cắt Test (`1.108` mẫu):** `test` (687), `test_real_clean` (26), `test_real_raw` (26), `test_real_public_v3` (41), `test_persona_scenario` (49), `test_multihop` (41), `test_broad_sanction` (46), `test_ood_external` (92), `test_abstention_v3` (100).
   * `v3_new_queries_to_encode.jsonl`: **`2.257`** câu mới & câu viết lại sẵn sàng encode delta trên Colab.
 
-### 5.4. Chặng 3 — Calibrated RAFT (10%), QLoRA `v3.0` & Ablation Study 3 chiều `[ĐÃ HOÀN THÀNH]`
+### 5.4. `v3 Stage 4` — Calibrated RAFT (10%), QLoRA `v3.0` & Ablation Study 3 chiều `[ĐÃ HOÀN THÀNH]`
 * **Encode & Ghép Embeddings (`notebooks/encode_bge_m3_colab.ipynb`, `src/retrieval/merge_v3_embeddings.py`):** Chế độ `ENCODE_V3_DELTA = True` encode 2.257 câu mới/viết lại trên Colab và căn chỉnh 1-1 với tập embeddings `v2.1`.
 * **Calibrated RAFT Packing (`src/training/pack_raft.py --preset v3`):** Đóng gói **`train_raft_v3` (`6.600` mẫu)** và **`val_raft_v3` (`787` mẫu)** với **`10,0%` Abstention** (hạ từ `16%`), `--protect-colloquial-oracle`, `0` truncated docs, và `0%` rò rỉ Điều.
 * **Huấn luyện QLoRA `v3.0` (`notebooks/train_qwen_colab.ipynb`, `RUN_VERSION = 'v3'`):** `Qwen2.5-7B-Instruct` 4-bit QLoRA trên Colab L4 (`bf16`, `group_by_length=True`), hoàn tất **`826` steps / `2.0` epochs (`6h 53m 01s`)**, **`eval_loss` giảm đơn điệu `0.2971 → 0.2476`**, lưu tách biệt adapter tại `models/qwen25_7b_legal_raft_v3_lora/`.
-* **Đánh giá Ablation 3 chiều (`src/eval/prepare_eval_inputs.py --suite v3`, `notebooks/eval_qwen_colab.ipynb`, `src/eval/evaluate.py`, `src/eval/plot_ablation_v3.py`):** Đo đối chứng `Base` vs `RAFT v2.1` vs `RAFT v3.0` trên **1.108 mẫu (9 lát cắt)**; kết quả chính: **`Broad Sanction Completeness = 86,26%`** (`+28,43%` vs `v2.1`, False Refusal `0%`), **`test` Yes/No F1 = `92,47%`** (`+3,00%`), `test_real_v3_combined` False Refusal giảm từ `45,61% → 19,30%` (`-26,31%`), `test_persona_scenario` đạt `89,47%` Yes/No Acc & `0%` False Refusal, `test_abstention_v3` giữ `94,00%`, và `test_ood_external` Numeric đạt **`88,89%`**. Báo cáo & 4 biểu đồ 300 DPI lưu tại [`stage9_v3_ablation_report.md`](./stage9_v3_ablation_report.md).
+* **Đánh giá Ablation 3 chiều (`src/eval/prepare_eval_inputs.py --suite v3`, `notebooks/eval_qwen_colab.ipynb`, `src/eval/evaluate.py`, `src/eval/plot_ablation_v3.py`):** Đo đối chứng `Base` vs `RAFT v2.1` vs `RAFT v3.0` trên **1.108 mẫu (9 lát cắt)**; kết quả chính: **`Broad Sanction Completeness = 86,26%`** (`+28,43%` vs `v2.1`, False Refusal `0%`), **`test` Yes/No F1 = `92,47%`** (`+3,00%`), `test_real_v3_combined` False Refusal giảm từ `45,61% → 19,30%` (`-26,31%`), `test_persona_scenario` đạt `89,47%` Yes/No Acc & `0%` False Refusal, `test_abstention_v3` giữ `94,00%`, và `test_ood_external` Numeric đạt **`88,89%`**. Báo cáo & 4 biểu đồ 300 DPI lưu tại [`reports/v3/v3_ablation_report.md`](./reports/v3/v3_ablation_report.md).

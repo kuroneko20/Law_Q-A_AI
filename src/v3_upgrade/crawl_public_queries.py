@@ -1,5 +1,5 @@
 """
-Dataset v3.0 — Chặng 2A (Option 3 & Option 2): Thu thập, Lọc PII & Phân luồng Câu hỏi Công khai từ Hugging Face Hub.
+Dataset v3.0 — v3 Stage 1: Thu thập, Lọc PII & Phân luồng Câu hỏi Công khai từ Hugging Face Hub.
 
 Nguyên tắc khoa học & đạo đức dữ liệu:
   1. Chỉ khai thác các tập dữ liệu công khai hợp lệ trên Hugging Face Hub qua `datasets` API (streaming nhẹ).
@@ -12,7 +12,7 @@ Nguyên tắc khoa học & đạo đức dữ liệu:
      - `external_ood_candidates.jsonl`: ~150 câu hỏi từ Zalo Legal / ALQAC phục vụ External OOD Benchmark (Option 2).
 
 Cách chạy:
-  python src/curation/crawl_public_queries.py
+  python src/v3_upgrade/crawl_public_queries.py
 """
 
 from __future__ import annotations

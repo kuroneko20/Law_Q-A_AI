@@ -1,5 +1,5 @@
 """
-Dataset v3.0 — Chặng 1 (Option 1): Hybrid Human-Likeness Verifier (Decision Tree + Critic Agent).
+Dataset v3.0 — v3 Stage 1: Hybrid Human-Likeness Verifier (Decision Tree + Critic Agent).
 
 Kiến trúc kiểm định độ giống giọng người thật gồm 2 tầng:
   - Tầng 1 (Explainable Decision Tree — CPU, 0 đồng):
@@ -13,10 +13,10 @@ Kiến trúc kiểm định độ giống giọng người thật gồm 2 tầng
 
 Ví dụ sử dụng:
   # Huấn luyện Decision Tree + 5-fold CV + xuất 2 biểu đồ báo cáo
-  python src/curation/human_likeness_verifier.py --train-tree
+  python src/v3_upgrade/human_likeness_verifier.py --train-tree
 
   # Kiểm toán phân bố điểm Human-Likeness trên tập train v2.1 hiện tại
-  python src/curation/human_likeness_verifier.py --audit-v2
+  python src/v3_upgrade/human_likeness_verifier.py --audit-v2
 """
 
 from __future__ import annotations
@@ -197,7 +197,7 @@ def build_training_corpus(
     """
     Tổng hợp tập đối chứng huấn luyện Decision Tree:
     - Nhãn 1 (Human): 67 câu thật từ 6 cộng tác viên (train `human_authored` + `test_real` + `style_exemplars`)
-      cộng thêm các câu cộng đồng thật nếu truyền `extra_human_jsonl` ở Chặng 2.
+      cộng thêm các câu cộng đồng thật nếu truyền `extra_human_jsonl` ở v3 Stage 1/2.
     - Nhãn 0 (AI/Formal): Câu synthetic chuẩn/hàn lâm từ `train.jsonl` (tỷ lệ tối đa 2:1 so với lớp Human).
     """
     kb_map = {str(r["chunk_id"]): str(r.get("raw_text") or "") for r in load_jsonl(kb_path)}
@@ -426,7 +426,7 @@ class HybridHumanLikenessVerifier:
     ) -> None:
         if not model_path.exists():
             raise FileNotFoundError(
-                f"Chua co Decision Tree tai {model_path}. Hay chay: python src/curation/human_likeness_verifier.py --train-tree"
+                f"Chua co Decision Tree tai {model_path}. Hay chay: python src/v3_upgrade/human_likeness_verifier.py --train-tree"
             )
         with model_path.open("rb") as f:
             payload = pickle.load(f)
@@ -581,7 +581,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Dataset v3.0 — Hybrid Human-Likeness Verifier")
     parser.add_argument("--train-tree", action="store_true", help="Huấn luyện Decision Tree + 5-fold CV & xuất biểu đồ")
     parser.add_argument("--audit-v2", action="store_true", help="Đo phân bố điểm Human-Likeness trên Dataset v2.1")
-    parser.add_argument("--extra-human-jsonl", type=Path, default=None, help="Tập câu hỏi thật bổ sung (Chặng 2)")
+    parser.add_argument("--extra-human-jsonl", type=Path, default=None, help="Tập câu hỏi thật bổ sung (v3 Stage 1)")
     parser.add_argument("--extra-limit", type=int, default=0, help="Giới hạn số câu công khai bổ sung để cân bằng 2 nguồn (0 = lấy hết)")
     parser.add_argument("--score-query", type=str, default=None, help="Chấm thử nhanh 1 câu hỏi bất kỳ")
     args = parser.parse_args(argv)

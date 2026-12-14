@@ -1,7 +1,7 @@
 """
 Pipeline II — Stage 7: Đóng gói dữ liệu huấn luyện chuẩn RAFT (100% CPU trên máy cá nhân).
 
-Tham chiếu thiết kế: `docs/stage7_raft_qlora_plan.md`
+Tham chiếu thiết kế: `docs/specs/stage7_raft_qlora_plan.md`
 Cơ sở học thuật:
 - RAFT (Zhang et al., UC Berkeley, arXiv:2403.10131): 1:4 Oracle:Distractor + xáo trộn vị trí.
 - GRAB-RAG & PRISMRAG: Cân bằng 84% Oracle : 16% Abstention (loại sạch toàn bộ chunk cùng Điều luật)
@@ -63,7 +63,7 @@ IRAC_PATTERNS = (
     re.compile(r"\*\*Giải thích[^*]*:\*\*"),
 )
 
-# Các nguồn câu hỏi đời thực/khái quát cần bảo vệ luôn là Oracle để triệt tiêu Over-Refusal (Chặng 3)
+# Các nguồn câu hỏi đời thực/khái quát cần bảo vệ luôn là Oracle để triệt tiêu Over-Refusal (v3 Stage 4)
 PROTECTED_COLLOQUIAL_ORIGINS: frozenset[str] = frozenset(
     {
         "broad_sanction_v3",
@@ -593,7 +593,7 @@ def validate_packed_splits(
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Stage 7 / Chặng 3: Dong goi du lieu huan luyen RAFT (CPU local)")
+    p = argparse.ArgumentParser(description="Stage 7 / v3 Stage 4: Dong goi du lieu huan luyen RAFT (CPU local)")
     p.add_argument("--preset", choices=["v21", "v3"], default="v21", help="Chon cau hinh mac dinh cho v2.1 hoac v3.0 (10%% Abstention)")
     p.add_argument("--train-file", type=Path, default=None, help="Tap train JSONL")
     p.add_argument("--index-dir", type=Path, default=INDEX_DIR, help="Thu muc chi muc Stage 6 (data/index)")

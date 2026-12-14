@@ -1,9 +1,9 @@
 """
-Dataset v3.0 — Chặng 2C-1 (Phương án A): Đào sâu Câu hỏi Tình huống Thực tế từ kho `phamson02/tuvanphapluat` (~179.458 câu).
+Dataset v3.0 — v3 Stage 3: Đào sâu Câu hỏi Tình huống Thực tế từ kho `phamson02/tuvanphapluat` (~179.458 câu).
 
 Quy trình 2 tầng tối ưu độ phủ & tiết kiệm quota Gemini:
   1. Đọc trực tiếp cache Hugging Face cục bộ (`train_queries.tsv` + `test_queries.tsv`), chuẩn hóa NFC,
-     lọc PII và khử trùng tuyệt đối với toàn bộ `v2.1` + Chặng 2A/2B.
+     lọc PII và khử trùng tuyệt đối với toàn bộ `v2.1` + v3 Stage 1/2.
   2. Tầng 1 (Domain & Scenario Filter): Mở rộng độ dài 10–100 từ (lấy cả câu kể tình huống 33–100 từ),
      loại 6 nhóm Out-of-Scope & tiêu đề SEO, giữ các câu khớp 4 lĩnh vực trong phạm vi 11 bộ luật.
   3. Tầng 2 (BM25 + Article Diversity Cap): Chấm điểm BM25 trên `legal_kb.jsonl`, giữ Top ứng viên
@@ -15,13 +15,13 @@ Quy trình 2 tầng tối ưu độ phủ & tiết kiệm quota Gemini:
 
 Ví dụ sử dụng:
   # 1. Chạy thử 100% CPU trên máy (0 tốn API) để kiểm tra ~900 ứng viên:
-  python src/curation/mine_forum_scenarios.py --dry-run-mine
+  python src/v3_upgrade/mine_forum_scenarios.py --dry-run-mine
 
   # 2. Smoke-test 4 câu đầu qua Gemini:
-  python src/curation/mine_forum_scenarios.py --limit 4 --workers 1
+  python src/v3_upgrade/mine_forum_scenarios.py --limit 4 --workers 1
 
   # 3. Chạy toàn bộ (có checkpoint/resume tự động):
-  python src/curation/mine_forum_scenarios.py --batch-size 4 --workers 2
+  python src/v3_upgrade/mine_forum_scenarios.py --batch-size 4 --workers 2
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ if str(BASE_DIR) not in sys.path:
 from src.common.constants import DATASET_DIR, ENV_FILE, INDEX_DIR, KB_PATH
 from src.common.io_utils import load_env_file, load_jsonl, setup_logging, write_jsonl
 from src.common.text_utils import canonical_law_name
-from src.curation.crawl_public_queries import (
+from src.v3_upgrade.crawl_public_queries import (
     OLD_LAW_REF_RE,
     OOS_DOMAIN_RULES,
     SEO_TITLE_RE,
@@ -54,16 +54,16 @@ from src.curation.crawl_public_queries import (
     normalize_dedup_key,
     scrub_pii,
 )
-from src.curation.generate_broad_sanctions import (
+from src.v3_upgrade.generate_broad_sanctions import (
     load_v21_test_articles,
 )
-from src.curation.human_likeness_verifier import (
+from src.v3_upgrade.human_likeness_verifier import (
     DEFAULT_GEMINI_MODEL,
     DEFAULT_MODEL_PATH,
     GEMINI_FALLBACK_MODELS,
     HybridHumanLikenessVerifier,
 )
-from src.curation.label_public_queries import (
+from src.v3_upgrade.label_public_queries import (
     LabeledPublicBatch,
     build_batch_triage_prompt,
     validate_labeled_item,
@@ -365,7 +365,7 @@ def call_gemini_triage_fast(
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Chặng 2C-1: Khai thác sâu câu hỏi tình huống từ tuvanphapluat")
+    parser = argparse.ArgumentParser(description="v3 Stage 3: Khai thác sâu câu hỏi tình huống từ tuvanphapluat")
     parser.add_argument("--candidates-out", type=Path, default=DEFAULT_CANDIDATES_OUT)
     parser.add_argument("--cache-path", type=Path, default=DEFAULT_CACHE_PATH)
     parser.add_argument("--train-out", type=Path, default=DEFAULT_TRAIN_OUT)

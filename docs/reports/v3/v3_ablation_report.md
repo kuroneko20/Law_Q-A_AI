@@ -1,4 +1,4 @@
-# Báo cáo Ablation Study 3 chiều (Chặng 3) — `Base` vs `RAFT v2.1` vs `RAFT v3.0`
+# Báo cáo Ablation Study 3 chiều (`v3 Stage 4`) — `Base` vs `RAFT v2.1` vs `RAFT v3.0`
 
 Đánh giá tự động trên toàn bộ các lát cắt `eval_inputs_v3.jsonl` bằng `src/eval/evaluate.py`.
 
@@ -63,10 +63,10 @@
   * Cấu hình: `Qwen/Qwen2.5-7B-Instruct` 4-bit QLoRA (`r=16, lora_alpha=32`), Colab Pro L4 `bfloat16`, `group_by_length=True`, `max_seq_length=4096`.
   * Tiến độ thực đo: **`826` steps / `2.0` epochs** trong **`24.781` giây (`6 giờ 53 phút 01 giây`)**, `train_loss = 0.2525`, **`eval_loss` giảm đơn điệu qua cả 9 mốc từ `0.2971` (step 100) xuống `0.2476` (step 826)** — `0%` overfitting.
 
-![Biểu đồ Ablation Study các chỉ số trọng tâm](./assets/stage9_ablation_main_metrics.png)
-![Đánh đổi An toàn vs Từ chối nhầm](./assets/stage9_overrefusal_vs_abstention.png)
-![So sánh External OOD và đường Eval Loss v2.1 vs v3.0](./assets/stage9_ood_and_loss_comparison.png)
-![Đường hội tụ Loss của RAFT v3.0](./assets/stage9_loss_curve_v3.png)
+![Biểu đồ Ablation Study các chỉ số trọng tâm](../../assets/v3_ablation_main_metrics.png)
+![Đánh đổi An toàn vs Từ chối nhầm](../../assets/v3_overrefusal_vs_abstention.png)
+![So sánh External OOD và đường Eval Loss v2.1 vs v3.0](../../assets/v3_ood_and_loss_comparison.png)
+![Đường hội tụ Loss của RAFT v3.0](../../assets/v3_loss_curve.png)
 
 ---
 

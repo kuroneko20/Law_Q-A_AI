@@ -50,28 +50,27 @@ Baseline Gốc (`v2.1`) là hệ thống hoàn chỉnh sau 8 giai đoạn (Stage
 | **Option 3 — Tình huống & Nguồn công khai** | `67` câu thật (`26` test_real) + `30` câu abstention tự soạn. | Script thu thập & làm sạch PII từ nguồn công khai hợp lệ (Hugging Face public Vietnamese Legal/Community QA & nguồn mở), chỉ giữ câu hỏi → **Scope Routing** → tái sinh đáp án chuẩn luật 2024–2025. | Nâng `test_real_v3` lên **`~100` câu**, `test_abstention_v3` lên **`~80–100` câu**, re-fit Decision Tree trên `~300+` câu thật. |
 | **Option 2 — Định vị & OOD Benchmark** | Chỉ đánh giá trên tập tự sinh. | Lập **External OOD Benchmark** (~`100–150` câu lọc từ bộ pháp lý công khai còn hiệu lực) + bảng đối chiếu toàn diện với Zalo Legal / ALQAC / QA crawl web. | Chứng minh khả năng tổng quát hóa ngoài phân phối (OOD) trong báo cáo nghiên cứu. |
 | **Calibration RAFT & Tối ưu Colab Pro** | `16%` Abstention · `packing=False` không bucketing (`5h14p` L4). | Hạ **Abstention xuống `10%`** + tăng mật độ Oracle khẩu ngữ/khái quát + bật **`group_by_length=True`** (giảm ~40–50% thời gian & CU trên L4 xuống ~`2h30–3h`). | Giảm `False Refusal` trên `test_real` từ **`40%` → `< 12%`**, giữ `True Abstention >= 95%`, nâng `Numeric Factuality >= 90%`. |
-| **Option 5 *(Optional)*** | `11` bộ luật (`5.501` chunks). | Chỉ mở rộng thêm **Bộ luật Lao động 2019** & **Luật Hôn nhân và Gia đình 2014** *sau khi* Chặng 1–3 chứng minh vượt trội `v2.1`. | Mở rộng phạm vi dân sinh (tùy chọn theo tiến độ). |
+| **Option 5 *(Optional)*** | `11` bộ luật (`5.501` chunks). | Chỉ mở rộng thêm **Bộ luật Lao động 2019** & **Luật Hôn nhân và Gia đình 2014** *sau khi* `v3 Stage 1–4` chứng minh vượt trội `v2.1`. | Mở rộng phạm vi dân sinh (tùy chọn ở `v3 Stage 5`). |
 
 ---
 
-### 2.2. Trình tự Pipeline Nâng cấp `Dataset v3.0` (Đã chuẩn hóa theo thứ tự phụ thuộc dữ liệu)
+### 2.2. Trình tự Pipeline Nâng cấp `Dataset v3.0` (`v3 Stage 1 → v3 Stage 4`)
 
 ```mermaid
 flowchart LR
-    S1["Bước 1 (Chặng 2A) [ĐÃ XONG]<br/>Crawl công khai HF Hub<br/>Lọc PII + NFC + Anti-SEO<br/>740 câu (440 TVPL + 300 Zalo/ALQAC)"] --> S2["Bước 2 (Chặng 2A) [ĐÃ XONG]<br/>Huấn luyện Decision Tree v3.0<br/>Cân bằng 67+100 vs 334 (n=501)<br/>CV Acc 86.23% | Prec 82.67%"]
-    S2 --> S3["Bước 3 (Chặng 2B) [ĐÃ XONG]<br/>1) 432/432 Điều broad_sanction (386+46)<br/>2) 654/654 triage → 52 scenario,<br/>92 OOD & 100 Abstention v3 (0% Leakage)"]
-    S3 --> S3C["Bước 3.5 (Chặng 2C + Làm sạch v2.1) [ĐÃ XONG]<br/>357 forum + 469 persona (p=0.942)<br/>+ 760 v2.1 refined (p: 0.11→0.71)<br/>→ train_v3: 7.387 mẫu | 0% Leakage"]
-    S3C --> S4["Bước 4 (Chặng 3) [ĐÃ XONG]<br/>Encode 2.257 delta + RAFT 10% (6.600+787)<br/>L4 6h53m (eval_loss=0.2476)<br/>Ablation 3 chiều (1.108 mẫu, 9 lát cắt)"]
-    S4 -. Optional .-> S5["Bước 5 (Chặng 4)<br/>Mở rộng luật dân sinh<br/>(Lao động 2019, Hôn nhân 2014)"]
+    S1["v3 Stage 1 [ĐÃ XONG]<br/>Crawl công khai 740 câu (TVPL+Zalo/ALQAC)<br/>Decision Tree v3.0 (CV Acc 86.23%)<br/>+ Sibling-Clause Expansion"] --> S2["v3 Stage 2 [ĐÃ XONG]<br/>432/432 Điều broad_sanction (386+46)<br/>654/654 triage → 52 scenario,<br/>92 OOD & 100 Abstention v3 (0% Leakage)"]
+    S2 --> S3["v3 Stage 3 [ĐÃ XONG]<br/>357 forum + 469 persona (p=0.942)<br/>+ 760 v2.1 refined (p: 0.11→0.71)<br/>→ train_v3: 7.387 | 1.108 test"]
+    S3 --> S4["v3 Stage 4 [ĐÃ XONG]<br/>Encode 2.257 delta + RAFT 10% (6.600+787)<br/>L4 6h53m (eval_loss=0.2476)<br/>Ablation 3 chiều (1.108 mẫu, 9 lát cắt)"]
+    S4 -. Optional .-> S5["v3 Stage 5<br/>Mở rộng luật dân sinh<br/>(Lao động 2019, Hôn nhân 2014)"]
 ```
 
-#### Bước 1 & Bước 2 (Chặng 2A) — Thu thập Nguồn Công khai & Re-fit Decision Tree Verifier `v3.0` `[ĐÃ HOÀN THÀNH]`
+#### `v3 Stage 1` — Thu thập Nguồn Công khai, Decision Tree Verifier `v3.0` & Sibling Expansion `[ĐÃ HOÀN THÀNH]`
 - **Lý do đặt lên đầu:** Huấn luyện bộ kiểm định giọng người (`Decision Tree`) trên tập đa nguồn **trước** khi sinh dữ liệu mới để tránh thiên lệch đặc trưng và không phải lọc lại 2 lần.
-- **Kết quả thực đo `src/curation/crawl_public_queries.py`:**
+- **Kết quả thực đo `src/v3_upgrade/crawl_public_queries.py`:**
   - Kéo & lọc chuẩn hóa **Unicode NFC + Anti-SEO + PII Scrubbing** từ 3 nguồn công khai HF Hub (`0` trùng với `7.001` câu `v2.1`):
     - `phamson02/tuvanphapluat`: **`440` câu** (`365` `in_scope_candidate`, **`75` `out_of_scope_candidate`** phủ đủ 6 lĩnh vực BHXH, Hôn nhân, Lao động, Đất đai, Thuế, Cư trú).
     - `GreenNode/zalo-ai-legal-text-retrieval-vn` (`180`) + `another-symato/VMTEB-ALQAC-retrieval` (`120`): **`300` câu** cho **External OOD Benchmark** (`289` in-scope candidate, `11` OOS).
-- **Thí nghiệm So sánh 3 Cấu hình Decision Tree (`src/curation/human_likeness_verifier.py` — 5-Fold Stratified CV):**
+- **Thí nghiệm So sánh 3 Cấu hình Decision Tree (`src/v3_upgrade/human_likeness_verifier.py` — 5-Fold Stratified CV):**
 
   | Cấu hình tập huấn luyện Decision Tree | `n` (Human / AI) | CV Accuracy | Precision | Recall | F1 | ROC-AUC | Audit `test_real` (`mean_p`) | Top Đặc trưng |
   | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -81,40 +80,40 @@ flowchart LR
 
   - Xuất 2 biểu đồ bản chuẩn `v3.0`: [`docs/assets/human_verifier_decision_tree.png`](./assets/human_verifier_decision_tree.png) và [`docs/assets/human_verifier_feature_importance.png`](./assets/human_verifier_feature_importance.png).
 
-#### Bước 3 (Chặng 2B) — Sinh Dữ liệu Khái quát Chế tài & Gán nhãn Tình huống Công khai / OOD `[ĐÃ HOÀN THÀNH]`
-- **3.1. `src/curation/generate_broad_sanctions.py` + `Sibling-Clause Expansion` trong `retriever.py`:**
+#### `v3 Stage 2` — Sinh Dữ liệu Khái quát Chế tài & Gán nhãn Tình huống Công khai / OOD `[ĐÃ HOÀN THÀNH]`
+- **`src/v3_upgrade/generate_broad_sanctions.py` + `Sibling-Clause Expansion` trong `src/retrieval/retriever.py`:**
   - Hoàn thành **432/432 Điều chế tài (100%)**: `broad_sanction_train.jsonl` (**386** mẫu · `386` Điều) và `broad_sanction_test.jsonl` (**46** mẫu · `46` Điều) — gồm `383` mẫu từ Gemini (`gemini-flash-lite-latest`: 221, `gemini-3.1-flash-lite`: 155, `gemini-3.5-flash-lite`: 6, `gemini-3.5-flash`: 1) và `49` mẫu hoàn thiện thủ công được gắn nhãn minh bạch `generator_model = "agent-curated-v3"`.
   - Đạt **432/432 (100%) IRAC 3 phần**, **432/432 (100%) Numeric Grounding**, **0** lỗi literal `\n`, và **0% rò rỉ Điều** so với các tập test đóng băng `v2.1`.
-- **3.2. `src/curation/label_public_queries.py` (triage 654/654 câu công khai):**
+- **`src/v3_upgrade/label_public_queries.py` (triage 654/654 câu công khai):**
   - `public_scenario_train.jsonl`: **46** mẫu (`43` Điều) · `public_scenario_test.jsonl`: **6** mẫu (`6` Điều) — **0% rò rỉ Điều** so với `v2.1` test.
   - `test_ood_external.jsonl`: **92** mẫu (**67** ALQAC + **25** Zalo Legal, cập nhật chuẩn luật 2024–2025).
   - `test_abstention_v3.jsonl`: **100** mẫu cân bằng (`30` v2.1 + `43` triage OOS + `22` TVPL OOS + `5` OOD OOS).
 
-#### Bước 3.5 (Chặng 2C + Làm sạch `v2.1`) — Mở rộng Tình huống Thực tế & Tinh lọc Câu hỏi Máy móc `[ĐÃ HOÀN THÀNH]`
-- **2C-1. `src/curation/mine_forum_scenarios.py` (Đào sâu kho `179.458` câu `phamson02/tuvanphapluat`):**
+#### `v3 Stage 3` — Mở rộng Tình huống Thực tế, Tinh lọc `v2.1` & Hợp nhất `Dataset v3.0` `[ĐÃ HOÀN THÀNH]`
+- **`src/v3_upgrade/mine_forum_scenarios.py` (Đào sâu kho `179.458` câu `phamson02/tuvanphapluat`):**
   - Lọc 2 tầng BM25 trên `900` ứng viên (`563` Điều) → thu được **`357` mẫu thật 100%** (`forum_scenario_train`: **322**, `forum_scenario_test`: **35** · `mean_p_human = 0,7210` · **0% rò rỉ Điều**).
-- **2C-2. `src/curation/generate_persona_scenarios.py` (Sinh Tình huống Kể chuyện theo 6 Vai diễn):**
+- **`src/v3_upgrade/generate_persona_scenarios.py` (Sinh Tình huống Kể chuyện theo 6 Vai diễn):**
   - Sinh **`469` mẫu** từ `500` Điều mục tiêu (`persona_scenario_train`: **420**, `persona_scenario_test`: **49** · **`mean_p_human = 0,9417`** · **`243` mẫu luật mới 2023–2025** · **0% rò rỉ Điều**).
-- **2C-3. `src/curation/refine_v21_mechanical_queries.py` (Phương án 2 — Viết lại câu máy móc/lộ luật trong `v2.1`):**
+- **`src/v3_upgrade/refine_v21_mechanical_queries.py` (Viết lại câu máy móc/lộ luật trong `v2.1`):**
   - Chọn `1.012` câu máy móc (`881` synthetic overlap `>= 0,85`, `131` lộ số Điều/NĐ, `8` hành chính) → viết lại và duyệt qua cổng chống thoái hóa được **`760` mẫu** (`acceptance = 83,33%`, `mean_p_human` tăng từ **`0,1117 → 0,7053`**, `overlap` giảm từ **`0,8662 → 0,6856`**).
-- **Hợp nhất `Dataset v3.0` (`src/curation/merge_dataset_v3.py`):**
+- **Hợp nhất `Dataset v3.0` (`src/v3_upgrade/merge_dataset_v3.py`):**
   - `train_v3.jsonl`: **`7.387`** mẫu (`2.348` Điều độc lập, **0% rò rỉ Điều**, **100% IRAC**), nâng `mean_p_human` toàn tập train từ **`0,3564 → 0,4635`**, giảm tỷ lệ lộ luật từ **`2,10% → 0,23%`** và `overlap >= 0,85` từ **`15,17% → 6,97%`**.
   - Bộ Test Ablation `v3.0` (**`1.108` mẫu / 9 lát cắt**): `test` (687), `test_real_clean` (26), `test_real_raw` (26), `test_real_public_v3` (41), `test_persona_scenario` (49), `test_multihop` (41), `test_broad_sanction` (46), `test_ood_external` (92), `test_abstention_v3` (100).
   - Xuất sẵn `v3_new_queries_to_encode.jsonl` (**`2.257`** câu cần encode `bge-m3` trên Colab).
 
-#### Bước 4 (Chặng 3) — Hợp nhất `Dataset v3.0`, Tái huấn luyện Calibrated RAFT & Ablation Study `[ĐÃ HOÀN THÀNH]`
-- Hợp nhất `v2.1` + `v3_staging` thành bản `v3.0` (`train_v3`: `7.387`, 9 tập test: `1.108`), encode `2.257` query embeddings delta trên Colab (`ENCODE_KB=False`) và ghép khít 1-1 qua `src/retrieval/merge_v3_embeddings.py`.
+#### `v3 Stage 4` — Encode Delta, Tái huấn luyện Calibrated RAFT (10%) & Ablation Study 3 chiều `[ĐÃ HOÀN THÀNH]`
+- Encode `2.257` query embeddings delta trên Colab (`ENCODE_KB=False`) và ghép khít 1-1 qua `src/retrieval/merge_v3_embeddings.py`.
 - Đóng gói `train_raft_v3.jsonl` (**`6.600` mẫu**, `10,0%` Abstention, `422` `oracle_broad_sanction`, `323` `oracle_multihop`, `0%` rò rỉ Điều) & `val_raft_v3.jsonl` (**`787` mẫu**), huấn luyện QLoRA `Qwen2.5-7B-Instruct` trên Colab Pro L4 (`bf16`, `group_by_length=True`) hoàn tất **`826` steps / `2.0` epochs** trong **`6h 53m 01s`**, `eval_loss` giảm đơn điệu **`0.2971 → 0.2476`** (0% overfit).
-- Chạy đánh giá đối chứng **3 chiều: `Base Qwen2.5-7B` vs `RAFT v2.1` vs `RAFT v3.0`** trên toàn bộ **1.108 mẫu (9 lát cắt)** bằng `src/eval/evaluate.py` (đã hiệu chỉnh công bằng mẫu số numeric & trích xuất Yes/No ngôn ngữ tự nhiên) và xuất 4 biểu đồ 300 DPI tại [`docs/stage9_v3_ablation_report.md`](./stage9_v3_ablation_report.md).
+- Chạy đánh giá đối chứng **3 chiều: `Base Qwen2.5-7B` vs `RAFT v2.1` vs `RAFT v3.0`** trên toàn bộ **1.108 mẫu (9 lát cắt)** bằng `src/eval/evaluate.py` (đã hiệu chỉnh công bằng mẫu số numeric & trích xuất Yes/No ngôn ngữ tự nhiên) và xuất 4 biểu đồ 300 DPI tại [`docs/reports/v3/v3_ablation_report.md`](./reports/v3/v3_ablation_report.md).
 
-#### Bước 5 (Chặng 4) — Mở rộng Corpus Luật Dân sinh (`Option 5`) `[OPTIONAL]`
-- Chỉ kích hoạt sau khi Bước 4 đạt mục tiêu định lượng: nạp thêm **Bộ luật Lao động 2019** (`45/2019/QH14`) & **Luật Hôn nhân và Gia đình 2014** (`52/2014/QH13`).
+#### `v3 Stage 5` — Mở rộng Corpus Luật Dân sinh (`Option 5`) `[OPTIONAL]`
+- Chỉ kích hoạt sau khi `v3 Stage 4` chốt xong: nạp thêm **Bộ luật Lao động 2019** (`45/2019/QH14`) & **Luật Hôn nhân và Gia đình 2014** (`52/2014/QH13`).
 
 ---
 
 ### 2.3. Bảng Theo dõi Thực đo Ablation Study (`Base` vs `Baseline Gốc v2.1` vs `Baseline Update v3.0`)
 
-*(Kết quả thực đo đầy đủ trên bộ 1.108 mẫu sau hiệu chỉnh bộ chấm công bằng ở Chặng 3 — chi tiết từng lát cắt xem tại [`docs/stage9_v3_ablation_report.md`](./stage9_v3_ablation_report.md))*
+*(Kết quả thực đo đầy đủ trên bộ 1.108 mẫu sau hiệu chỉnh bộ chấm công bằng ở `v3 Stage 4` — chi tiết từng lát cắt xem tại [`docs/reports/v3/v3_ablation_report.md`](./reports/v3/v3_ablation_report.md))*
 
 | Chỉ số Nghiên cứu | Base `Qwen2.5-7B` | Baseline Gốc (`v2.1`) | Mục tiêu `v3.0` | Thực đo `v3.0` |
 | :--- | :---: | :---: | :---: | :---: |

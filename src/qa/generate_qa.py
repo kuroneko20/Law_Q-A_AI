@@ -2,8 +2,8 @@
 Giai đoạn 4: Sinh dữ liệu Q&A pháp lý đa phong cách, hậu kiểm tự động & chia Train/Test.
 
 Tham chiếu thiết kế:
-- `docs/qa_prompt_spec.md` (ALQAC + LegalBench IRAC + RAFT + MS MARCO/Zalo Multi-Style)
-- `docs/qa_data_generation_guide.md` (Stratified Sampling + Data QA + Group Split 90/10)
+- `docs/specs/qa_prompt_spec.md` (ALQAC + LegalBench IRAC + RAFT + MS MARCO/Zalo Multi-Style)
+- `docs/specs/qa_data_generation_guide.md` (Stratified Sampling + Data QA + Group Split 90/10)
 
 Khả năng xử lý nhiều bản ghi cùng lúc (2 tầng):
 1. Micro-Batching (`--batch-size 4`): Gom nhiều bản ghi `legal_kb` vào 1 lần gọi LLM Structured Outputs

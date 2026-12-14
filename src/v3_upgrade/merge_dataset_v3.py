@@ -1,11 +1,11 @@
 """
-Pipeline I/II — Chặng 3 (Bước 1): Hợp nhất Dataset v3.0 (0% Data Leakage so với Baseline Gốc v2.1).
+Upgrade v3.0 — v3 Stage 3: Hợp nhất Dataset v3.0 (0% Data Leakage so với Baseline Gốc v2.1).
 
 Tự động tổng hợp từ:
   - Baseline Gốc v2.1 (đóng băng): `data/dataset/{train,test,test_real_queries,test_multihop}.jsonl`
-  - Chặng 2B (`v3_staging`): `broad_sanction_{train,test}.jsonl`, `public_scenario_{train,test}.jsonl`,
+  - v3 Stage 2 (`v3_staging`): `broad_sanction_{train,test}.jsonl`, `public_scenario_{train,test}.jsonl`,
     `test_ood_external.jsonl`, `test_abstention_v3.jsonl`
-  - Chặng 2C (`v3_staging`, tự động nạp nếu đã có dữ liệu): `forum_scenario_{train,test}.jsonl`,
+  - v3 Stage 3 (`v3_staging`, tự động nạp nếu đã có dữ liệu): `forum_scenario_{train,test}.jsonl`,
     `persona_scenario_{train,test}.jsonl`
 
 Đầu ra sạch tại `data/dataset/v3/` (không ghi đè `v2.1`):
@@ -19,7 +19,7 @@ Tự động tổng hợp từ:
   - `dataset_v3_stats.json`
 
 Cách chạy:
-  python src/curation/merge_dataset_v3.py
+  python src/v3_upgrade/merge_dataset_v3.py
 """
 
 from __future__ import annotations
@@ -38,8 +38,8 @@ if str(BASE_DIR) not in sys.path:
 from src.common.constants import DATASET_DIR, KB_PATH
 from src.common.io_utils import load_jsonl, setup_logging, write_jsonl
 from src.common.text_utils import canonical_law_name
-from src.curation.crawl_public_queries import normalize_dedup_key
-from src.curation.generate_broad_sanctions import load_v21_test_articles
+from src.v3_upgrade.crawl_public_queries import normalize_dedup_key
+from src.v3_upgrade.generate_broad_sanctions import load_v21_test_articles
 from src.eval.evaluate import has_irac_3_parts
 
 DEFAULT_STAGING_DIR = DATASET_DIR / "v3_staging"
@@ -277,7 +277,7 @@ def merge_dataset_v3(
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Chặng 3: Hợp nhất Dataset v3.0 (0% Leakage)")
+    parser = argparse.ArgumentParser(description="v3 Stage 3: Hợp nhất Dataset v3.0 (0% Leakage)")
     parser.add_argument("--dataset-dir", type=Path, default=DATASET_DIR)
     parser.add_argument("--staging-dir", type=Path, default=DEFAULT_STAGING_DIR)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_V3_DIR)

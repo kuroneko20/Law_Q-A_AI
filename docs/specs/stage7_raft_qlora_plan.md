@@ -7,12 +7,12 @@ Tài liệu này là **Bản Kế hoạch Kỹ thuật Chi tiết** cho **Pipeli
 ## 1. Mục tiêu Stage 7
 
 1. **Đóng gói dữ liệu huấn luyện chuẩn RAFT (100% CPU trên máy cá nhân — 0 tốn GPU):**
-   * Xây dựng [src/training/pack_raft.py](../src/training/pack_raft.py) tận dụng `HybridRetriever` + `train_query_embeddings.npy` đã có sẵn từ Stage 6 để đào **Hard-Negative Distractors** thực tế.
+   * Xây dựng [src/training/pack_raft.py](../../src/training/pack_raft.py) tận dụng `HybridRetriever` + `train_query_embeddings.npy` đã có sẵn từ Stage 6 để đào **Hard-Negative Distractors** thực tế.
    * Hỗ trợ đầy đủ cả **Single-Hop** (`5.958` mẫu — 1 Oracle + 4 Hard Negatives) và **Multi-Hop** (`285` mẫu — 2 Oracles + 3 Hard Negatives), kết hợp tỷ lệ **Abstention** (**`16%`** Distractors-Only loại sạch cùng Điều luật, điểm cân bằng chống *Answer Bias* & *Over-Refusal* theo *GRAB-RAG / PRISMRAG*) để dạy mô hình **chống ảo giác mức phạt tiền / án tù**.
    * Áp dụng **2 cơ chế chống học mẹo bề mặt (Format-Agnostic RAFT):** (a) ngưỡng cắt chung `2.500` ký tự (chỉ tác động `< 0,4%` chunks) và ưu tiên distractor $\le 2.400$ ký tự để triệt tiêu *Spurious Evidence-Rendering Gate*, và (b) **Metadata Dropout 25%** ép mô hình đọc trực tiếp `raw_text` thay vì lệ thuộc dòng tóm tắt chế tài.
    * Tách nội bộ **`val_raft.jsonl` (~5%) theo Group Split cấp Điều** ngay từ `train.jsonl` để giám sát `eval_loss` chống overfitting, **giữ đóng băng 100% cả 3 tập `test*` cho Stage 8**.
 2. **Tinh chỉnh QLoRA `Qwen2.5-7B-Instruct` tối ưu chi phí GPU trên Google Colab Pro:**
-   * Xây dựng [notebooks/train_qwen_colab.ipynb](../notebooks/train_qwen_colab.ipynb) sử dụng **Unsloth 4-bit QLoRA** (`r=16, lora_alpha=32`, đủ 7 lớp linear chuẩn **SaulLM-7B**, `learning_rate=1e-4`, `effective_batch_size=16`, 2 epochs), áp dụng **`train_on_responses_only`** (chỉ tính loss trên phần trả lời `assistant`), chạy **Smoke-Test bắt buộc** trước khi train toàn tập, lưu checkpoint định kỳ + `resume_from_checkpoint` trên Google Drive, và đối chứng trực tiếp **Base Qwen2.5 (`disable_adapter()`) vs RAFT QLoRA**.
+   * Xây dựng [notebooks/train_qwen_colab.ipynb](../../notebooks/train_qwen_colab.ipynb) sử dụng **Unsloth 4-bit QLoRA** (`r=16, lora_alpha=32`, đủ 7 lớp linear chuẩn **SaulLM-7B**, `learning_rate=1e-4`, `effective_batch_size=16`, 2 epochs), áp dụng **`train_on_responses_only`** (chỉ tính loss trên phần trả lời `assistant`), chạy **Smoke-Test bắt buộc** trước khi train toàn tập, lưu checkpoint định kỳ + `resume_from_checkpoint` trên Google Drive, và đối chứng trực tiếp **Base Qwen2.5 (`disable_adapter()`) vs RAFT QLoRA**.
    * Xuất **LoRA Adapter** (~150 MB) lưu về Google Drive / Hugging Face Hub, sẵn sàng chạy đánh giá đa tầng ở **Stage 8**.
 
 ---

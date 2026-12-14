@@ -232,8 +232,8 @@ def load_abstention_rows(csv_path: Path) -> list[dict]:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Stage 8A / Chặng 3: Đóng gói eval_inputs trên CPU")
-    parser.add_argument("--suite", choices=["v21", "v3"], default="v21", help="v21 = 5 lát cắt Stage 8; v3 = 9 lát cắt Ablation Chặng 3")
+    parser = argparse.ArgumentParser(description="Stage 8A / v3 Stage 4: Đóng gói eval_inputs trên CPU")
+    parser.add_argument("--suite", choices=["v21", "v3"], default="v21", help="v21 = 5 lát cắt Stage 8; v3 = 9 lát cắt Ablation v3 Stage 4")
     parser.add_argument("--dataset-dir", type=Path, default=DATASET_DIR)
     parser.add_argument("--v3-dir", type=Path, default=DATASET_DIR / "v3")
     parser.add_argument("--index-dir", type=Path, default=INDEX_DIR)

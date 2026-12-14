@@ -1,5 +1,5 @@
 """
-Dataset v3.0 — Chặng 1 (Option 4): Sinh dữ liệu Câu hỏi Khái quát & Tổng hợp Chế tài Toàn Điều (`broad_sanction_inquiry`).
+Dataset v3.0 — v3 Stage 2: Sinh dữ liệu Câu hỏi Khái quát & Tổng hợp Chế tài Toàn Điều (`broad_sanction_inquiry`).
 
 Giải quyết nút thắt thực tế phát hiện ở Stage 8:
 - Người dân hỏi ngắn, khái quát hậu quả ("Giết người bị gì?", "Vượt đèn đỏ bị phạt những gì?",
@@ -16,10 +16,10 @@ Cam kết 0% Leakage:
 
 Ví dụ sử dụng:
   # Chạy thử 6 Điều đầu để kiểm tra chất lượng
-  python src/curation/generate_broad_sanctions.py --limit 6
+  python src/v3_upgrade/generate_broad_sanctions.py --limit 6
 
   # Chạy toàn bộ các Điều chế tài mục tiêu (hỗ trợ checkpoint/resume tự động)
-  python src/curation/generate_broad_sanctions.py --workers 2
+  python src/v3_upgrade/generate_broad_sanctions.py --workers 2
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ if str(BASE_DIR) not in sys.path:
 from src.common.constants import DATASET_DIR, ENV_FILE, KB_PATH
 from src.common.io_utils import load_env_file, load_jsonl, setup_logging, write_jsonl
 from src.common.text_utils import canonical_law_name
-from src.curation.human_likeness_verifier import (
+from src.v3_upgrade.human_likeness_verifier import (
     DEFAULT_GEMINI_MODEL,
     DEFAULT_MODEL_PATH,
     GEMINI_FALLBACK_MODELS,

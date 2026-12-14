@@ -13,8 +13,8 @@ Cổng kiểm định chống thoái hóa (Anti-Degradation Gate):
   - Không trùng `normalize_dedup_key` với các câu còn lại trong `train.jsonl`.
 
 Ví dụ sử dụng:
-  python src/curation/refine_v21_mechanical_queries.py --dry-run-select
-  python src/curation/refine_v21_mechanical_queries.py --batch-size 10 --workers 2
+  python src/v3_upgrade/refine_v21_mechanical_queries.py --dry-run-select
+  python src/v3_upgrade/refine_v21_mechanical_queries.py --batch-size 10 --workers 2
 """
 
 from __future__ import annotations
@@ -38,8 +38,8 @@ if str(BASE_DIR) not in sys.path:
 
 from src.common.constants import DATASET_DIR, ENV_FILE, KB_PATH
 from src.common.io_utils import load_env_file, load_jsonl, setup_logging, write_jsonl
-from src.curation.crawl_public_queries import normalize_dedup_key
-from src.curation.human_likeness_verifier import (
+from src.v3_upgrade.crawl_public_queries import normalize_dedup_key
+from src.v3_upgrade.human_likeness_verifier import (
     DEFAULT_GEMINI_MODEL,
     DEFAULT_MODEL_PATH,
     GEMINI_FALLBACK_MODELS,
@@ -165,7 +165,7 @@ def call_gemini_refine_fast(
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Chặng 2C/3 Phương án 2: Viết lại các câu máy móc trong v2.1 train")
+    parser = argparse.ArgumentParser(description="v3 Stage 3: Viết lại các câu máy móc trong v2.1 train")
     parser.add_argument("--train-file", type=Path, default=DATASET_DIR / "train.jsonl")
     parser.add_argument("--cache-path", type=Path, default=DEFAULT_CACHE_PATH)
     parser.add_argument("--out-path", type=Path, default=DEFAULT_OUT_PATH)

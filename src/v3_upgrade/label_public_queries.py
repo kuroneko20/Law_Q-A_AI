@@ -1,9 +1,9 @@
 """
-Dataset v3.0 — Chặng 2B (Option 3 & Option 2): Triage, Gán nhãn Evidence & Tái sinh Đáp án IRAC 2024-2025
+Dataset v3.0 — v3 Stage 2: Triage, Gán nhãn Evidence & Tái sinh Đáp án IRAC 2024-2025
 cho Câu hỏi Công khai (`public_candidates_routed.jsonl` & `external_ood_candidates.jsonl`).
 
 Quy trình xử lý an toàn & tái lập 100%:
-  1. Nạp các ứng viên `in_scope_candidate` từ Chặng 2A (365 TVPL + 289 Zalo/ALQAC).
+  1. Nạp các ứng viên `in_scope_candidate` từ v3 Stage 1 (365 TVPL + 289 Zalo/ALQAC).
   2. Truy xuất Top-5 BM25 (+ Sibling-Clause Expansion cho câu khái quát) từ `legal_kb.jsonl` (11 bộ luật 2024-2025).
   3. Gọi Gemini Structured Output theo micro-batch (3 câu/req, bộ 4 model dự án) để phân loại:
      - `in_scope_grounded`: Ít nhất 1 đoạn trong Top-5 trả lời TRỰC TIẾP & ĐẦY ĐỦ câu hỏi -> trích `matched_chunk_ids`,
@@ -23,10 +23,10 @@ Quy trình xử lý an toàn & tái lập 100%:
 
 Ví dụ sử dụng:
   # Chạy thử 12 câu đầu (6 community + 6 OOD) để kiểm tra chất lượng
-  python src/curation/label_public_queries.py --limit 12
+  python src/v3_upgrade/label_public_queries.py --limit 12
 
   # Chạy toàn bộ với checkpoint/resume tự động
-  python src/curation/label_public_queries.py --workers 2
+  python src/v3_upgrade/label_public_queries.py --workers 2
 """
 
 from __future__ import annotations
@@ -53,12 +53,12 @@ if str(BASE_DIR) not in sys.path:
 from src.common.constants import DATASET_DIR, ENV_FILE, INDEX_DIR, KB_PATH
 from src.common.io_utils import load_env_file, load_jsonl, setup_logging, write_jsonl
 from src.common.text_utils import canonical_law_name
-from src.curation.crawl_public_queries import normalize_dedup_key
-from src.curation.generate_broad_sanctions import (
+from src.v3_upgrade.crawl_public_queries import normalize_dedup_key
+from src.v3_upgrade.generate_broad_sanctions import (
     load_v21_test_articles,
     verify_numeric_grounding,
 )
-from src.curation.human_likeness_verifier import (
+from src.v3_upgrade.human_likeness_verifier import (
     DEFAULT_GEMINI_MODEL,
     DEFAULT_MODEL_PATH,
     GEMINI_FALLBACK_MODELS,
@@ -248,7 +248,7 @@ def build_balanced_abstention_set(
                 )
                 domain_counts[dom.lower()[:16]] += 1
 
-    # 2. Gom toàn bộ ứng viên OOS từ Chặng 2A + kết quả Triage Chặng 2B
+    # 2. Gom toàn bộ ứng viên OOS từ v3 Stage 1 + kết quả Triage v3 Stage 2
     pool: list[dict[str, Any]] = []
     for src_tag, lst in (
         ("public_tvpl_oos", [r for r in routed_community if r.get("route_hint") == "out_of_scope_candidate"]),
@@ -332,7 +332,7 @@ def call_gemini_triage_batch(
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Dataset v3.0 — Chặng 2B: Gán nhãn & Tái sinh đáp án IRAC cho câu hỏi công khai")
+    parser = argparse.ArgumentParser(description="Dataset v3.0 — v3 Stage 2: Gán nhãn & Tái sinh đáp án IRAC cho câu hỏi công khai")
     parser.add_argument("--community-in", type=Path, default=DEFAULT_COMMUNITY_IN)
     parser.add_argument("--ood-in", type=Path, default=DEFAULT_OOD_IN)
     parser.add_argument("--abstention-csv", type=Path, default=DEFAULT_ABSTENTION_CSV)

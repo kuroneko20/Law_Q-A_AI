@@ -1,6 +1,6 @@
 # Dự báo Thời gian Huấn luyện & Tiêu chí Nghiệm thu — Pipeline II Stage 7 (`Qwen2.5-7B-Instruct` RAFT QLoRA)
 
-Tài liệu này tổng hợp **dự báo thời gian train, chi phí Compute Units trên Google Colab Pro** (tính từ khối lượng token thực đo trên `train_raft.jsonl` & `val_raft.jsonl`) và **bộ ngưỡng tham số mong đợi** để bạn giám sát trực tiếp từ Cell 1 đến Cell 7 của [notebooks/train_qwen_colab.ipynb](../notebooks/train_qwen_colab.ipynb), biết chính xác khi nào mô hình hội tụ tốt và khi nào cần dừng sớm.
+Tài liệu này tổng hợp **dự báo thời gian train, chi phí Compute Units trên Google Colab Pro** (tính từ khối lượng token thực đo trên `train_raft.jsonl` & `val_raft.jsonl`) và **bộ ngưỡng tham số mong đợi** để bạn giám sát trực tiếp từ Cell 1 đến Cell 7 của [notebooks/train_qwen_colab.ipynb](../../../notebooks/train_qwen_colab.ipynb), biết chính xác khi nào mô hình hội tụ tốt và khi nào cần dừng sớm.
 
 ---
 
@@ -105,7 +105,7 @@ Sau khi tải Adapter về và chạy đánh giá toàn diện ở Stage 8 (`tes
 
 ## 6. Bảng Đối chiếu Thực đo sau khi Huấn luyện *(Đã nghiệm thu — L4 24GB, `bf16`)*
 
-![Đường cong Train Loss vs Eval Loss Stage 7](./assets/stage7_loss_curve.png)
+![Đường cong Train Loss vs Eval Loss Stage 7](../../assets/stage7_loss_curve.png)
 
 | Hạng mục | Dự báo | Thực đo trên Colab Pro | Đánh giá |
 | :--- | :--- | :--- | :---: |

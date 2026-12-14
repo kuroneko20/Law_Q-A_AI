@@ -1,5 +1,5 @@
 """
-Chặng 3 (Bước 5): Vẽ 3 biểu đồ nghiên cứu 300 DPI phục vụ Báo cáo Ablation Study
+v3 Stage 4: Vẽ 3 biểu đồ nghiên cứu 300 DPI phục vụ Báo cáo Ablation Study
 (`Base Qwen2.5-7B` vs `RAFT v2.1` vs `RAFT v3.0`) vào `docs/assets/`.
 
 Ví dụ sử dụng:
@@ -85,7 +85,7 @@ def generate_ablation_charts(
             h = b.get_height()
             if h > 0:
                 ax.annotate(f"{h:.1f}%", xy=(b.get_x() + b.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
-    p1 = out_dir / "stage9_ablation_main_metrics.png"
+    p1 = out_dir / "v3_ablation_main_metrics.png"
     fig.savefig(p1, dpi=300, bbox_inches="tight")
     plt.close(fig)
     generated.append(p1)
@@ -110,7 +110,7 @@ def generate_ablation_charts(
     ax.set_ylim(0, 112)
     ax.grid(axis="y", alpha=0.3)
     ax.legend()
-    p2 = out_dir / "stage9_overrefusal_vs_abstention.png"
+    p2 = out_dir / "v3_overrefusal_vs_abstention.png"
     fig.savefig(p2, dpi=300, bbox_inches="tight")
     plt.close(fig)
     generated.append(p2)
@@ -151,7 +151,7 @@ def generate_ablation_charts(
     if plotted_loss:
         ax2.legend()
 
-    p3 = out_dir / "stage9_ood_and_loss_comparison.png"
+    p3 = out_dir / "v3_ood_and_loss_comparison.png"
     fig.savefig(p3, dpi=300, bbox_inches="tight")
     plt.close(fig)
     generated.append(p3)
@@ -159,7 +159,7 @@ def generate_ablation_charts(
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Chặng 3: Vẽ biểu đồ Ablation Study 300 DPI")
+    parser = argparse.ArgumentParser(description="v3 Stage 4: Vẽ biểu đồ Ablation Study 300 DPI")
     parser.add_argument("--report-json", type=Path, default=DEFAULT_REPORT_JSON)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_ASSETS_DIR)
     parser.add_argument("--log-v21", type=Path, default=BASE_DIR / "models" / "training_log_history.json")

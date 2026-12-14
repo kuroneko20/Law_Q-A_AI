@@ -1,5 +1,5 @@
 """
-Chặng 3 (Bước 2): Ghép nối & căn chỉnh 1-1 `v3_delta_embeddings.npy` (từ Colab `BAAI/bge-m3`)
+v3 Stage 4: Ghép nối & căn chỉnh 1-1 `v3_delta_embeddings.npy` (từ Colab `BAAI/bge-m3`)
 với `train_query_embeddings.npy` của Baseline Gốc v2.1 để tạo bộ `.npy` + `*_qa_ids.json`
 sẵn sàng cho `pack_raft.py --preset v3` và `prepare_eval_inputs.py --suite v3`.
 
@@ -134,7 +134,7 @@ def run_self_test(logger) -> None:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Chặng 3: Ghép nối & căn chỉnh embedding v3.0")
+    parser = argparse.ArgumentParser(description="v3 Stage 4: Ghép nối & căn chỉnh embedding v3.0")
     parser.add_argument("--v3-dir", type=Path, default=DEFAULT_V3_DIR)
     parser.add_argument("--index-dir", type=Path, default=INDEX_DIR)
     parser.add_argument("--self-test", action="store_true")

@@ -1,5 +1,5 @@
 """
-Dataset v3.0 — Chặng 2C-2 (Phương án A): Sinh Tình huống Kể chuyện Đa tình tiết theo 6 Vai diễn (`persona_scenario_v3`).
+Dataset v3.0 — v3 Stage 3: Sinh Tình huống Kể chuyện Đa tình tiết theo 6 Vai diễn (`persona_scenario_v3`).
 
 Mục tiêu bổ trợ cho Nhánh 2C-1 (forum thật):
   - Diễn đàn cũ ít câu hỏi về luật mới 2023–2025 (NĐ 168/2024, Luật TTATGTĐB 2024, Luật Đấu thầu 2023,
@@ -12,13 +12,13 @@ Mục tiêu bổ trợ cho Nhánh 2C-1 (forum thật):
 
 Ví dụ sử dụng:
   # 1. Chọn thử 500 Điều mục tiêu 100% CPU (0 tốn API):
-  python src/curation/generate_persona_scenarios.py --dry-run-select
+  python src/v3_upgrade/generate_persona_scenarios.py --dry-run-select
 
   # 2. Smoke-test 3 Điều đầu qua Gemini (1 request):
-  python src/curation/generate_persona_scenarios.py --limit 3 --workers 1
+  python src/v3_upgrade/generate_persona_scenarios.py --limit 3 --workers 1
 
   # 3. Chạy toàn bộ 500 Điều (batch=3 -> ~167 requests, hỗ trợ checkpoint/resume):
-  python src/curation/generate_persona_scenarios.py --batch-size 3 --workers 2
+  python src/v3_upgrade/generate_persona_scenarios.py --batch-size 3 --workers 2
 """
 
 from __future__ import annotations
@@ -45,11 +45,11 @@ if str(BASE_DIR) not in sys.path:
 from src.common.constants import DATASET_DIR, ENV_FILE, KB_PATH
 from src.common.io_utils import load_env_file, load_jsonl, setup_logging, write_jsonl
 from src.common.text_utils import canonical_law_name
-from src.curation.generate_broad_sanctions import (
+from src.v3_upgrade.generate_broad_sanctions import (
     load_v21_test_articles,
     verify_numeric_grounding,
 )
-from src.curation.human_likeness_verifier import (
+from src.v3_upgrade.human_likeness_verifier import (
     DEFAULT_GEMINI_MODEL,
     DEFAULT_MODEL_PATH,
     GEMINI_FALLBACK_MODELS,
@@ -333,7 +333,7 @@ def call_gemini_persona_fast(
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Chặng 2C-2: Sinh 500 tình huống kể chuyện đa tình tiết theo 6 vai diễn")
+    parser = argparse.ArgumentParser(description="v3 Stage 3: Sinh 500 tình huống kể chuyện đa tình tiết theo 6 vai diễn")
     parser.add_argument("--targets-out", type=Path, default=DEFAULT_TARGETS_OUT)
     parser.add_argument("--cache-path", type=Path, default=DEFAULT_CACHE_PATH)
     parser.add_argument("--train-out", type=Path, default=DEFAULT_TRAIN_OUT)

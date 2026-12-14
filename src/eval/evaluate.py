@@ -15,7 +15,7 @@ theo `retrieval_status` (`all` vs `full_hit` vs `miss`):
   3. Citation Accuracy 3 mức (Article-Only, Multi-Hop Full vs Partial, Exact Statute + Year & Year-Glitch Rate)
   4. Numeric Factuality (chuẩn hóa VND & thời hạn tù, đối chiếu trực tiếp `legal_kb.jsonl`)
   5. True Abstention Rate (Out-of-Scope & Retrieval-Miss) vs False Refusal / Over-Refusal Rate (`full_hit`)
-  6. Bảng đối chứng Delta (`RAFT - Base`) -> xuất JSON + Error Analysis + `docs/stage8_evaluation_report.md`
+  6. Bảng đối chứng Delta (`RAFT - Base`) -> xuất JSON + Error Analysis + `docs/reports/v21/stage8_evaluation_report.md`
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ DEFAULT_RAFT_PREDS = DEFAULT_EVAL_DIR / "eval_preds_raft.jsonl"
 DEFAULT_BASE_PREDS = DEFAULT_EVAL_DIR / "eval_preds_base.jsonl"
 DEFAULT_REPORT_JSON = DEFAULT_EVAL_DIR / "stage8_eval_report.json"
 DEFAULT_ERROR_JSONL = DEFAULT_EVAL_DIR / "stage8_error_analysis.jsonl"
-DEFAULT_REPORT_MD = BASE_DIR / "docs" / "stage8_evaluation_report.md"
+DEFAULT_REPORT_MD = BASE_DIR / "docs" / "reports" / "v21" / "stage8_evaluation_report.md"
 
 # ---------------------------------------------------------------------------
 # Regex kiểm định chất lượng đầu ra
@@ -666,7 +666,7 @@ def evaluate_single_model(
                 by_split[sp], is_oos_split=(sp in ("test_abstention", "test_abstention_v3"))
             )
 
-    # Các lát cắt tổng hợp phục vụ báo cáo nghiên cứu Chặng 3
+    # Các lát cắt tổng hợp phục vụ báo cáo nghiên cứu v3 Stage 4
     if "test_real_clean" in by_split and "test_real_public_v3" in by_split:
         splits_summary["test_real_v3_combined"] = summarize_group(
             by_split["test_real_clean"] + by_split["test_real_public_v3"], is_oos_split=False
@@ -891,9 +891,9 @@ def render_ablation_v3_markdown(
     v21_report: Optional[dict[str, Any]],
     v3_report: dict[str, Any],
 ) -> str:
-    """Xuất báo cáo Ablation 3 chiều (Base Qwen2.5-7B vs RAFT v2.1 vs RAFT v3.0) cho Chặng 3."""
+    """Xuất báo cáo Ablation 3 chiều (Base Qwen2.5-7B vs RAFT v2.1 vs RAFT v3.0) cho v3 Stage 4."""
     lines: list[str] = [
-        "# Báo cáo Ablation Study 3 chiều (Chặng 3) — `Base` vs `RAFT v2.1` vs `RAFT v3.0`",
+        "# Báo cáo Ablation Study 3 chiều (`v3 Stage 4`) — `Base` vs `RAFT v2.1` vs `RAFT v3.0`",
         "",
         "Đánh giá tự động trên toàn bộ các lát cắt `eval_inputs_v3.jsonl` bằng `src/eval/evaluate.py`.",
         "",
@@ -980,7 +980,7 @@ def render_ablation_v3_markdown(
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Stage 8A / Chặng 3: Chấm điểm đa tầng Base vs RAFT trên CPU")
+    parser = argparse.ArgumentParser(description="Stage 8A / v3 Stage 4: Chấm điểm đa tầng Base vs RAFT trên CPU")
     parser.add_argument("--inputs", type=Path, default=DEFAULT_INPUTS_PATH)
     parser.add_argument("--raft-preds", type=Path, default=DEFAULT_RAFT_PREDS, help="Dự đoán RAFT v2.1 (hoặc RAFT chính khi chạy 2-way)")
     parser.add_argument("--raft-v3-preds", type=Path, default=None, help="Dự đoán RAFT v3.0 để bật chế độ Ablation 3 chiều")
